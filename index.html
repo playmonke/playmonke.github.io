@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Click the left stick for comfort mode. B or Y = mute your mic. Poke the HOME button under your wrist screen (twice) to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. Squeeze LEFT grip = quick chat + emotes. Squeeze RIGHT grip = drop a point marker.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.4 · legacy + devil · graphics + concept skins · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.5 · pets + trading + mutations · graphics + concept skins · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · Space jump · E / click press button · Q ability · F / click shoot · Esc frees the mouse</div>
@@ -90,7 +90,7 @@ let devId = localStorage.getItem('monke.dev'); if(!devId){ devId = Math.random()
 const isBanned = localStorage.getItem('monke.banned') === '1';
 function myBadges(){ const b = ['og']; if(prof.tester || prof.owner) b.push('tester'); if(prof.owner) b.push('owner'); if(prof.legend) b.push('legend'); if(prof.escaped) b.push('escaped'); if(prof.legacyEscape) b.push('legacy'); return b; }
 const BADGES = { og: ['OG', '#ffd23f', '#15181e', 'Played MONKE in the very first version'], tester: ['TESTER', '#4fd12f', '#0d2a08', 'Helped test MONKE · unlocks the toxic pistol'], owner: ['OWNER', '#a24bff', '#ffffff', 'Made MONKE · has the ban hammer'], legend: ['LEGEND', '#ffc83a', '#3a2a00', 'Defeat 100 monsters · golden monster + golden gun'], escaped: ['ESCAPED', '#5dff9a', '#0f3a1f', 'Beat MONKE: escape through the Dreamcore EXIT'], legacy: ['LEGACY', '#fff4c4', '#8a6a00', 'Escaped in the very first Dreamcore · angel sword, gun + golden Dream skin'] };
-const prof = Object.assign({ devilOwned: [], wGift: [], bananaOwned: [], conceptOwned: [], owned: ['lava'], equipped: 'lava', suitOwned: false, suit: false, modOwned: false, longArms: false, rainbow: false, nanaOwned: false, nana: false, tubeOwned: false, holdL: null, holdR: null, diamondsFound: 0, skins: {}, skinsOwned: [] }, load('monke.profile', {}));
+const prof = Object.assign({ pets: {}, petOn: null, devilOwned: [], wGift: [], bananaOwned: [], conceptOwned: [], owned: ['lava'], equipped: 'lava', suitOwned: false, suit: false, modOwned: false, longArms: false, rainbow: false, nanaOwned: false, nana: false, tubeOwned: false, holdL: null, holdR: null, diamondsFound: 0, skins: {}, skinsOwned: [] }, load('monke.profile', {}));
 if(prof.escaped && !prof.legacyChecked) prof.legacyEscape = true; if(!prof.legacyChecked){ prof.legacyChecked = true; try{ localStorage.setItem('monke.profile', JSON.stringify(prof)); }catch(e){} }
 if(prof.nana && !prof.holdL && !prof.holdR) prof.holdR = 'banana'; prof.nana = false;
 const TOX = 0x9dff3a, TOX_FUR = 0x3f7d22;
@@ -984,7 +984,7 @@ const deskHold = [0, 1].map(i => { const g = new THREE.Group(); g.position.set(i
 
 // ---------- game state ----------
 const state = { mode: null, play: 'runner', form: null, carryDiamonds: 0, carryScraps: 0, round: 120, caughtThisRound: false, enteredZone: false, scareT: 0, scareKind: 'lava', msgT: 0, invuln: 0,
-  btmTime: 0, btmCaught: 0, abilityT: 0, abilityCool: 0, keyHeld: false, slowT: 0, disguised: false, shootCool: 0, screechT: 0, mpOut: false, lives: 3, flashT: 0, carryEmeralds: 0 };
+  btmTime: 0, btmCaught: 0, abilityT: 0, abilityCool: 0, eggHeld: null, keyHeld: false, slowT: 0, disguised: false, shootCool: 0, screechT: 0, mpOut: false, lives: 3, flashT: 0, carryEmeralds: 0 };
 const vel = new V3();
 const SPAWN = new V3(0, 0, -6);
 const PLAY_AREAS = [[-8, 8, -.5, 4.2, -112.3, -135.6], [-25, 25, -.5, 30, -135.3, -200], [-7, 7, -.5, 6.2, .6, -14.4], [-7, 7, -.5, 6.2, -14.2, -42.1], [-7, 7, -.5, 4.2, -41.9, -75.6], [-7, 7, -.5, 3.2, -75.4, -82.6], [-10, 10, -3.5, 5.2, -82.4, -112.1]];
@@ -1002,7 +1002,7 @@ function fmt(n){ return n.toLocaleString('en-US'); }
 function fmtShort(n){ const U = [[1e15, ' QUADRILLION', 'Q'], [1e12, ' TRILLION', 'T'], [1e9, ' BILLION', 'B'], [1e6, ' MILLION', 'M']]; for(const [u, w] of U) if(n >= u){ const v = n / u; return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)) .toString().replace(/\.0+$/, '') + w; } return fmt(n); }
 function fitText(g, text, maxW, size, weight = 700){ let s = size; g.font = `${weight} ${s}px system-ui, sans-serif`; while(g.measureText(text).width > maxW && s > 12){ s -= 1; g.font = `${weight} ${s}px system-ui, sans-serif`; } if(g.measureText(text).width > maxW){ while(text.length > 1 && g.measureText(text + '…').width > maxW) text = text.slice(0, -1); text += '…'; } return text; }
 function timeStr(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-function carryText(){ const p = []; if(state.keyHeld) p.push('dream key'); if(state.carryEmeralds) p.push(state.carryEmeralds + ' emerald' + (state.carryEmeralds > 1 ? 's' : '')); if(state.carryDiamonds) p.push(state.carryDiamonds + ' diamond banana' + (state.carryDiamonds > 1 ? 's' : '')); if(state.carryScraps) p.push(state.carryScraps + ' scrap' + (state.carryScraps > 1 ? 's' : '')); return p.join(', ') || 'nothing'; }
+function carryText(){ const p = []; if(state.eggHeld) p.push(state.eggHeld === 'rainbow' ? 'RAINBOW egg (A to hatch)' : 'pet egg (A to hatch)'); if(state.keyHeld) p.push('dream key'); if(state.carryEmeralds) p.push(state.carryEmeralds + ' emerald' + (state.carryEmeralds > 1 ? 's' : '')); if(state.carryDiamonds) p.push(state.carryDiamonds + ' diamond banana' + (state.carryDiamonds > 1 ? 's' : '')); if(state.carryScraps) p.push(state.carryScraps + ' scrap' + (state.carryScraps > 1 ? 's' : '')); return p.join(', ') || 'nothing'; }
 function abilityText(){ if(!state.form) return ''; if(state.form === 'mimic') return state.disguised ? 'Disguised (Q / A to reveal)' : 'Q / A: disguise';
   const nm = state.form === 'banana' ? 'SCREECH' : 'ABILITY';
   if(state.abilityT > 0) return nm + ' ON ' + Math.ceil(state.abilityT) + 's'; if(state.abilityCool > 0) return nm + ' ready in ' + Math.ceil(state.abilityCool) + 's'; return nm + ' ready! (Q / A)'; }
@@ -1198,7 +1198,14 @@ const FUR_COLORS = [['BROWN', 0x7a4a2b], ['PINK', 0xff7ac8], ['BLUE', 0x3f7fd9],
 place(sign('FUR COLOR', 1.4, .28, '#15181e', '#ffd23f', 90), 4.85, 1.38, .48, Math.PI);
 FUR_COLORS.forEach(([nm, c], i) => { const x = 3.75 + (i % 5) * .55, y = i < 5 ? 1.0 : .62; const hex = '#' + c.toString(16).padStart(6, '0'); const dark = ['WHITE', 'GOLD', 'PINK', 'ORANGE'].includes(nm);
   addUIButton(x, y, .47, Math.PI, .48, .32, () => [nm, prof.fur === c && !prof.rainbow && !skinOf('monke') ? 'ON' : '', hex, dark ? '#15181e' : '#ffffff'],
-    () => { prof.fur = c; prof.rainbow = false; if(skinOf('monke')) prof.skins.monke = null; saveProf(); sfx.click(); showMsg('Fur color: ' + nm.toLowerCase(), 1.2); }); });
+    () => { prof.fur = c; prof.rainbow = false; prof.furFx = null; if(skinOf('monke')) prof.skins.monke = null; saveProf(); sfx.click(); showMsg('Fur color: ' + nm.toLowerCase(), 1.2); }); });
+addUIButton(3.75, 1.74, .47, Math.PI, .5, .3, () => prof.glowAll ? ['GLOWING', prof.glow ? 'ON' : 'tap for on', prof.glow ? '#ffd23f' : '#2a2f39', prof.glow ? '#15181e' : '#ffffff'] : ['GLOWING', 'collect every glowing pet', '#20242c', '#888888'],
+  () => { if(!prof.glowAll){ sfx.nope(); showMsg('Hatch a glowing pet in EVERY fur color to unlock glowing fur!', 2.6); return; } prof.glow = !prof.glow; if(skinOf('monke')) prof.skins.monke = null; saveProf(); sfx.click(); });
+addUIButton(4.3, 1.74, .47, Math.PI, .5, .3, () => prof.furGalaxy ? ['GALAXY', prof.furFx === 'galaxy' ? 'ON' : 'tap to wear', '#3a1670', '#ffffff'] : ['GALAXY', 'hatch an EPIC pet', '#20242c', '#888888'],
+  () => { if(!prof.furGalaxy){ sfx.nope(); showMsg('Hatch the EPIC galaxy pet to unlock galaxy fur!', 2.4); return; } prof.furFx = prof.furFx === 'galaxy' ? null : 'galaxy'; prof.rainbow = false; if(skinOf('monke')) prof.skins.monke = null; saveProf(); sfx.click(); });
+addUIButton(4.85, 1.74, .47, Math.PI, .5, .3, () => prof.furGolden ? ['GOLDEN', prof.furFx === 'golden' ? 'ON' : 'tap to wear', '#b8860b', '#ffffff'] : ['GOLDEN', 'hatch a LEGENDARY pet', '#20242c', '#888888'],
+  () => { if(!prof.furGolden){ sfx.nope(); showMsg('Hatch the LEGENDARY golden pet to unlock golden fur!', 2.4); return; } prof.furFx = prof.furFx === 'golden' ? null : 'golden'; prof.rainbow = false; if(skinOf('monke')) prof.skins.monke = null; saveProf(); sfx.click(); });
+addUIButton(5.6, 1.74, .48, Math.PI, .8, .3, () => ['MY PETS', Object.keys(prof.pets).length ? 'pick a pet to follow you' : 'find eggs around the map!', '#8e3fa0', '#ffffff'], () => { sfx.click(); openPets(); });
 addUIButton(3.05, 1.05, SB_Z, Math.PI, .8, .4, () => menuConfirm > performance.now() ? ['TAP AGAIN', 'to go to the main menu', '#ffd23f', '#15181e'] : ['MAIN MENU', 'change room or settings', '#2a6fdb', '#ffffff'],
   () => { if(menuConfirm > performance.now()){ menuConfirm = 0; goHome(); } else { menuConfirm = performance.now() + 3000; sfx.click(); } });
 const tmpLocal = new V3();
@@ -1206,6 +1213,8 @@ function quickVisibleOk(b){ let o = b.mesh; while(o){ if(!o.visible) return fals
 function buttonTouched(b, p, r){ b.mesh.worldToLocal(tmpLocal.copy(p)); return Math.abs(tmpLocal.x) < b.w / 2 + r && Math.abs(tmpLocal.y) < b.h / 2 + r && tmpLocal.z < .05 + r && tmpLocal.z > -.08; }
 
 // ---------- looks ----------
+function applyFurFx(m, fx, glow, base){ if(!m) return; if(fx === 'galaxy'){ m.map = galaxyTex; m.color.set(0xffffff); m.emissive.set(glow ? 0x3a1670 : 0x120830); }
+  else { if(m.map !== furTex) m.map = furTex; if(fx === 'golden'){ m.color.set(0xffc83a); m.emissive.set(glow ? 0x8a6400 : 0x4a3400); } else m.emissive.copy(glow ? new THREE.Color(base).multiplyScalar(.5) : new THREE.Color(0)); } }
 function formHand(form){ return prof.skins[form] === 'devil' ? 0xc0262f : prof.skins[form] === 'legacy' ? 0xffd86a : isToxic(form) ? TOX : isConcept(form) ? 0xece2cc : isBananaSkin(form) ? 0xffd84a : MON[form].hand; }
 function refreshLooks(){
   const form = infMe() ? 'lava' : state.form && !(state.form === 'mimic' && state.disguised) ? state.form : null;
@@ -1216,6 +1225,8 @@ function refreshLooks(){
   for(const mq of [mannequinN, mannequinT, mannequinC, mannequinB, mannequinD]){ const ud = mq.userData; ud.suit.visible = prof.suit; if(ud.hat) ud.hat.visible = !!prof.hat; ud.arms.forEach(a => a.scale.y = prof.longArms ? 1.35 : 1);
     ud.holdItems.forEach((set, i) => { addExtras(set); const it = i === 0 ? prof.holdL : prof.holdR; for(const k in set) set[k].visible = k === it; }); }
   if(!prof.rainbow) mannequinN.userData.furM.color.set(prof.fur);
+  applyFurFx(mannequinN.userData.furM, prof.furFx, prof.glow, prof.fur);
+  if(!form && !skinOf('monke')){ if(prof.furFx === 'galaxy'){ handMat.color.set(0x3a1670); if(!prof.suit) cuffMat.color.set(0x5a2a9a); } else if(prof.furFx === 'golden'){ handMat.color.set(0xd9a520); if(!prof.suit) cuffMat.color.set(0xffc83a); } }
   refreshMonDisplay();
   for(const h of hands){ const it = h.side === 'left' ? prof.holdL : h.side === 'right' ? prof.holdR : null;
     addExtras(h.items); for(const k in h.items) h.items[k].visible = state.mode === 'vr' && !form && k === it && !(k === 'bomb' && h.bombCool > 0);
@@ -1290,12 +1301,12 @@ function vrInputs(){
     if(trig && !h.trig && (state.form === 'banana' || state.form === 'water' || state.form === 'hacker' || state.form === 'dream' || state.form === 'devil')){ const from = h.aim.getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(h.aim.getWorldQuaternion(new THREE.Quaternion())); shootPlayer(from, dir); buzz(h, .4, 40); }
     h.trig = trig;
   }
-  if(abilityPressed && abilityReady){ abilityReady = false; useAbility(); } if(!abilityPressed) abilityReady = true;
+  if(abilityPressed && abilityReady){ abilityReady = false; if(state.eggHeld) hatchEgg(); else useAbility(); } if(!abilityPressed) abilityReady = true;
 }
 
 // ---------- desktop controls ----------
 const keys = {}; let yaw = 0, pitch = 0, grounded = false, stepT = 0;
-addEventListener('keydown', e => { keys[e.code] = true; if(state.mode !== 'desk') return; if(e.code === 'KeyE') deskPress(false); if(e.code === 'KeyQ') useAbility(); if(e.code === 'KeyF') deskShoot(); if(e.code === 'KeyM') toggleMute(); if(/^Digit[0-9]$/.test(e.code)){ const n = (+e.code.slice(5) + 9) % 10; sayQuick(n); } });
+addEventListener('keydown', e => { keys[e.code] = true; if(state.mode !== 'desk') return; if(e.code === 'KeyE') deskPress(false); if(e.code === 'KeyQ'){ if(state.eggHeld) hatchEgg(); else useAbility(); } if(e.code === 'KeyH') hatchEgg(); if(e.code === 'KeyF') deskShoot(); if(e.code === 'KeyM') toggleMute(); if(/^Digit[0-9]$/.test(e.code)){ const n = (+e.code.slice(5) + 9) % 10; sayQuick(n); } });
 addEventListener('keyup', e => { keys[e.code] = false; });
 let mouseHeld = false;
 renderer.domElement.addEventListener('mousedown', () => { if(state.mode !== 'desk') return; if(document.pointerLockElement !== renderer.domElement){ renderer.domElement.requestPointerLock?.(); return; } mouseHeld = true; if(state.form === 'kebab') sfx.skewer(); deskPress(true); });
@@ -1376,6 +1387,7 @@ const deskCarry = new THREE.Group(); deskCarry.position.set(.32, -.3, -.6); came
 function refreshCarry(){
   [deskCarry, ...hands.map(h => h.carry)].forEach(g => { while(g.children.length) g.remove(g.children[0]); });
   const holder = state.mode === 'vr' ? (hands.find(h => h.side === 'left') || hands[0]).carry : deskCarry;
+  if(state.eggHeld){ const eh = state.mode === 'vr' ? (hands.find(h => h.side === 'right') || hands[1]).carry : deskCarry; const e = makeEgg(state.eggHeld === 'rainbow'); e.scale.setScalar(state.mode === 'vr' ? .6 : .9); e.position.set(state.mode === 'vr' ? 0 : -.2, state.mode === 'vr' ? .06 : .02, 0); eh.add(e); }
   if(state.carryDiamonds){ const d = makeBanana(0xbdf3ff, 0x2fa8c8, .92); d.scale.setScalar(state.mode === 'vr' ? .7 : .9); d.position.set(0, state.mode === 'vr' ? .1 : 0, 0); holder.add(d); }
   if(state.keyHeld){ const k = makeKey(); k.scale.setScalar(state.mode === 'vr' ? .9 : 1.3); k.position.set(state.mode === 'vr' ? .02 : .2, state.mode === 'vr' ? .14 : .02, 0); holder.add(k); }
   if(state.carryEmeralds){ const e = makeEmerald(); e.scale.multiplyScalar(state.mode === 'vr' ? 1 : 1.4); e.position.set(state.mode === 'vr' ? -.06 : .12, state.mode === 'vr' ? .1 : .02, 0); holder.add(e); }
@@ -1509,6 +1521,90 @@ function updateBots(dt, head){
   }
   tryCatch(bots);
 }
+
+// ---------- PET EGGS ----------
+const galaxyTex = canvasTex(256, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1a0b3d'); gr.addColorStop(.5, '#3a1670'); gr.addColorStop(1, '#0b1a4a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for(let i = 0; i < 8; i++){ const x = rnd(0, w), y = rnd(0, h), r = rnd(30, 80); const ng = g.createRadialGradient(x, y, 0, x, y, r); ng.addColorStop(0, ['rgba(255,90,220,.35)', 'rgba(90,160,255,.35)', 'rgba(160,90,255,.35)'][i % 3]); ng.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = ng; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  for(let i = 0; i < 220; i++){ g.fillStyle = `rgba(255,255,255,${rnd(.4, 1)})`; const r = Math.random() < .1 ? 2.2 : 1; g.beginPath(); g.arc(rnd(0, w), rnd(0, h), r, 0, 7); g.fill(); } });
+const heartTex = canvasTex(64, 64, (g) => { g.fillStyle = '#ff4d8d'; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(4, 36, 6, 10, 22, 10); g.bezierCurveTo(28, 10, 32, 16, 32, 20); g.bezierCurveTo(32, 16, 36, 10, 42, 10); g.bezierCurveTo(58, 10, 60, 36, 32, 56); g.fill(); }, false);
+const rainbowEggTex = canvasTex(128, 128, (g, w, h) => { const C = ['#ff3b5c', '#ff8a2a', '#ffd23f', '#4caf50', '#3f7fd9', '#8e5cd9']; for(let i = 0; i < 6; i++){ g.fillStyle = C[i]; g.fillRect(0, i * h / 6, w, h / 6 + 1); } }, false);
+const eggTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#fff6e6'; g.fillRect(0, 0, w, h); const C = ['#ff8fb8', '#7fd4ff', '#ffd23f', '#8be38b']; for(let i = 0; i < 22; i++){ g.fillStyle = C[i % 4]; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(5, 10), rnd(4, 8), rnd(0, 3), 0, 7); g.fill(); } }, false);
+const PET_RAR = { c: ['COMMON', '#c8ccd4'], r: ['RARE', '#5fb8ff'], epic: ['EPIC', '#b05cff'], gold: ['LEGENDARY', '#ffc83a'], rainbow: ['MYTHIC', '#ff5cd6'], dream: ['DREAM', '#3a0a5a'] };
+const PET_MUTS = { toxic: ['TOXIC', '#3f7d22'], banana: ['BANANA', '#d9a520'], concept: ['CONCEPT', '#8a8070'] };
+function petBase(id){ return String(id).split('~')[0]; }
+function petMut(id){ const m = String(id).split('~')[1]; return PET_MUTS[m] ? m : null; }
+function petRarity(id){ id = petBase(id); return id.startsWith('c:') ? 'c' : id.startsWith('r:') ? 'r' : id; }
+function petName(id){ const mu = petMut(id); if(mu) return PET_MUTS[mu][0].toLowerCase() + ' ' + petName(petBase(id)); id = petBase(id); const r = petRarity(id); if(r === 'c') return id.slice(2) + ' monke head'; if(r === 'r') return 'glowing ' + id.slice(2).toLowerCase() + ' monke head'; return { epic: 'GALAXY monke head', gold: 'GOLDEN monke head', rainbow: 'RAINBOW monke head', dream: 'CORRUPTED monke head' }[r]; }
+function furOf(name){ const f = FUR_COLORS.find(f => f[0] === name); return f ? f[1] : 0x7a4a2b; }
+const glitchTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#12051c'; g.fillRect(0, 0, w, h); const C = ['#39ff6a', '#ff2a8a', '#7a3cff', '#00e5ff'];
+  for(let i = 0; i < 40; i++){ g.fillStyle = C[i % 4]; g.globalAlpha = rnd(.3, .9); g.fillRect(rnd(0, w), rnd(0, h), rnd(8, 60), rnd(2, 6)); } g.globalAlpha = 1; speckle(g, w, h, 500, ['rgba(255,255,255,.4)', 'rgba(0,0,0,.6)'], 2); });
+function makeCorruptHead(){ const g = new THREE.Group(); const m = new THREE.MeshBasicMaterial({ map: glitchTex });
+  const S = (mat, sc, p) => { const o = new THREE.Mesh(G.sph, mat); o.scale.set(...sc); o.position.set(...p); g.add(o); return o; };
+  S(m, [.13, .12, .12], [0, 0, 0]); S(m, [.045, .03, .025], [-.13, .04, 0]); S(m, [.03, .05, .025], [.14, -.01, 0]);
+  const eye = S(basic(0xff2a8a), [.05, .05, .02], [-.03, .03, .105]); S(basic(0x000000), [.022, .022, .01], [-.03, .03, .123]); S(basic(0x39ff6a), [.015, .015, .01], [.05, .045, .11]);
+  const mouth = new THREE.Mesh(G.box, basic(0x000000)); mouth.scale.set(.08, .015, .01); mouth.position.set(.01, -.05, .11); mouth.rotation.z = .2; g.add(mouth);
+  for(let i = 0; i < 6; i++){ const b = new THREE.Mesh(G.box, basic([0x39ff6a, 0xff2a8a, 0x00e5ff][i % 3])); b.scale.set(rnd(.04, .12), .012, .012); b.position.set(rnd(-.1, .1), rnd(-.1, .1), rnd(.08, .13)); g.add(b); g.userData.bits = (g.userData.bits || []).concat(b); }
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x7a3cff, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(.6); halo.raycast = () => {}; g.add(halo);
+  g.userData.halo = halo; g.userData.furMat = m; g.userData.rar = 'dream'; g.userData.corrupt = true; return g; }
+function makePetHead(id){ const mu = petMut(id); if(mu) return mutatePet(makePetHead(petBase(id)), mu); const r = petRarity(id); if(r === 'dream') return makeCorruptHead(); const g = new THREE.Group(); const col = r === 'c' || r === 'r' ? furOf(id.slice(2)) : r === 'gold' ? 0xffc83a : 0xffffff;
+  const furMat = r === 'epic' ? new THREE.MeshBasicMaterial({ map: galaxyTex }) : r === 'r' ? new THREE.MeshBasicMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0xffffff), .25) }) : r === 'gold' ? toon(0xffc83a, { emissive: 0x6a4a00 }) : r === 'rainbow' ? toon(0xff5cd6, { emissive: 0x333333 }) : toon(col, { map: furTex });
+  const face = toon(r === 'epic' ? 0xd9c8ff : r === 'gold' ? 0xfff0b8 : 0xe8c39e);
+  const S = (m, sc, p) => { const o = new THREE.Mesh(G.sph, m); o.scale.set(...sc); o.position.set(...p); g.add(o); return o; };
+  S(furMat, [.13, .12, .12], [0, 0, 0]); S(furMat, [.04, .04, .025], [-.13, .02, 0]); S(furMat, [.04, .04, .025], [.13, .02, 0]);
+  S(face, [.085, .065, .05], [0, -.02, .09]); S(basic(0xffffff), [.025, .025, .015], [-.04, .03, .1]); S(basic(0xffffff), [.025, .025, .015], [.04, .03, .1]);
+  S(basic(0x111111), [.012, .012, .008], [-.04, .03, .112]); S(basic(0x111111), [.012, .012, .008], [.04, .03, .112]);
+  const sm = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 6, 12, Math.PI), basic(0x111111)); sm.position.set(0, -.035, .13); sm.rotation.z = Math.PI; g.add(sm);
+  if(r !== 'c'){ const hc = r === 'r' ? col : r === 'epic' ? 0xb05cff : r === 'gold' ? 0xffd23f : 0xffffff; const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: hc, transparent: true, opacity: r === 'r' ? .55 : .7, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(r === 'rainbow' ? .7 : .55); halo.raycast = () => {}; g.add(halo); g.userData.halo = halo; }
+  g.userData.furMat = furMat; g.userData.rar = r; return g; }
+function mutatePet(g, mu){
+  if(mu === 'concept'){ conceptify(g, {}); g.userData.rar += ''; g.userData.mut = mu; return g; }
+  g.traverse(o => { if(o.isMesh && o.material && o.material.color && o.material === g.userData.furMat){ const m = o.material.clone(); m.color.lerp(new THREE.Color(mu === 'toxic' ? TOX : 0xffd84a), mu === 'toxic' ? .55 : .7); if(mu === 'banana' && m.isMeshToonMaterial){ m.map = peelTex; m.needsUpdate = true; } o.material = m; g.userData.furMat = m; } });
+  if(mu === 'toxic'){ const dm = basic(0x9dff3a); for(const [x, y] of [[-.05, -.1], [.04, -.12], [.09, -.07]]){ const d = new THREE.Mesh(G.sph, dm); d.scale.set(.018, .03, .018); d.position.set(x, y, .08); g.add(d); }
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x9dff3a, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(.5); halo.raycast = () => {}; g.add(halo); }
+  if(mu === 'banana'){ const peel = toon(0xffe14d), peelIn = toon(0xfff6c8); for(let i = 0; i < 4; i++){ const a = i / 4 * Math.PI * 2 + .4; const f = new THREE.Mesh(G.sph, i % 2 ? peel : peelIn); f.scale.set(.03, .1, .015); f.position.set(Math.cos(a) * .06, .14, Math.sin(a) * .06); f.rotation.set(Math.sin(a) * .9, 0, -Math.cos(a) * .9); g.add(f); }
+    const st = new THREE.Mesh(G.cyl6, toon(0x6b4a1e)); st.scale.set(.012, .04, .012); st.position.y = .17; g.add(st); }
+  g.userData.mut = mu; return g; }
+function makeEgg(rainbow){ const g = new THREE.Group(); const e = new THREE.Mesh(G.sph, new THREE.MeshBasicMaterial({ map: rainbow ? rainbowEggTex : eggTex })); e.scale.set(.16, .21, .16); g.add(e);
+  if(rainbow){ const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffffff, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(.9); halo.raycast = () => {}; g.add(halo); } return g; }
+const EGG_SPOTS = [[2.5, -11.0], [-5.5, -17], [5.5, -20], [0, -27.5], [-3.5, -35.5], [6, -40.5], [-5.5, -44], [5.5, -48], [0, -53], [-5.5, -56], [5.5, -61], [-5.5, -68], [2, -73], [-5, -80], [0, -84], [-8, -86], [8, -98], [-8, -110], [-6.5, -114], [6.5, -133]];
+const eggs = EGG_SPOTS.map(([x, z]) => ({ g: place(makeEgg(false), x, .3, z), t: 0, rainbow: false })).concat([{ g: place(makeEgg(true), 6, .35, -165), t: 0, rainbow: true }]);
+eggs.forEach((e, i) => e.ph = i * .7);
+function rollPet(rainbow){ if(rainbow) return 'rainbow'; const r = Math.random() * 100; const pick = () => FUR_COLORS[Math.floor(Math.random() * FUR_COLORS.length)][0];
+  if(r < .1) return 'dream'; if(r < .3) return 'rainbow'; if(r < 2.3) return 'gold'; if(r < 7.3) return 'epic'; if(r < 27.3) return 'r:' + pick(); return 'c:' + pick(); }
+function petUnlocks(id){ const r = petRarity(id);
+  if(r === 'epic' && !prof.furGalaxy){ prof.furGalaxy = true; setTimeout(() => showMsg('GALAXY fur color unlocked! (back wall, fur colors)', 3.5), 2500); }
+  if(r === 'gold' && !prof.furGolden){ prof.furGolden = true; setTimeout(() => showMsg('GOLDEN fur color unlocked! (back wall, fur colors)', 3.5), 2500); }
+  if(r === 'r' && !prof.glowAll && FUR_COLORS.every(([n]) => Object.keys(prof.pets).some(k => petBase(k) === 'r:' + n && prof.pets[k] > 0))){ prof.glowAll = true; setTimeout(() => showMsg('You collected EVERY glowing pet! GLOWING fur unlocked!', 4), 2500); } }
+function validPet(id){ const parts = String(id).split('~'); if(parts.length > 2 || (parts[1] && !PET_MUTS[parts[1]])) return false; const b = parts[0]; return ['epic', 'gold', 'rainbow', 'dream'].includes(b) || (/^(c|r):[A-Z]+$/.test(b) && FUR_COLORS.some(f => f[0] === b.slice(2))); }
+function hatchEgg(){ const egg = state.eggHeld; if(!egg) return; state.eggHeld = null; refreshCarry();
+  const base = rollPet(egg === 'rainbow'); const mr = Math.random() * 100; const mut = mr < 6 ? 'toxic' : mr < 12 ? 'banana' : mr < 15 ? 'concept' : null; const id = mut ? base + '~' + mut : base; prof.pets[id] = (prof.pets[id] || 0) + 1; prof.petOn = id; const r = petRarity(id); const R = PET_RAR[r];
+  const p = getHead().clone(); p.y -= .2; bananaBurst(p, r !== 'c'); if(r === 'c') sfx.buy(); else sfx.win(); hands.forEach(h => buzz(h, r === 'c' ? .5 : 1, r === 'c' ? 100 : 300));
+  showMsg((mut ? PET_MUTS[mut][0] + ' MUTATION! ' : '') + R[0] + '! You hatched a ' + petName(id) + '!', r === 'c' && !mut ? 2.6 : 4);
+  petUnlocks(id);
+  saveProf(); refreshPet(); hudKey = ''; }
+let petMesh = null, petKey = '', petBob = 0, heartCool = 0;
+const petPos = new V3(0, -50, 0);
+function refreshPet(){ const id = prof.petOn && prof.pets[prof.petOn] ? prof.petOn : null; if(id === petKey) return; petKey = id; if(petMesh){ scene.remove(petMesh); petMesh = null; } if(id){ petMesh = makePetHead(id); petMesh.scale.setScalar(1.3); scene.add(petMesh); petPos.copy(getHead()); } }
+const hearts = []; for(let i = 0; i < 14; i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); sp.scale.setScalar(.09); sp.visible = false; sp.raycast = () => {}; scene.add(sp); hearts.push({ sp, t: 0, v: new V3() }); }
+let heartIdx = 0;
+function puffHearts(p, n = 3){ for(let i = 0; i < n; i++){ const h = hearts[heartIdx++ % hearts.length]; h.sp.position.copy(p).add(new V3(rnd(-.08, .08), .1, rnd(-.08, .08))); h.v.set(rnd(-.15, .15), rnd(.35, .6), rnd(-.15, .15)); h.t = 1.1; h.sp.visible = true; } }
+function petTick(dt, t){
+  for(const h of hearts){ if(h.t <= 0) continue; h.t -= dt; h.sp.position.addScaledVector(h.v, dt); h.sp.material.opacity = Math.min(1, h.t * 1.5); if(h.t <= 0) h.sp.visible = false; }
+  for(const e of eggs){ if(e.g.visible){ e.g.rotation.z = Math.sin(t * 3 + e.ph) * .15; e.g.position.y = (e.rainbow ? .35 : .3) + Math.abs(Math.sin(t * 2 + e.ph)) * .05; } else { e.t -= dt; if(e.t <= 0) e.g.visible = true; } }
+  if(!state.eggHeld && state.scareT <= 0){ const head = getHead(); const pts = state.mode === 'vr' ? handPositions() : [head];
+    for(const e of eggs){ if(!e.g.visible) continue; if(state.mode === 'vr' ? pts.some(p => p.distanceTo(e.g.position) < .32) : (Math.hypot(head.x - e.g.position.x, head.z - e.g.position.z) < .9 && head.y - e.g.position.y < 1.8)){ e.g.visible = false; e.t = 5; state.eggHeld = e.rainbow ? 'rainbow' : 'egg'; sfx.click(); hands.forEach(h => buzz(h, .5, 60)); showMsg((e.rainbow ? 'A RAINBOW EGG!' : 'You grabbed an egg!') + (state.mode === 'vr' ? ' Press A to hatch it!' : ' Press H to hatch it!'), 2.6); refreshCarry(); hudKey = ''; break; } } }
+  refreshPet(); if(!petMesh) return;
+  const head = getHead(); const q = camera.getWorldQuaternion(new THREE.Quaternion()); const right = new V3(1, 0, 0).applyQuaternion(q); right.y = 0; right.normalize(); const fwd = new V3(0, 0, -1).applyQuaternion(q); fwd.y = 0; fwd.normalize();
+  const want = head.clone().addScaledVector(right, .42).addScaledVector(fwd, .3); want.y -= .22; petBob += dt;
+  petPos.lerp(want, Math.min(1, dt * 4)); petMesh.position.copy(petPos); petMesh.position.y += Math.sin(petBob * 2.2) * .04;
+  petMesh.lookAt(head.x, petMesh.position.y, head.z);
+  const ud = petMesh.userData; if(ud.rar === 'rainbow'){ ud.furMat.color.setHSL((t * .3) % 1, .9, .6); if(ud.halo) ud.halo.material.color.setHSL((t * .3 + .5) % 1, .9, .7); }
+  if(ud.halo) ud.halo.material.opacity = (ud.rar === 'r' ? .45 : .6) + Math.sin(t * 3) * .15;
+  if(ud.corrupt){ glitchTex.offset.set(Math.random() < .2 ? Math.random() : glitchTex.offset.x, (t * .3) % 1); if(Math.random() < .08) petMesh.position.x += rnd(-.03, .03); ud.bits.forEach(b => b.visible = Math.random() > .3); }
+  heartCool -= dt; const pts = state.mode === 'vr' ? handPositions() : [];
+  if(pts.some(p => p.distanceTo(petMesh.position) < .2) && heartCool <= 0){ heartCool = .18; puffHearts(petMesh.position, 2); petMesh.scale.setScalar(1.45); tone(900 + Math.random() * 300, .08, 'sine', .06, 1200); hands.forEach(h => buzz(h, .2, 30)); } else petMesh.scale.lerp(new V3(1.3, 1.3, 1.3), Math.min(1, dt * 6));
+}
+window.__petTest = { hatchEgg, eggs, petTick, puffHearts };
 
 // ---------- dream key + escape ----------
 function makeKey(){ const g = new THREE.Group(); const gold = toon(0xffd23f, { emissive: 0x553300 });
@@ -1822,7 +1918,7 @@ function playerCount(){ return NET.players.size; }
 function nameOf(id){ const p = NET.players.get(id); return p ? p.name : 'Monke'; }
 function hasBan(){ return !!(prof.owner || prof.banHammer); }
 function banSkinOn(){ return hasBan() && !!prof.banSkin; }
-function myLook(){ return { bd: myBadges(), bh: banSkinOn(), bn: hasBan(), fur: prof.rainbow ? 'rainbow' : prof.fur, suit: prof.suit, hat: !!prof.hat, hl: infMe() ? null : prof.holdL, hr: infMe() ? null : prof.holdR, form: infMe() ? 'lava' : state.form, disg: state.disguised, tox: isToxic(state.form || 'monke'), sk: skinOf(state.form || 'monke') }; }
+function myLook(){ return { bd: myBadges(), bh: banSkinOn(), bn: hasBan(), fur: prof.rainbow ? 'rainbow' : prof.fur, suit: prof.suit, hat: !!prof.hat, fx: prof.furFx || null, glow: !!prof.glow, pet: prof.petOn && prof.pets[prof.petOn] ? prof.petOn : null, hl: infMe() ? null : prof.holdL, hr: infMe() ? null : prof.holdR, form: infMe() ? 'lava' : state.form, disg: state.disguised, tox: isToxic(state.form || 'monke'), sk: skinOf(state.form || 'monke') }; }
 async function getMic(){
   if(!uiVoice) return null;
   try{ return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
@@ -1894,6 +1990,7 @@ function handleHostMsg(from, msg){
   else if(msg.t === 'gift'){ const amt = Math.max(0, Math.min(1e9, Math.floor(+msg.amount || 0))); if(!amt || !NET.players.has(msg.to)) return;
     const note = { t: 'gifted', from: from, fromName: nameOf(from), amount: amt };
     if(msg.to === NET.myId) handleClientMsg(note, true); else { const c = NET.conns.get(msg.to); if(c && c.open) c.send(note); } }
+  else if(msg.t === 'tradeMsg'){ if(msg.to === NET.myId) handleTrade(from, msg.m); else { const c = NET.conns.get(msg.to); if(c && c.open) c.send({ t: 'tradeIn', from, m: msg.m }); } }
   else if(msg.t === 'trap'){ broadcast(Object.assign({}, msg, { id: from })); }
   else if(msg.t === 'infTag'){ if(msg.a === from || msg.b === from) infTagReq(msg.a, msg.b); }
   else if(msg.t === 'infStart'){ if(from === NET.myId) startInfection(); }
@@ -1950,6 +2047,7 @@ function handleClientMsg(msg, fromSelf){
   else if(msg.t === 'joined'){ if(state.mode) showMsg(msg.name + ' joined the room!', 2); }
   else if(msg.t === 'left'){ if(state.mode) showMsg(msg.name + ' left the room', 2); }
   else if(msg.t === 'banned'){ becomeBanned(); }
+  else if(msg.t === 'tradeIn'){ handleTrade(msg.from, msg.m); }
   else if(msg.t === 'trap'){ if(msg.id !== NET.myId) placeTrap(new V3(...msg.p), false); }
   else if(msg.t === 'inf'){ infLocal(msg); }
   else if(msg.t === 'infUp'){ infUpdate(msg); }
@@ -2076,7 +2174,7 @@ function makeAvatar(id){
     const L = a.look || {}; const kind = L.form && !(L.form === 'mimic' && L.disg) ? L.form : 'normal'; const sk = L.sk || (L.tox ? 'toxic' : null); const key = kind + '_' + (sk || '');
     if(key !== a.key){ if(a.model) a.model.visible = false; if(!a.models[key]){ const m = kind === 'normal' ? makeMonkey({ scale: 1, toxic: sk }) : MON[kind].make(sk); m.scale.setScalar(1); m.userData.arms.forEach(p => p.visible = false); root.add(m); a.models[key] = m; } a.model = a.models[key]; a.model.visible = true; a.kind = kind; a.key = key; }
     const vis = a.seen && a.alive && !NET.blocked.has(a.id);
-    if(a.bubbleT > 0){ a.bubbleT -= dt; a.bubble.visible = vis; a.bubble.position.set(a.head.x, a.head.y + .9, a.head.z); a.bubble.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); if(a.bubbleT <= 0) a.bubble.visible = false; } root.visible = vis; a.arms.forEach(m => m.visible = vis); a.hs.forEach(m => m.visible = vis); a.tag.visible = vis;
+    if(a.bubbleT > 0){ a.bubbleT -= dt; a.bubble.visible = vis; a.bubble.position.set(a.head.x, a.head.y + .9, a.head.z); a.bubble.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); if(a.bubbleT <= 0) a.bubble.visible = false; } root.visible = vis; if(a.pet) a.pet.visible = vis; a.arms.forEach(m => m.visible = vis); a.hs.forEach(m => m.visible = vis); a.tag.visible = vis;
     if(!vis) return;
     const e = new THREE.Euler().setFromQuaternion(a.q, 'YXZ'); const yawA = e.y;
     root.position.set(a.head.x, a.head.y - 1.5, a.head.z); a.model.rotation.y = yawA + Math.PI;
@@ -2086,9 +2184,11 @@ function makeAvatar(id){
     if(sk === 'legacy'){ a.armM.color.set(0xffd86a); a.handM2.color.set(0xfff3c0); }
     else if(sk === 'devil'){ ud.suit && (ud.suit.visible = kind === 'normal' && !!L.suit); a.armM.color.set(0xc0262f); a.handM2.color.set(0x8a1018); }
     else if(sk === 'concept' || sk === 'banana'){ ud.suit && (ud.suit.visible = kind === 'normal' && !!L.suit); a.armM.color.set(sk === 'banana' ? 0xffd84a : 0xf6efdf); a.handM2.color.set(sk === 'banana' ? 0xe8b92e : 0xece2cc); }
-    else if(kind === 'normal'){ if(!L.tox) ud.furM.color.set(furCol || baseFur); ud.suit.visible = !!L.suit; a.armM.color.set(L.tox ? TOX_FUR : furCol || (L.suit ? 0x1d2230 : baseFur)); a.handM2.color.set(L.tox ? TOX : furCol || darker(baseFur)); }
+    else if(kind === 'normal'){ if(!L.tox) ud.furM.color.set(furCol || baseFur); if(!sk) applyFurFx(ud.furM, L.fx, L.glow, furCol || baseFur); ud.suit.visible = !!L.suit; a.armM.color.set(L.tox ? TOX_FUR : furCol || (L.suit ? 0x1d2230 : baseFur)); a.handM2.color.set(L.tox ? TOX : furCol || darker(baseFur)); }
     else { a.armM.color.copy(ud.furM.color); a.handM2.color.set(L.tox ? TOX : MON[kind].hand); }
     if(ud.rainbow) ud.rainbow.color.setHSL((t * .3) % 1, .85, .6);
+    { const pid = L.pet || null; if(pid !== a.petId){ if(a.pet){ scene.remove(a.pet); a.pet = null; } a.petId = pid; if(pid && validPet(pid)){ a.pet = makePetHead(pid); a.pet.scale.setScalar(1.3); scene.add(a.pet); } }
+      if(a.pet){ const side = new V3(Math.cos(yawA), 0, -Math.sin(yawA)); a.pet.position.copy(a.head).addScaledVector(side, .38); a.pet.position.y += -.12 + Math.sin(t * 2.2 + 1) * .04; a.pet.lookAt(a.head.x, a.pet.position.y, a.head.z); a.pet.visible = vis; if(a.pet.userData.rar === 'rainbow') a.pet.userData.furMat.color.setHSL((t * .3) % 1, .9, .6); } }
     a.hold.forEach((set, i) => { addExtras(set); const it = i === 0 ? L.hl : L.hr; for(const k of ITEMS) set[k].visible = kind === 'normal' && k === it; set.skewer.visible = kind === 'kebab'; set.hammer.visible = kind === 'smasher' && i === 1 && !L.bh; set.hammerB.visible = kind === 'smasher' && i === 1 && !!L.bh; });
     ud.drips.forEach(d => { d.userData.t = (d.userData.t + dt * .8) % 1; d.position.copy(d.userData.base); d.position.y -= d.userData.t * ud.dripFall; d.scale.setScalar(d.userData.r * (1 - d.userData.t * .7)); });
     const sc = kind === 'normal' ? 1 : MON[kind].make === undefined ? 1 : 1;
@@ -2103,7 +2203,7 @@ function makeAvatar(id){
   };
   return a;
 }
-function removeAvatar(a){ if(a.bubble) scene.remove(a.bubble); scene.remove(a.root); a.arms.forEach(m => scene.remove(m)); a.hs.forEach(m => scene.remove(m)); scene.remove(a.tag); if(a.voice){ try{ a.voice.el.srcObject = null; a.voice.src.disconnect(); }catch(e){} } }
+function removeAvatar(a){ if(a.pet) scene.remove(a.pet); if(a.bubble) scene.remove(a.bubble); scene.remove(a.root); a.arms.forEach(m => scene.remove(m)); a.hs.forEach(m => scene.remove(m)); scene.remove(a.tag); if(a.voice){ try{ a.voice.el.srcObject = null; a.voice.src.disconnect(); }catch(e){} } }
 function remoteTargets(){ return [...avatars.values()].filter(a => a.seen && a.alive && (!NET.round || true)); }
 
 // ----- voice chat -----
@@ -2198,21 +2298,92 @@ GRANTS.forEach(([lbl, sub, what, n], i) => { const row = Math.floor(i / 7), col 
 });
 const adminSign = place(sign('ADMIN · pick a monke, then tap what to give', 2.8, .14, '#2a1040', '#c99bff', 60), -5.35, 1.52, .49, Math.PI); adminSign.visible = false;
 // ----- GIFT MENU: pick one monster, skin, cosmetic or weapon to gift -----
-let giftOpen = false, giftTab = 'mon', giftStyle = 'toxic';
+let giftOpen = false, giftTab = 'mon', giftStyle = 'toxic', giftRar = 'c', giftMut = null;
 const giftGroup = new THREE.Group(); giftGroup.visible = false; scene.add(giftGroup);
 { const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.2), new THREE.MeshBasicMaterial({ color: 0x15181e, transparent: true, opacity: .92 })); bg.position.set(0, .1, -.02); bg.raycast = () => {}; giftGroup.add(bg); }
 const GIFT_COS = [['suit', 'SUIT'], ['hat', 'BANANA HAT'], ['mod', 'MOD MENU'], ['nana', 'BANANA'], ['tube', 'TEST TUBE']];
 const GIFT_WPN = [['sword', 'DIAMOND SWORD'], ['bomb', 'BANANA BOMB'], ['pistol', 'BANANA PISTOL'], ['rifle', 'BANANA RIFLE'], ['minigun', 'BANANA MINIGUN'], ['tpistol', 'TOXIC PISTOL'], ['banhammer', 'BAN HAMMER'], ['ggun', 'GOLDEN GUN'], ['lsword', 'LEGACY SWORD'], ['lgun', 'LEGACY GUN'], ['dsword', 'DEVIL SWORD'], ['dgun', 'DEVIL GUN']];
-function giftList(){ if(giftTab === 'mon') return Object.keys(MON).map(k => [k, MON[k].name.toUpperCase()]); if(giftTab === 'skin') return giftStyle === 'legacy' ? [['dream', 'LEGACY DREAM']] : SKIN_KINDS; if(giftTab === 'cos') return GIFT_COS; return GIFT_WPN; }
+function giftList(){ if(giftTab === 'pet') return giftRar === 'c' || giftRar === 'r' ? FUR_COLORS.map(([n]) => [giftRar + ':' + n, (giftRar === 'r' ? 'GLOWING ' : '') + n]) : [[giftRar, { epic: 'GALAXY', gold: 'GOLDEN', rainbow: 'RAINBOW', dream: 'CORRUPTED' }[giftRar]]]; if(giftTab === 'mon') return Object.keys(MON).map(k => [k, MON[k].name.toUpperCase()]); if(giftTab === 'skin') return giftStyle === 'legacy' ? [['dream', 'LEGACY DREAM']] : SKIN_KINDS; if(giftTab === 'cos') return GIFT_COS; return GIFT_WPN; }
 const gbtn = (x, y, w, h, label, press, vis) => { const b = addUIButton(0, 0, 0, 0, w, h, label, press, () => giftOpen && (!vis || vis())); scene.remove(b.mesh); giftGroup.add(b.mesh); b.mesh.position.set(x, y, 0); return b; };
 gbtn(-.12, .6, 1.12, .13, () => ['GIFT MENU', 'gifting to: ' + (padTarget() === 'me' ? 'ME' : nameOf(padTarget())) + ' (pick on the admin wall)', '#2a1040', '#ffffff'], () => {});
 gbtn(.6, .6, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => { giftOpen = false; giftGroup.visible = false; sfx.click(); });
-[['mon', 'MONSTERS'], ['skin', 'SKINS'], ['cos', 'COSMETICS'], ['weapon', 'WEAPONS']].forEach(([k, l], i) => gbtn(-.51 + i * .34, .44, .32, .11, () => [l, giftTab === k ? 'SHOWING' : '', giftTab === k ? '#a24bff' : '#2a2f39', '#ffffff'], () => { giftTab = k; sfx.click(); }));
+[['mon', 'MONSTERS'], ['skin', 'SKINS'], ['cos', 'COSMETICS'], ['weapon', 'WEAPONS'], ['pet', 'PETS']].forEach(([k, l], i) => gbtn(-.54 + i * .27, .44, .25, .11, () => [l, giftTab === k ? 'SHOWING' : '', giftTab === k ? '#a24bff' : '#2a2f39', '#ffffff'], () => { giftTab = k; sfx.click(); }));
+[['c', 'COMMON'], ['r', 'RARE'], ['epic', 'EPIC'], ['gold', 'LEGEND'], ['rainbow', 'MYTHIC'], ['dream', 'DREAM']].forEach(([k, l], i) => gbtn(-.56 + i * .225, .3, .21, .1, () => [l, giftRar === k ? 'SHOWING' : '', giftRar === k ? PET_RAR[k][1] : '#2a2f39', giftRar === k && (k === 'c' || k === 'gold') ? '#15181e' : '#ffffff'], () => { giftRar = k; sfx.click(); }, () => giftTab === 'pet'));
 ['toxic', 'concept', 'banana', 'devil', 'legacy'].forEach((k, i) => gbtn(-.54 + i * .27, .3, .25, .1, () => [k.toUpperCase(), giftStyle === k ? 'SHOWING' : '', giftStyle === k ? '#6b4f00' : '#2a2f39', '#ffffff'], () => { giftStyle = k; sfx.click(); }, () => giftTab === 'skin'));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
-  gbtn(-.5 + c * .335, .15 - r * .15, .32, .13, () => { const it = giftList()[i]; if(!it) return ['', '', '#15181e', '#15181e']; return [giftTab === 'skin' && giftStyle !== 'legacy' ? giftStyle.toUpperCase() + ' ' + it[1] : it[1], 'tap to gift', giftTab === 'mon' ? (MON_BG[it[0]] || '#2a2f39') : '#1f3d5a', '#ffffff']; },
-    () => { const it = giftList()[i]; if(!it || !prof.owner) return; const what = giftTab === 'skin' ? 'skin' : giftTab; const n = giftTab === 'skin' ? giftStyle + ':' + it[0] : it[0]; const t = padTarget();
-      if(t === 'me') applyGrant(what, n); else sendHost({ t: 'grant', to: t, what, n }); sfx.buy(); showMsg('ADMIN: gifted ' + (giftTab === 'skin' && giftStyle !== 'legacy' ? giftStyle + ' ' : '') + it[1].toLowerCase() + ' to ' + (t === 'me' ? 'you' : nameOf(t)), 2.2); }, () => !!giftList()[i]); }
+  gbtn(-.5 + c * .335, .15 - r * .15, .32, .13, () => { const it = giftList()[i]; if(!it) return ['', '', '#15181e', '#15181e']; return [giftTab === 'skin' && giftStyle !== 'legacy' ? giftStyle.toUpperCase() + ' ' + it[1] : it[1], giftTab === 'pet' ? (giftMut ? giftMut + ' ' : '') + PET_RAR[petRarity(it[0])][0].toLowerCase() + ' pet · tap to gift' : 'tap to gift', giftTab === 'mon' ? (MON_BG[it[0]] || '#2a2f39') : giftTab === 'pet' ? (petRarity(it[0]) === 'c' || petRarity(it[0]) === 'r' ? '#' + furOf(it[0].slice(2)).toString(16).padStart(6, '0') : PET_RAR[petRarity(it[0])][1]) : '#1f3d5a', giftTab === 'pet' && ['WHITE', 'GOLD', 'PINK', 'ORANGE'].includes(it[0].slice(2)) ? '#15181e' : '#ffffff']; },
+    () => { const it = giftList()[i]; if(!it || !prof.owner) return; const what = giftTab === 'skin' ? 'skin' : giftTab; const n = giftTab === 'skin' ? giftStyle + ':' + it[0] : giftTab === 'pet' && giftMut ? it[0] + '~' + giftMut : it[0]; const t = padTarget();
+      if(t === 'me') applyGrant(what, n); else sendHost({ t: 'grant', to: t, what, n }); sfx.buy(); showMsg('ADMIN: gifted ' + (giftTab === 'skin' && giftStyle !== 'legacy' ? giftStyle + ' ' : '') + it[1].toLowerCase() + (giftTab === 'pet' ? ' pet' : '') + ' to ' + (t === 'me' ? 'you' : nameOf(t)), 2.2); }, () => !!giftList()[i]); }
+// ----- PET TRADING: one monke on the RED pad, one on the BLUE pad -----
+const PADS = { red: new V3(-2.3, 0, -8.6), blue: new V3(2.3, 0, -8.6) };
+for(const [k, p] of Object.entries(PADS)){ const pad = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, .05, 28), toon(k === 'red' ? 0xd9263a : 0x2a6fdb, { emissive: k === 'red' ? 0x3a0008 : 0x001a40 })); pad.position.set(p.x, .025, p.z); scene.add(pad);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.62, .72, 32), basic(0xffffff)); ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, .055, p.z); scene.add(ring); }
+{ const ts = place(sign('PET TRADING', 1.5, .3, '#3a1f5c', '#ffffff', 90, 'one monke on RED, one on BLUE'), 0, 2.3, -8.6); ts.material.side = THREE.DoubleSide; }
+function padOf(p){ for(const [k, q] of Object.entries(PADS)) if(Math.hypot(p.x - q.x, p.z - q.z) < .7 && p.y < 2.6) return k; return null; }
+let trade = null, tradeBlock = false; const tradeGroup = new THREE.Group(); tradeGroup.visible = false; scene.add(tradeGroup);
+{ const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.18), new THREE.MeshBasicMaterial({ color: 0x15181e, transparent: true, opacity: .93 })); bg.position.set(0, .12, -.02); bg.raycast = () => {}; tradeGroup.add(bg); }
+const tbtn = (x, y, w, h, label, press, vis) => { const b = addUIButton(0, 0, 0, 0, w, h, label, press, () => !!trade && (!vis || vis())); scene.remove(b.mesh); tradeGroup.add(b.mesh); b.mesh.position.set(x, y, 0); return b; };
+const petLabelBg = id0 => { const id = petBase(id0); return petRarity(id) === 'c' || petRarity(id) === 'r' ? '#' + furOf(id.slice(2)).toString(16).padStart(6, '0') : PET_RAR[petRarity(id)][1]; };
+const petShort = id => petName(id).replace(' monke head', '').toUpperCase();
+function tradeSend(m){ if(trade) sendHost({ t: 'tradeMsg', to: trade.partner, m }); }
+function availCount(id){ return (prof.pets[id] || 0) - trade.mine.filter(x => x === id).length; }
+function setOffer(){ trade.myAcc = false; trade.theirAcc = false; tradeSend({ k: 'offer', pets: trade.mine }); }
+tbtn(-.1, .64, 1.16, .12, () => ['TRADING WITH ' + (trade ? nameOf(trade.partner) : ''), 'add pets to your offer, then both tap ACCEPT', '#3a1f5c', '#ffffff'], () => {});
+tbtn(.6, .64, .16, .12, () => ['CANCEL', '', '#5a1a1a', '#ffffff'], () => { tradeSend({ k: 'cancel' }); closeTrade('Trade cancelled'); });
+tbtn(-.56, .5, .26, .1, () => ['YOU GIVE', 'tap to remove', '#2a2f39', '#ffd23f'], () => {});
+tbtn(-.56, .36, .26, .1, () => ['YOU GET', '', '#2a2f39', '#7fe8ff'], () => {});
+for(let i = 0; i < 4; i++){
+  tbtn(-.3 + i * .24, .5, .22, .1, () => { const id = trade && trade.mine[i]; return id ? [petShort(id), PET_RAR[petRarity(id)][0], petLabelBg(id), '#ffffff'] : ['-', '', '#20242c', '#555555']; }, () => { if(!trade || !trade.mine[i]) return; trade.mine.splice(i, 1); setOffer(); sfx.click(); });
+  tbtn(-.3 + i * .24, .36, .22, .1, () => { const id = trade && trade.theirs[i]; return id ? [petShort(id), PET_RAR[petRarity(id)][0], petLabelBg(id), '#ffffff'] : ['-', '', '#20242c', '#555555']; }, () => {}); }
+tbtn(-.1, .22, 1.16, .08, () => ['YOUR PETS - tap to add to your offer', '', '#15181e', '#b9bcc4'], () => {});
+const tradeList = () => myPetList().filter(id => availCount(id) > 0);
+for(let i = 0; i < 8; i++){ const c = i % 4, r = Math.floor(i / 4);
+  tbtn(-.5 + c * .335, .09 - r * .14, .32, .12, () => { const id = tradeList()[(trade ? trade.page : 0) * 8 + i]; if(!id) return ['', '', '#15181e', '#15181e']; return [petShort(id), PET_RAR[petRarity(id)][0] + ' · you have ' + availCount(id), petLabelBg(id), '#ffffff']; },
+    () => { const id = tradeList()[trade.page * 8 + i]; if(!id) return; if(trade.mine.length >= 4){ sfx.nope(); showMsg('You can offer up to 4 pets', 1.4); return; } trade.mine.push(id); setOffer(); sfx.click(); }, () => !!tradeList()[(trade ? trade.page : 0) * 8 + i]); }
+tbtn(-.36, -.24, .3, .1, () => ['< PREV', '', '#2a2f39', '#ffffff'], () => { trade.page = Math.max(0, trade.page - 1); }, () => trade && trade.page > 0);
+tbtn(-.04, -.24, .3, .1, () => ['NEXT >', '', '#2a2f39', '#ffffff'], () => { trade.page++; }, () => trade && tradeList().length > (trade.page + 1) * 8);
+tbtn(.45, -.24, .4, .13, () => !trade ? ['', '', '#000', '#000'] : trade.myAcc ? ['ACCEPTED', trade.theirAcc ? '' : 'waiting for ' + nameOf(trade.partner), '#2e7d4f', '#ffffff'] : ['ACCEPT', trade.theirAcc ? nameOf(trade.partner) + ' accepted!' : 'tap when happy', '#d9a520', '#15181e'],
+  () => { if(!trade || trade.myAcc) return; if(!trade.mine.length && !trade.theirs.length){ sfx.nope(); showMsg('Add a pet first', 1.4); return; } trade.myAcc = true; tradeSend({ k: 'accept' }); sfx.click(); finishTrade(); });
+function openTrade(partner){ trade = { partner, mine: [], theirs: [], myAcc: false, theirAcc: false, page: 0 }; const head = getHead().clone(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize();
+  tradeGroup.position.copy(head).addScaledVector(f, .7); tradeGroup.position.y = head.y - .25; tradeGroup.lookAt(head.x, tradeGroup.position.y, head.z); tradeGroup.visible = true; sfx.reveal(); showMsg('Trading with ' + nameOf(partner) + '!', 2); refreshButtons(); }
+function closeTrade(msg){ trade = null; tradeGroup.visible = false; tradeBlock = true; if(msg) showMsg(msg, 2); refreshButtons(); }
+function finishTrade(){ if(!trade || !trade.myAcc || !trade.theirAcc) return;
+  for(const id of trade.mine){ if(!(prof.pets[id] > 0)){ tradeSend({ k: 'cancel' }); closeTrade('Trade cancelled - a pet was missing'); return; } }
+  for(const id of trade.mine){ prof.pets[id]--; if(prof.pets[id] <= 0) delete prof.pets[id]; }
+  for(const id of trade.theirs){ if(validPet(id)){ prof.pets[id] = (prof.pets[id] || 0) + 1; petUnlocks(id); } }
+  if(prof.petOn && !prof.pets[prof.petOn]) prof.petOn = trade.theirs.find(validPet) || null;
+  saveProf(); refreshPet(); sfx.win(); puffHearts(getHead().clone().add(new V3(0, -.2, -.4)), 6); closeTrade('TRADE DONE! Enjoy your new pets!'); }
+function handleTrade(from, m){ if(!m) return;
+  if(!trade || trade.partner !== from) return;
+  if(m.k === 'offer'){ trade.theirs = (Array.isArray(m.pets) ? m.pets : []).filter(validPet).slice(0, 4); trade.myAcc = false; trade.theirAcc = false; }
+  else if(m.k === 'accept'){ trade.theirAcc = true; finishTrade(); }
+  else if(m.k === 'cancel'){ closeTrade(nameOf(from) + ' cancelled the trade'); }
+  refreshButtons(); }
+function tradeTick(){
+  if(!inRoom()){ if(trade) closeTrade(); tradeBlock = false; return; }
+  const mine = padOf(getHead()); if(!mine){ tradeBlock = false; if(trade){ tradeSend({ k: 'cancel' }); closeTrade('You stepped off the pad - trade cancelled'); } return; }
+  const other = mine === 'red' ? 'blue' : 'red';
+  if(trade){ const a = avatars.get(trade.partner); if(!a || padOf(a.head) !== other){ closeTrade(nameOf(trade.partner) + ' left the pad'); } return; }
+  if(tradeBlock) return;
+  for(const a of avatars.values()){ if(!a.seen || NET.blocked.has(a.id)) continue; if(padOf(a.head) === other){ openTrade(a.id); break; } } }
+
+// ----- MY PETS panel -----
+let petsOpen = false, petsPage = 0; const petsGroup = new THREE.Group(); petsGroup.visible = false; scene.add(petsGroup);
+{ const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.08), new THREE.MeshBasicMaterial({ color: 0x15181e, transparent: true, opacity: .92 })); bg.position.set(0, .15, -.02); bg.raycast = () => {}; petsGroup.add(bg); }
+const pbtn = (x, y, w, h, label, press, vis) => { const b = addUIButton(0, 0, 0, 0, w, h, label, press, () => petsOpen && (!vis || vis())); scene.remove(b.mesh); petsGroup.add(b.mesh); b.mesh.position.set(x, y, 0); return b; };
+const RAR_ORDER = { dream: -1, rainbow: 0, gold: 1, epic: 2, r: 3, c: 4 };
+function myPetList(){ return Object.keys(prof.pets).filter(k => prof.pets[k] > 0).sort((a, b) => RAR_ORDER[petRarity(a)] - RAR_ORDER[petRarity(b)] || a.localeCompare(b)); }
+pbtn(-.12, .6, 1.12, .13, () => { const n = myPetList().length; return ['MY PETS', n ? n + ' kinds collected · tap one to have it follow you' : 'grab eggs around the map, then press A to hatch', '#5a2a6a', '#ffffff']; }, () => {});
+pbtn(.6, .6, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => { petsOpen = false; petsGroup.visible = false; sfx.click(); });
+pbtn(-.5, .44, .32, .11, () => ['NO PET', prof.petOn ? '' : 'ON', prof.petOn ? '#2a2f39' : '#2e7d4f', '#ffffff'], () => { prof.petOn = null; saveProf(); sfx.click(); refreshPet(); });
+pbtn(.2, .44, .3, .11, () => ['< PREV', '', '#2a2f39', '#ffffff'], () => { petsPage = Math.max(0, petsPage - 1); sfx.click(); }, () => petsPage > 0);
+pbtn(.52, .44, .3, .11, () => ['NEXT >', '', '#2a2f39', '#ffffff'], () => { petsPage++; sfx.click(); }, () => myPetList().length > (petsPage + 1) * 16);
+for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
+  pbtn(-.5 + c * .335, .29 - r * .15, .32, .13, () => { const id = myPetList()[petsPage * 16 + i]; if(!id) return ['', '', '#15181e', '#15181e']; const R = PET_RAR[petRarity(id)]; const on = prof.petOn === id;
+      return [petName(id).replace(' monke head', '').toUpperCase(), (on ? 'FOLLOWING YOU · ' : R[0] + ' · ') + 'x' + prof.pets[id], on ? '#2e7d4f' : R[1], petRarity(id) === 'c' || petRarity(id) === 'gold' ? '#15181e' : '#ffffff']; },
+    () => { const id = myPetList()[petsPage * 16 + i]; if(!id) return; prof.petOn = id; saveProf(); sfx.click(); refreshPet(); showMsg('Your ' + petName(id) + ' is following you!', 2); }, () => !!myPetList()[petsPage * 16 + i]); }
+function openPets(){ const head = getHead().clone(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize(); petsGroup.position.copy(head).addScaledVector(f, .7); petsGroup.position.y = head.y - .3; petsGroup.lookAt(head.x, petsGroup.position.y, head.z); petsOpen = true; petsGroup.visible = true; refreshButtons(); }
+[[null, 'NO MUTATION'], ['toxic', 'TOXIC'], ['banana', 'BANANA'], ['concept', 'CONCEPT']].forEach(([k, l], i) => gbtn(-.5 + i * .335, -.45, .32, .1, () => [l, giftMut === k ? 'MUTATION' : 'tap for mutation', giftMut === k ? (k ? PET_MUTS[k][1] : '#2e7d4f') : '#2a2f39', '#ffffff'], () => { giftMut = k; sfx.click(); }, () => giftTab === 'pet'));
 function openGift(){ const head = getHead().clone(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize(); giftGroup.position.copy(head).addScaledVector(f, .7); giftGroup.position.y = head.y - .25; giftGroup.lookAt(head.x, giftGroup.position.y, head.z); giftOpen = true; giftGroup.visible = true; refreshButtons(); }
 addUIButton(ADMIN_X(4), .4, AZ, ADMIN_R, .37, .26, () => ['GIFT MENU', 'one monster, skin, item...', '#a24bff', '#ffffff'], () => { if(!prof.owner) return; sfx.click(); openGift(); }, () => !!prof.owner);
 addUIButton(ADMIN_X(6), .4, AZ, ADMIN_R, .37, .26, () => ['INFINITE HEARTS', infHeartsOn() ? 'ON - tap for off' : 'OFF - tap for on', infHeartsOn() ? '#b3263e' : '#2a1040', '#ffffff'],
@@ -2234,6 +2405,7 @@ function applyGrant(what, n, from){
   const by = from ? ' from the owner' : '';
   if(what === 'tester'){ prof.tester = true; showMsg('You got the TESTER badge' + by + '! Toxic pistol unlocked!', 3.5); }
   else if(what === 'owner'){ prof.owner = true; prof.tester = true; showMsg('You got the OWNER badge' + by + '!', 3.5); if(typeof renderOwnerRow === 'function') renderOwnerRow(); }
+  else if(what === 'pet'){ if(!validPet(n)) return; prof.pets[n] = (prof.pets[n] || 0) + 1; if(!prof.petOn) prof.petOn = n; petUnlocks(n); refreshPet(); showMsg(PET_RAR[petRarity(n)][0] + ' pet' + by + '! You got a ' + petName(n) + '!', 3); }
   else if(what === 'mon'){ if(!MON[n]) return; if(!prof.owned.includes(n)) prof.owned.push(n); showMsg('You got the ' + MON[n].name + by + '!', 3); }
   else if(what === 'skin'){ const [st, k] = String(n).split(':'); const L = { toxic: 'skinsOwned', concept: 'conceptOwned', banana: 'bananaOwned', devil: 'devilOwned' };
     if(st === 'legacy') prof.legacyDreamOwned = true; else if(L[st]){ if(!prof[L[st]]) prof[L[st]] = []; if(!prof[L[st]].includes(k)) prof[L[st]].push(k); } else return; showMsg('You got a ' + st.toUpperCase() + ' ' + k.toUpperCase() + ' skin' + by + '!', 3); }
@@ -2441,7 +2613,7 @@ function gameFrame(){
       if(state.mode === 'vr'){ vrInputs(); speed = vrMove(dt); } else speed = deskMove(dt);
       interact(dt); swordCheck(dt); homeCheck(dt); updateBombs(dt); updatePopHeads(dt); updateMarkers(dt); if(apGroup.visible && NET.pending.size === 0) apGroup.visible = false;
       state.invuln = Math.max(0, state.invuln - dt); state.shootCool = Math.max(0, state.shootCool - dt);
-      state.abilityT = Math.max(0, state.abilityT - dt); state.abilityCool = Math.max(0, state.abilityCool - dt); state.slowT = Math.max(0, state.slowT - dt); updateTraps(dt); updateParty(dt, t); infTick(dt); dreamWorld(dt, t); devilOP(dt); if(giftOpen && getHead().distanceTo(giftGroup.position) > 3){ giftOpen = false; giftGroup.visible = false; }
+      state.abilityT = Math.max(0, state.abilityT - dt); state.abilityCool = Math.max(0, state.abilityCool - dt); state.slowT = Math.max(0, state.slowT - dt); updateTraps(dt); updateParty(dt, t); infTick(dt); dreamWorld(dt, t); devilOP(dt); petTick(dt, t); tradeTick(); if(petsOpen && getHead().distanceTo(petsGroup.position) > 3){ petsOpen = false; petsGroup.visible = false; } if(giftOpen && getHead().distanceTo(giftGroup.position) > 3){ giftOpen = false; giftGroup.visible = false; }
       const head = getHead();
       if(mpRound){ if(state.play === 'monster') tryCatch(remoteTargets()); if(NET.role === 'host' && NET.round) state.btmTime = NET.round.time; }
       else if(state.play === 'monster'){ updateBots(dt, head); state.btmTime -= dt; if(state.play === 'monster' && state.btmTime <= 0) endMonsterMode(false); }
@@ -2490,7 +2662,7 @@ if(document.getElementById('installBtn')) document.getElementById('installBtn').
   note.textContent = 'The Quest browser does not let websites add themselves to your Library yet. For now, bookmark this page (the star next to the address) so MONKE is one tap away. When MONKE goes into the Meta store, it will install into your Library like any other game.'; };
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 window.__setView = (y, p) => { yaw = y; pitch = p; };
-window.__monke = { openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
+window.__monke = { get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
 </script>
 </body>
 </html>
