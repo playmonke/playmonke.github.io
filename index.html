@@ -61,7 +61,7 @@ canvas{display:block}
     <button class="btn alt" id="deskBtn" style="display:none">Test on computer</button>
   </div>
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Click the left stick for comfort mode. B or Y = mute your mic. Left/right trigger = skewers (Kebab Monster).</p>
-  <p style="font-size:13px;opacity:.7">Version 5.1 · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 5.2 · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · Space jump · E / click press button · Q ability · F / click shoot · Esc frees the mouse</div>
@@ -533,8 +533,10 @@ let diamondReady = true, diamondTimer = 0; const RESPAWN = 5;
 // ---------- scraps ----------
 const scrapSpots = [[-3, -17], [3.5, -19], [0, -27], [-6, -24], [6, -33.5, 2.75], [-3.5, -36], [2, -39], [-5, -47], [5.5, -52], [0, -56], [-6, -63], [4, -68], [-4, -73], [-0.3, -30.6, 2.15], [-3.5, -19, 1]];
 const gearGeo = new THREE.TorusGeometry(.13, .05, 8, 14), boltGeo = new THREE.CylinderGeometry(.04, .04, .3, 8);
-const scrapMat = toon(0x9aa0aa, { emissive: 0x222222 });
-const scraps = scrapSpots.map(([x, z, y = 0], i) => { const m = new THREE.Mesh(i % 2 ? boltGeo : gearGeo, scrapMat); place(m, x, y + .2, z); m.rotation.x = i % 2 ? Math.PI / 2 : 0; return { mesh: m, ready: true, t: 0, y: y + .2 }; });
+const scrapMat = toon(0xff7a1a, { emissive: 0x7a2a00 });
+const scrapGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xff8a2a, transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending });
+const scraps = scrapSpots.map(([x, z, y = 0], i) => { const m = new THREE.Mesh(i % 2 ? boltGeo : gearGeo, scrapMat); m.scale.setScalar(1.5); place(m, x, y + .35, z); m.rotation.x = i % 2 ? Math.PI / 2 : 0;
+  const gl = new THREE.Mesh(G.plane, scrapGlowMat); gl.rotation.x = -Math.PI / 2; gl.scale.set(1.1, 1.1, 1); place(gl, x, y + .015, z); return { mesh: m, glow: gl, ready: true, t: 0, y: y + .35 }; });
 
 bakeDeco();
 
@@ -645,8 +647,8 @@ const hands = [0, 1].map(i => {
 });
 const wristCanvas = document.createElement('canvas'); wristCanvas.width = 512; wristCanvas.height = 300;
 const wristTex = new THREE.CanvasTexture(wristCanvas); wristTex.colorSpace = THREE.SRGBColorSpace;
-const wrist = new THREE.Mesh(new THREE.PlaneGeometry(.17, .1), new THREE.MeshBasicMaterial({ map: wristTex, transparent: true }));
-wrist.position.set(0, .05, .1); wrist.rotation.x = -Math.PI / 2.6;
+const wrist = new THREE.Mesh(new THREE.PlaneGeometry(.2, .118), new THREE.MeshBasicMaterial({ map: wristTex, transparent: true, depthTest: false, depthWrite: false }));
+wrist.position.set(0, .11, .14); wrist.rotation.x = -Math.PI / 3; wrist.renderOrder = 20;
 const msgCanvas = document.createElement('canvas'); msgCanvas.width = 1024; msgCanvas.height = 256;
 const msgTex = new THREE.CanvasTexture(msgCanvas); msgTex.colorSpace = THREE.SRGBColorSpace;
 const msgMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .3), new THREE.MeshBasicMaterial({ map: msgTex, transparent: true, depthTest: false }));
@@ -798,7 +800,7 @@ function holdBtn(y, z, name, item, price, ownedKey, bgc){
     const w = holdWhere(item); return [name, w === 'L' ? 'LEFT HAND - tap to switch' : w === 'R' ? 'RIGHT HAND - tap to put away' : 'tap to hold', w ? '#2e7d4f' : '#2a2f39', '#ffffff']; },
     () => { if(!owned()){ if(item === 'sword'){ sfx.nope(); showMsg('Find 2 diamond bananas to unlock the sword!'); return; } if(bananas < price){ sfx.nope(); showMsg('Not enough bananas!'); return; } addBananas(-price); prof[ownedKey] = true; if(!prof.holdR) prof.holdR = item; else if(!prof.holdL) prof.holdL = item; sfx.buy(); showMsg('You got the ' + name.toLowerCase() + '!'); saveProf(); return; }
       const w = holdWhere(item); if(prof.holdL === item) prof.holdL = null; if(prof.holdR === item) prof.holdR = null;
-      if(w === null) prof.holdL = item; else if(w === 'L') prof.holdR = item; sfx.click(); saveProf(); });
+      if(w === null){ if(!prof.holdL) prof.holdL = item; else if(!prof.holdR) prof.holdR = item; else prof.holdL = item; } else if(w === 'L') prof.holdR = item; sfx.click(); saveProf(); });
 }
 holdBtn(1.2, -4.1, 'BANANA', 'banana', 500, 'nanaOwned', '#b8860b');
 holdBtn(1.2, -5.0, 'TEST TUBE', 'tube', 500, 'tubeOwned', '#2e6b1f');
@@ -1236,6 +1238,9 @@ function handleHostMsg(from, msg){
   else if(msg.t === 'look'){ const p = NET.players.get(from); if(p){ p.look = msg.look; broadcast(rosterMsg()); } }
   else if(msg.t === 'hitMon'){ const c = chasers[msg.i]; if(c) applyMonHit(c, msg.d[0], msg.d[1]); }
   else if(msg.t === 'stunMon'){ const c = chasers.find(c => c.kind === msg.kind); if(c) c.stunT = 1.5; }
+  else if(msg.t === 'gift'){ const amt = Math.max(0, Math.min(1e9, Math.floor(+msg.amount || 0))); if(!amt || !NET.players.has(msg.to)) return;
+    const note = { t: 'gifted', from: from, fromName: nameOf(from), amount: amt };
+    if(msg.to === NET.myId) handleClientMsg(note, true); else { const c = NET.conns.get(msg.to); if(c && c.open) c.send(note); } }
   else if(msg.t === 'door'){ if(doorCooldown <= 0){ doorCooldown = 1; door.target = door.target ? 0 : 1; } }
   else if(msg.t === 'caught'){ const c = chasers.find(c => c.kind === msg.kind); if(c){ c.mesh.position.copy(c.spawn); c.throwT = D.throwT; if(c.kind === 'mimic'){ c.revealed = false; c.mesh.userData.setReveal(false); } } }
   else if(msg.t === 'portal'){ if(!NET.round || !NET.round.active){ if(NET.players.size >= 2) startRound(from, msg.form); } }
@@ -1276,6 +1281,8 @@ function handleClientMsg(msg, fromSelf){
   }
   else if(msg.t === 'joined'){ if(state.mode) showMsg(msg.name + ' joined the room!', 2); }
   else if(msg.t === 'left'){ if(state.mode) showMsg(msg.name + ' left the room', 2); }
+  else if(msg.t === 'gifted'){ addBananas(msg.amount); sfx.sell(); hands.forEach(h => buzz(h, .8, 200)); showMsg(msg.fromName + ' gifted you ' + fmt(msg.amount) + ' bananas!', 3.2); hudKey = ''; }
+  else if(msg.t === 'kicked'){ leaveRoom(true); setStatus('The host removed you from the room.', 'bad'); showMsg('The host removed you from the room', 3); }
   else if(msg.t === 'full'){ leaveRoom(true); setStatus('That room is full (6 monkeys max).', 'bad'); }
   else if(msg.t === 'world' && NET.role === 'client'){
     door.target = msg.door; lavaMode = !!msg.lava;
@@ -1319,7 +1326,7 @@ function sendLook(){ if(!inRoom()) return; const l = JSON.stringify(myLook()); i
 function myState(){
   const h = getHead(); const q = camera.getWorldQuaternion(new THREE.Quaternion()); const hp = handPositions();
   const r2 = v => +v.toFixed(3);
-  return [r2(h.x), r2(h.y), r2(h.z), r2(q.x), r2(q.y), r2(q.z), r2(q.w), r2(hp[0].x), r2(hp[0].y), r2(hp[0].z), r2(hp[1].x), r2(hp[1].y), r2(hp[1].z)];
+  return [r2(h.x), r2(h.y), r2(h.z), r2(q.x), r2(q.y), r2(q.z), r2(q.w), r2(hp[0].x), r2(hp[0].y), r2(hp[0].z), r2(hp[1].x), r2(hp[1].y), r2(hp[1].z), bananas];
 }
 function handPositions(){
   if(state.mode === 'vr'){ const l = hands.find(h => h.side === 'left'), r = hands.find(h => h.side === 'right'); const def = getHead().clone(); def.y -= .6;
@@ -1376,7 +1383,7 @@ function makeAvatar(id){
   const a = { id, root, arms, hs, armM, handM2, hold, tag, tagC, tagT, models: {}, kind: '', look: {}, alive: true, mesh: root, voice: null,
     head: new V3(0, -50, 0), q: new THREE.Quaternion(), lh: new V3(0, -50, 0), rh: new V3(0, -50, 0), th: new V3(0, -50, 0), tq: new THREE.Quaternion(), tl: new V3(0, -50, 0), tr: new V3(0, -50, 0), seen: false };
   a.setName = name => { if(a.name === name) return; a.name = name; const g = tagC.getContext('2d'); g.clearRect(0, 0, 512, 128); g.fillStyle = 'rgba(21,24,30,.8)'; g.beginPath(); g.roundRect(8, 16, 496, 96, 40); g.fill(); g.fillStyle = '#ffd23f'; g.font = '900 60px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name.slice(0, 16), 256, 66); tagT.needsUpdate = true; };
-  a.setState = s => { a.th.set(s[0], s[1], s[2]); a.tq.set(s[3], s[4], s[5], s[6]); a.tl.set(s[7], s[8], s[9]); a.tr.set(s[10], s[11], s[12]); if(!a.seen){ a.seen = true; a.head.copy(a.th); a.q.copy(a.tq); a.lh.copy(a.tl); a.rh.copy(a.tr); } };
+  a.setState = s => { if(s[13] !== undefined) a.bananas = s[13]; a.th.set(s[0], s[1], s[2]); a.tq.set(s[3], s[4], s[5], s[6]); a.tl.set(s[7], s[8], s[9]); a.tr.set(s[10], s[11], s[12]); if(!a.seen){ a.seen = true; a.head.copy(a.th); a.q.copy(a.tq); a.lh.copy(a.tl); a.rh.copy(a.tr); } };
   a.update = (dt, t) => {
     const k = Math.min(1, dt * 12); a.head.lerp(a.th, k); a.q.slerp(a.tq, k); a.lh.lerp(a.tl, k); a.rh.lerp(a.tr, k);
     const L = a.look || {}; const kind = L.form && !(L.form === 'mimic' && L.disg) ? L.form : 'normal'; const key = kind + (L.tox ? '_t' : '');
@@ -1419,7 +1426,7 @@ function attachVoice(id, stream){
   const el = new Audio(); el.srcObject = stream; el.muted = true; el.play().catch(() => {});
   const src = ac.createMediaStreamSource(stream); const pan = ac.createPanner(); pan.panningModel = 'HRTF'; pan.distanceModel = 'inverse'; pan.refDistance = 1.5; pan.maxDistance = 40; pan.rolloffFactor = 1;
   const g = ac.createGain(); g.gain.value = 1.4; src.connect(pan).connect(g).connect(ac.destination);
-  a.voice = { el, src, pan };
+  a.voice = { el, src, pan, gain: g }; g.gain.value = a.muted ? 0 : 1.4;
 }
 function updateVoices(){
   if(!ac) return; const h = getHead(); const q = camera.getWorldQuaternion(new THREE.Quaternion());
@@ -1470,6 +1477,40 @@ document.querySelectorAll('#mpTabs .tab').forEach(b => b.onclick = () => {
 });
 renderPanel();
 
+// ----- room panel: gifting, mute, kick, leaderboard -----
+const GIFT_AMTS = [1000, 10000, 100000, 1000000]; let giftAmt = 1000; const confirmT = {};
+function otherIds(){ return [...NET.players.keys()].filter(id => id !== NET.myId); }
+const RP_Z = -14.25;
+GIFT_AMTS.forEach((amt, i) => addUIButton(-6.1 + i * .95, 1.95, RP_Z, 0, .85, .38, () => ['GIFT ' + (amt >= 1e6 ? '1M' : amt >= 1e3 ? (amt / 1000) + 'K' : amt), giftAmt === amt ? 'SELECTED' : 'tap to pick', giftAmt === amt ? '#b8860b' : '#2a2f39', '#ffffff'],
+  () => { giftAmt = amt; sfx.click(); }, () => inRoom() && otherIds().length > 0));
+function confirmLabel(key, normal, ask){ return confirmT[key] && confirmT[key] > performance.now() ? ask : normal; }
+function needConfirm(key){ const now = performance.now(); if(confirmT[key] && confirmT[key] > now){ confirmT[key] = 0; return false; } confirmT[key] = now + 3000; sfx.click(); return true; }
+for(let i = 0; i < 6; i++){
+  const col = i < 3 ? 0 : 1, row = i % 3; const y = 1.45 - row * .45, gx = col ? -4.15 : -6.25, mx = col ? -3.4 : -5.5, kx = col ? -2.85 : -4.95;
+  const pid = () => otherIds()[i]; const has = () => inRoom() && !!pid();
+  addUIButton(gx, y, RP_Z, 0, .95, .38, () => { const id = pid(); if(!id) return ['', '', '#2a2f39', '#fff']; const nm = nameOf(id).slice(0, 12);
+      return confirmLabel('g' + id, ['GIFT ' + nm, fmt(giftAmt) + ' bananas', '#2e7d4f', '#ffffff'], ['TAP AGAIN', 'to send ' + fmt(giftAmt) + ' to ' + nm, '#ffd23f', '#15181e']); },
+    () => { const id = pid(); if(!id) return; if(bananas < giftAmt){ sfx.nope(); showMsg('Not enough bananas to gift ' + fmt(giftAmt)); return; } if(needConfirm('g' + id)) return;
+      addBananas(-giftAmt); sendHost({ t: 'gift', to: id, amount: giftAmt }); sfx.buy(); showMsg('You gifted ' + fmt(giftAmt) + ' bananas to ' + nameOf(id) + '!', 2.6); }, has);
+  addUIButton(mx, y, RP_Z, 0, .5, .38, () => { const a = avatars.get(pid()); const p = NET.players.get(pid()); if(!p || !p.voice) return ['NO MIC', '', '#20242c', '#777']; return a && a.muted ? ['UNMUTE', '', '#b3261e', '#ffffff'] : ['MUTE', '', '#2a2f39', '#ffffff']; },
+    () => { const a = avatars.get(pid()); if(!a) return; a.muted = !a.muted; if(a.voice) a.voice.gain.gain.value = a.muted ? 0 : 1.4; sfx.click(); showMsg((a.muted ? 'Muted ' : 'Unmuted ') + nameOf(pid()), 1.4); }, has);
+  addUIButton(kx, y, RP_Z, 0, .5, .38, () => confirmLabel('k' + pid(), ['KICK', '', '#5a1a1a', '#ffffff'], ['SURE?', '', '#ff3b3b', '#ffffff']),
+    () => { const id = pid(); if(!id || NET.role !== 'host') return; if(needConfirm('k' + id)) return; const c = NET.conns.get(id); if(c){ try{ c.send({ t: 'kicked' }); }catch(e){} setTimeout(() => { try{ c.close(); }catch(e){} }, 300); } showMsg(nameOf(id) + ' was removed from the room', 2); }, () => has() && NET.role === 'host');
+}
+const lbCanvas = document.createElement('canvas'); lbCanvas.width = 1024; lbCanvas.height = 300; const lbTex = new THREE.CanvasTexture(lbCanvas); lbTex.colorSpace = THREE.SRGBColorSpace;
+const leaderboard = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.05), new THREE.MeshBasicMaterial({ map: lbTex })); place(leaderboard, -4.7, 3.0, -14.28); let lbT = 0;
+function drawLeaderboard(){
+  const g = lbCanvas.getContext('2d'); g.fillStyle = '#15181e'; g.beginPath(); g.roundRect(0, 0, 1024, 300, 30); g.fill(); g.strokeStyle = '#7fe8ff'; g.lineWidth = 8; g.beginPath(); g.roundRect(6, 6, 1012, 288, 26); g.stroke();
+  g.textBaseline = 'middle';
+  if(!inRoom()){ g.fillStyle = '#7fe8ff'; g.textAlign = 'center'; g.font = '900 56px system-ui, sans-serif'; g.fillText('ROOM LEADERBOARD', 512, 110); g.font = '700 36px system-ui, sans-serif'; g.fillStyle = '#b9bcc4'; g.fillText('Host or join a room to see it', 512, 200); lbTex.needsUpdate = true; return; }
+  const rows = [...NET.players.keys()].map(id => ({ name: id === NET.myId ? (playerName || 'Monke') : nameOf(id), b: id === NET.myId ? bananas : (avatars.get(id) || {}).bananas ?? (NET.players.get(id).st || [])[13] ?? 0, me: id === NET.myId })).sort((x, y) => y.b - x.b);
+  g.fillStyle = '#7fe8ff'; g.textAlign = 'left'; g.font = '900 40px system-ui, sans-serif'; g.fillText('ROOM ' + NET.code, 36, 46); g.textAlign = 'right'; g.fillStyle = '#b9bcc4'; g.font = '700 30px system-ui, sans-serif'; g.fillText('richest monke on top', 988, 46);
+  rows.slice(0, 6).forEach((r, i) => { const x = i < 3 ? 36 : 530, y = 110 + (i % 3) * 64; g.textAlign = 'left'; g.font = '900 38px system-ui, sans-serif'; g.fillStyle = i === 0 ? '#ffd23f' : r.me ? '#7fe8ff' : '#f4f1e8';
+    g.fillText((i === 0 ? '\u265B ' : (i + 1) + '. ') + r.name.slice(0, 11), x, y); g.textAlign = 'right'; g.fillText(fmt(r.b), x + 460, y); });
+  lbTex.needsUpdate = true;
+}
+drawLeaderboard();
+
 // ---------- start ----------
 const startEl = document.getElementById('start'), vrBtn = document.getElementById('vrBtn'), deskBtn = document.getElementById('deskBtn');
 function begin(mode){
@@ -1510,7 +1551,7 @@ renderer.setAnimationLoop(() => {
   swirl.rotation.z -= dt * 1.5; ring.material.color.setHSL(.78, .9, .62 + Math.sin(t * 3) * .08); portalGlow.material.opacity = .45 + Math.sin(t * 2) * .15;
   tubes.forEach((g, i) => { g.userData.nana.position.y = 1.6 + Math.sin(t + i) * .15; g.userData.nana.rotation.y += dt * .6; g.userData.bubbles.forEach(b => { b.userData.p = (b.userData.p + dt * .25) % 1; b.position.set(b.userData.x, .3 + b.userData.p * 2.3, b.userData.z); }); });
   flickerMat.color.setScalar(Math.random() < .08 ? .25 : 1);
-  scraps.forEach(s => { if(s.ready){ s.mesh.rotation.z += dt; s.mesh.position.y = s.y + Math.sin(t * 2 + s.y) * .04; } });
+  scraps.forEach(s => { s.glow.visible = s.ready; if(s.ready){ s.mesh.rotation.z += dt * 1.5; s.mesh.rotation.y += dt; s.mesh.position.y = s.y + Math.sin(t * 2 + s.y) * .07; s.glow.scale.setScalar(1 + Math.sin(t * 3 + s.y) * .15); } }); scrapGlowMat.opacity = .6 + Math.sin(t * 3) * .15;
   for(const b of burst){ if(b.life > 0){ b.life -= dt; b.vel.y -= 9.8 * dt; b.mesh.position.addScaledVector(b.vel, dt); b.mesh.rotation.x += dt * 8; b.mesh.scale.setScalar(Math.max(.01, b.life)); if(b.life <= 0) b.mesh.visible = false; } }
   for(const p of puffs){ if(p.life > 0){ p.life -= dt; const k = 1 - p.life / .5; p.mesh.scale.setScalar(.5 + k * 2.5); p.mesh.material.opacity = 1 - k; p.mesh.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); if(p.life <= 0) p.mesh.visible = false; } }
   const dp = dustGeo.attributes.position.array; for(let i = 0; i < dustN; i++){ dp[i * 3 + 1] += Math.sin(t + i) * .002; dp[i * 3] += Math.cos(t * .3 + i) * .002; } dustGeo.attributes.position.needsUpdate = true;
@@ -1520,6 +1561,7 @@ renderer.setAnimationLoop(() => {
   if(state.form === 'banana') handMat.color.setHSL((t * .4) % 1, .85, .6);
 
   if(inRoom()) netTick(dt);
+  lbT -= dt; if(lbT <= 0){ lbT = 1; drawLeaderboard(); }
   if(state.mode){
     let speed = 0;
     if(state.scareT > 0){
