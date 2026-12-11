@@ -58,10 +58,10 @@ canvas{display:block}
   <p id="netStatus"></p>
   <div class="row">
     <button class="btn" id="vrBtn" disabled>Checking for VR…</button>
-    <button class="btn alt" id="deskBtn">Play on computer</button>
+    <button class="btn alt" id="deskBtn" style="display:none">Test on computer</button>
   </div>
-  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Click the left stick for comfort mode. B or Y = mute your mic.<br>On a computer: click to look · WASD move · Space jump · E or click to press buttons · Q = ability · click or F = shoot bananas · M = mute.</p>
-  <p style="font-size:13px;opacity:.7">Version 5 · game idea by Orion</p>
+  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Click the left stick for comfort mode. B or Y = mute your mic. Left/right trigger = skewers (Kebab Monster).</p>
+  <p style="font-size:13px;opacity:.7">Version 5.1 · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · Space jump · E / click press button · Q ability · F / click shoot · Esc frees the mouse</div>
@@ -1482,9 +1482,10 @@ function begin(mode){
 }
 function readyToStart(){ if(uiMode !== 'solo' && !inRoom()){ setStatus(uiMode === 'host' ? 'Press "Create my room" first, or switch to Solo.' : 'Type a code and press Join first, or switch to Solo.', 'bad'); return false; } return true; }
 deskBtn.onclick = () => { if(readyToStart()) begin('desk'); };
+if(qs.get('test') === '1') deskBtn.style.display = '';
 if(navigator.xr && navigator.xr.isSessionSupported){
-  navigator.xr.isSessionSupported('immersive-vr').then(ok => { vrBtn.disabled = !ok; vrBtn.textContent = ok ? 'Enter VR' : 'VR not found'; }).catch(() => { vrBtn.textContent = 'VR not found'; });
-} else vrBtn.textContent = 'VR not found';
+  navigator.xr.isSessionSupported('immersive-vr').then(ok => { vrBtn.disabled = !ok; vrBtn.textContent = ok ? 'Enter VR' : 'Open this page on your Quest to play'; }).catch(() => { vrBtn.textContent = 'Open this page on your Quest to play'; });
+} else vrBtn.textContent = 'Open this page on your Quest to play';
 vrBtn.onclick = async () => {
   if(!readyToStart()) return;
   try{ const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
