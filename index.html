@@ -1858,9 +1858,11 @@ function showMarker(id, p){
 }
 function updateMarkers(dt){ const q = camera.getWorldQuaternion(new THREE.Quaternion()); for(const m of markers.values()){ if(m.t <= 0) continue; m.t -= dt; m.g.userData.nb.rotation.y += dt * 2; m.g.userData.tag.quaternion.copy(q); if(m.t <= 0) m.g.visible = false; } }
 const markRay = new THREE.Raycaster();
-function dropMarker(h){ const o = h.aim.getWorldPosition(new V3()); const d = new V3(0, 0, -1).applyQuaternion(h.aim.getWorldQuaternion(new THREE.Quaternion())); markRay.set(o, d); markRay.far = 40;
-  const hits = markRay.intersectObjects(scene.children, true).filter(x => x.object.visible && !x.object.isPoints && x.object.type !== 'Sprite' && !rig.children.includes(x.object) && x.distance > .3);
-  const p = hits.length ? hits[0].point : o.clone().addScaledVector(d, 6); showMarker('me', p); if(inRoom()) sendHost({ t: 'mark', p: p.toArray().map(v => +v.toFixed(2)) }); buzz(h, .4, 40); }
+const markBox = new THREE.Box3(), markHit = new V3();
+function dropMarker(h){ const o = h.aim.getWorldPosition(new V3()); const d = new V3(0, 0, -1).applyQuaternion(h.aim.getWorldQuaternion(new THREE.Quaternion())); markRay.set(o, d);
+  let best = 40, p = null;
+  for(const b of solids){ if(b.off) continue; markBox.min.copy(b.min); markBox.max.copy(b.max); if(markBox.containsPoint(o)) continue; if(markRay.ray.intersectBox(markBox, markHit)){ const dist = markHit.distanceTo(o); if(dist > .3 && dist < best){ best = dist; p = markHit.clone(); } } }
+  if(!p) p = o.clone().addScaledVector(d, 6); showMarker('me', p); if(inRoom()) sendHost({ t: 'mark', p: p.toArray().map(v => +v.toFixed(2)) }); buzz(h, .4, 40); }
 // host approval panel (appears in front of the host in VR)
 const apC = document.createElement('canvas'); apC.width = 768; apC.height = 160; const apT = new THREE.CanvasTexture(apC); apT.colorSpace = THREE.SRGBColorSpace;
 const apGroup = new THREE.Group(); apGroup.visible = false; scene.add(apGroup);
@@ -1944,7 +1946,9 @@ hands.forEach(h => h.grip.addEventListener('connected', () => { if(state.mode ==
 const clock = new THREE.Clock();
 refreshButtons(); updateHud();
 const fogTarget = new THREE.Color(); let tubeGlowT = 0;
-renderer.setAnimationLoop(() => {
+let frameErrs = 0;
+renderer.setAnimationLoop(() => { try{ gameFrame(); }catch(e){ if(frameErrs++ < 5) console.error('MONKE frame error (game keeps running):', e); try{ renderer.render(scene, camera); }catch(e2){} } });
+function gameFrame(){
   const dt = Math.min(clock.getDelta(), .05); const t = clock.elapsedTime;
   door.open += (door.target - door.open) * Math.min(1, dt * 2.5);
   door.mesh.position.y = 2.3 + door.open * 4.4; door.min.y = door.open * 4.4; door.max.y = 4.6 + door.open * 4.4; door.off = door.open > .85;
@@ -2008,7 +2012,7 @@ renderer.setAnimationLoop(() => {
     refreshButtons(); updateHud();
   }
   renderer.render(scene, camera);
-});
+}
 adminSign.visible = !!prof.owner; drawBadgeBoard();
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function renderOwnerRow(){ const R = document.getElementById('ownerRow'); if(!R) return;
@@ -2025,7 +2029,7 @@ if(document.getElementById('installBtn')) document.getElementById('installBtn').
   note.textContent = 'The Quest browser does not let websites add themselves to your Library yet. For now, bookmark this page (the star next to the address) so MONKE is one tap away. When MONKE goes into the Meta store, it will install into your Library like any other game.'; };
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 window.__setView = (y, p) => { yaw = y; pitch = p; };
-window.__monke = { catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
+window.__monke = { dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
 </script>
 </body>
 </html>
