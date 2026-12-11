@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Click the left stick for comfort mode. B or Y = mute your mic. Poke the HOME button under your wrist screen (twice) to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. Squeeze LEFT grip = quick chat + emotes. Squeeze RIGHT grip = drop a point marker.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.1.1 · graphics + concept skins · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.1.2 · graphics + concept skins · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · Space jump · E / click press button · Q ability · F / click shoot · Esc frees the mouse</div>
@@ -1917,7 +1917,7 @@ for(let i = 0; i < 6; i++){
   addUIButton(ADMIN_X(i), 1.3, AZ, ADMIN_R, .37, .26, () => { const t = tid(); const on = t === adminTarget; return [targetName(t), on ? 'SELECTED' : 'tap to pick', on ? '#a24bff' : '#2a1040', '#ffffff']; },
     () => { adminTarget = tid(); sfx.click(); }, () => !!prof.owner && !!tid());
 }
-addUIButton(ADMIN_X(6), 1.3, AZ, ADMIN_R, .37, .26, () => confirmLabel('unban', ['UNBAN ALL', ownerBans().length + ' banned', '#3a1010', '#ffffff'], ['SURE?', '', '#ff3b3b', '#ffffff']), () => { if(needConfirm('unban')) return; localStorage.setItem('monke.bans', '[]'); NET.banDevs.clear(); showMsg('Your ban list is cleared', 2); }, () => !!prof.owner);
+addUIButton(ADMIN_X(6), 1.3, AZ, ADMIN_R, .37, .26, () => confirmLabel('unban', ['UNBAN ALL', ownerBans().length + ' banned', '#3a1010', '#ffffff'], ['SURE?', '', '#ff3b3b', '#ffffff']), () => { if(needConfirm('unban')) return; localStorage.setItem('monke.bans', '[]'); NET.banDevs.clear(); showMsg('Ban list cleared. On a banned headset, type your owner code on its MONKE screen to unban it.', 4.5); }, () => !!prof.owner);
 const GRANTS = [['TESTER', 'badge', 'tester'], ['OWNER', 'badge', 'owner'], ['LEGEND', 'badge', 'legend'], ['BAN HAMMER', 'give', 'banhammer'], ['ALL SKINS', 'give', 'skins'], ['ALL MONSTERS', 'give', 'monsters'], ['ALL WEAPONS', 'give', 'weapons'], ['ALL ITEMS', 'give', 'items'],
   ['+1 MILLION', 'bananas', 'add', 1e6], ['+1 BILLION', 'bananas', 'add', 1e9], ['+1 TRILLION', 'bananas', 'add', 1e12], ['1 QUADRILLION', 'set to', 'set', 1e15], ['-1 MILLION', 'bananas', 'add', -1e6], ['-1 BILLION', 'bananas', 'add', -1e9], ['SET TO 0', 'bananas', 'set', 0]];
 GRANTS.forEach(([lbl, sub, what, n], i) => { const row = Math.floor(i / 7), col = i % 7; const neg = (n !== undefined && n <= 0);
@@ -2126,7 +2126,9 @@ function renderOwnerRow(){ const R = document.getElementById('ownerRow'); if(!R)
   const inp = document.getElementById('ownerIn'); inp.addEventListener('keydown', e => e.stopPropagation());
   document.getElementById('ownerGo').onclick = async () => { const h = await sha256(inp.value.trim().toUpperCase().replace(/\s+/g, '')); if(h === OWNER_HASH){ prof.owner = true; prof.tester = true; saveProf(); sfx.win(); renderOwnerRow(); drawBadgeBoard(); hudKey = ''; } else { inp.value = ''; inp.placeholder = 'Wrong code'; sfx.nope(); } }; }
 renderOwnerRow();
-if(isBanned){ const st = document.getElementById('start'); st.innerHTML = '<h1>MONKE</h1><p style="font-size:22px;font-weight:800">This headset was banned from MONKE by the owner.</p>'; }
+if(isBanned){ const st = document.getElementById('start'); st.innerHTML = '<h1>MONKE</h1><p style="font-size:22px;font-weight:800">This headset was banned from MONKE by the owner.</p><p style="font-size:16px;opacity:.85">Owner: type your code here to unban this headset.</p><div class="row" style="align-items:center"><input id="unbanIn" type="password" placeholder="Owner code" style="font-size:16px;padding:8px 12px;border-radius:10px;border:2px solid #555;background:#15181e;color:#f4f1e8;width:180px"><button class="vbtn" id="unbanGo">Unban</button></div><p id="unbanMsg" style="font-size:15px"></p>';
+  const inp = document.getElementById('unbanIn'); inp.addEventListener('keydown', e => e.stopPropagation());
+  document.getElementById('unbanGo').onclick = async () => { const h = await sha256(inp.value.trim().toUpperCase().replace(/\s+/g, '')); if(h === OWNER_HASH){ localStorage.removeItem('monke.banned'); document.getElementById('unbanMsg').textContent = 'Unbanned! Loading MONKE...'; setTimeout(() => location.reload(), 900); } else { inp.value = ''; inp.placeholder = 'Wrong code'; } }; }
 let installEvt = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 if(document.getElementById('installBtn')) document.getElementById('installBtn').onclick = async () => { const note = document.getElementById('installNote'); note.style.display = '';
   if(matchMedia('(display-mode: standalone)').matches){ note.textContent = 'MONKE is already installed as an app!'; return; }
