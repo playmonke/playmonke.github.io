@@ -66,7 +66,7 @@ canvas{display:block}
     <button class="btn" id="vrBtn" disabled>Checking for VR…</button>
     <button class="btn alt" id="deskBtn" style="display:none">Test on computer</button>
   </div>
-  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters: squeeze grip to GRAB a monke, grab it with your other hand and PULL! Poke the HOME button under your wrist screen (twice) to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. Squeeze LEFT grip = quick chat + emotes. Squeeze RIGHT grip = drop a point marker. Computer: I = equip menu, B = Christmas level.</p>
+  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters: squeeze grip to GRAB a monke, grab it with your other hand and PULL! Poke the HOME button under your wrist screen (twice) to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. Squeeze LEFT grip = quick chat + emotes. Squeeze RIGHT grip = drop a point marker. Computer: I = equip menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
   <p style="font-size:13px;opacity:.7">Version 1.6 · Christmas level + secret playground · equip menu · gem pets · game idea by Orion</p>
@@ -732,6 +732,11 @@ const portalGlow = new THREE.Mesh(G.plane, new THREE.MeshBasicMaterial({ map: gl
 portalGlow.scale.set(4, 4, 1); portalGlow.position.z = -.05;
 portal.add(portalGlow, ring, swirl); portal.scale.y = 1.5; place(portal, -6.6, 1.9, -4, Math.PI / 2);
 const practice = [];
+{ const cautionTex = canvasTex(1024, 64, (g, w, h) => { g.fillStyle = '#ffd23f'; g.fillRect(0, 0, w, h); g.fillStyle = '#15181e'; for(let x = -64; x < w + 64; x += 48){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 24, 0); g.lineTo(x - 8, h); g.lineTo(x - 32, h); g.fill(); }
+    g.font = '900 40px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for(const cx of [170, 512, 854]){ g.fillStyle = '#ffd23f'; g.fillRect(cx - 140, 8, 280, 48); g.fillStyle = '#15181e'; g.fillText('SANDBOX ZONE', cx, 34); } }, false);
+  const cm = new THREE.MeshBasicMaterial({ map: cautionTex, transparent: false });
+  const strip = (x, z, len, ry) => { const m = new THREE.Mesh(G.plane, cm); m.scale.set(len, .32, 1); m.rotation.set(-Math.PI / 2, 0, ry); m.position.set(x, .013, z); scene.add(m); };
+  strip(0, -1.05, 6.6, 0); strip(0, -3.35, 6.6, Math.PI); strip(-3.3, -2.2, 2.62, -Math.PI / 2); strip(3.3, -2.2, 2.62, Math.PI / 2); }
 for(const x of [-2.2, 0, 2.2]){
   place(new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .08, 28), basic(0x7fe8ff)), x, .04, -2.2);
   const pg = new THREE.Mesh(G.plane, new THREE.MeshBasicMaterial({ map: glowTex, color: 0x7fe8ff, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending })); pg.scale.set(2, 2, 1); pg.rotation.x = -Math.PI / 2; place(pg, x, .09, -2.2);
@@ -1341,7 +1346,6 @@ const tryBtn = (x, kind, label) => addUIButton(x, 1.05, SB_Z, Math.PI, .75, .4, 
 tryBtn(-3.3, 'lava', 'TRY LAVA'); tryBtn(-2.4, 'biter', 'TRY BITER'); tryBtn(-1.5, 'mimic', 'TRY MIMIC'); tryBtn(-.6, 'banana', 'TRY BANANA'); tryBtn(.3, 'kebab', 'TRY KEBAB'); tryBtn(1.2, 'smasher', 'TRY SMASHER');
 const tryBtn2 = (x, kind, label, vis) => addUIButton(x, .6, SB_Z, Math.PI, .75, .36, () => [label, 'free in sandbox', state.form === kind && state.play === 'sandbox' ? '#2e7d4f' : MON_BG[kind], '#ffffff'], () => startSandbox(kind), vis);
 tryBtn2(-3.3, 'golden', 'TRY GOLDEN'); tryBtn2(-2.4, 'water', 'TRY WATER'); tryBtn2(-1.5, 'hacker', 'TRY HACKER', () => !!prof.owner); tryBtn2(-.6, 'toxicm', 'TRY TOXIC'); tryBtn2(.3, 'dream', 'TRY DREAM'); tryBtn2(1.2, 'devil', 'TRY DEVIL');
-[[-3.3, 'santa', 'TRY SANTA'], [-2.4, 'tall', 'TRY TALL ONE'], [-1.5, 'petmon', 'TRY PET MON']].forEach(([x, k, l]) => addUIButton(x, .18, SB_Z, Math.PI, .75, .34, () => [l, 'free in sandbox', state.form === k && state.play === 'sandbox' ? '#2e7d4f' : MON_BG[k], '#ffffff'], () => startSandbox(k)));
 addUIButton(2.1, 1.05, SB_Z, Math.PI, .75, .4, () => ['BE A MONKE', 'turn back', '#7a4a2b', '#ffffff'], () => endSandbox(true));
 let menuConfirm = 0;
 const FUR_COLORS = [['BROWN', 0x7a4a2b], ['PINK', 0xff7ac8], ['BLUE', 0x3f7fd9], ['GREEN', 0x4caf50], ['PURPLE', 0x8e5cd9], ['RED', 0xd93a3a], ['ORANGE', 0xff8a2a], ['BLACK', 0x2a2a2a], ['WHITE', 0xeeeeee], ['GOLD', 0xffc83a]];
@@ -2638,6 +2642,10 @@ function equipItems(){ const out = [];
       out.push({ t: petShort(id), s: on ? 'FOLLOWING YOU - tap to put away' : R[0] + ' · x' + prof.pets[id], bg: on ? '#2e7d4f' : R[1], fg: dark && !on ? '#15181e' : '#ffffff', go: () => { prof.petOn = on ? null : id; refreshPet(); showMsg(on ? 'Pet put away' : 'Your ' + petName(id) + ' is following you!', 1.6); } }); } }
   else if(equipTab === 'mon'){ for(const k of Object.keys(MON)){ if(!prof.owned.includes(k) && !(k === 'hacker' && prof.owner)) continue; const eq = prof.equipped === k;
       out.push({ t: MON[k].name.toUpperCase(), s: eq ? 'EQUIPPED for Be the Monster' : 'tap to equip', bg: eq ? '#2e7d4f' : MON_BG[k] || '#2a2f39', fg: '#ffffff', go: () => { if(!prof.owned.includes(k)) prof.owned.push(k); prof.equipped = k; showMsg(MON[k].name + ' equipped for Be the Monster!', 1.8); } }); } }
+  else if(equipTab === 'sand'){ const inSb = state.play === 'sandbox';
+    out.push({ t: 'BE A MONKE', s: inSb ? 'tap to stop being a monster' : 'you are a monke', bg: inSb ? '#7a4a2b' : '#2e7d4f', fg: '#ffffff', go: () => endSandbox(true) });
+    for(const k of Object.keys(MON)){ if(k === 'hacker' && !prof.owner) continue; const on = inSb && state.form === k;
+      out.push({ t: MON[k].name.toUpperCase(), s: on ? 'SANDBOX · YOU ARE THIS' : state.play === 'monster' ? 'not during Be the Monster' : 'SANDBOX · tap to try', bg: on ? '#2e7d4f' : MON_BG[k] || '#2a2f39', fg: '#ffffff', go: () => { if(state.play === 'monster' || infRound || mpRound){ sfx.nope(); return; } startSandbox(k); } }); } }
   else if(equipTab === 'skin'){ for(const [k, label] of SKIN_KINDS) for(const [st, S] of Object.entries(SKIN_STYLES)){ if(!(prof[S.owned] || []).includes(k)) continue; const on = prof.skins[k] === st;
       out.push({ t: S.name + ' ' + label, s: on ? 'WEARING - tap for normal' : 'tap to wear', bg: on ? S.on : '#2a2f39', fg: '#ffffff', go: () => { prof.skins[k] = on ? null : st; } }); }
     if(prof.legacyEscape || prof.legacyDreamOwned){ const on = prof.skins.dream === 'legacy'; out.push({ t: 'LEGACY DREAM', s: on ? 'WEARING - tap for normal' : 'tap to wear', bg: on ? '#c9a227' : '#2a2f39', fg: '#ffffff', go: () => { prof.skins.dream = on ? null : 'legacy'; } }); }
@@ -2652,7 +2660,7 @@ function equipItems(){ const out = [];
   return out; }
 ebtn(-.12, .62, 1.12, .13, () => ['EQUIP MENU', 'press Y again to close · tap a tab, then tap what you want', '#2a6fdb', '#ffffff'], () => {});
 ebtn(.6, .62, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => { equipOpen = false; equipGroup.visible = false; sfx.click(); });
-[['pet', 'PETS'], ['mon', 'MONSTERS'], ['skin', 'SKINS'], ['cos', 'COSMETICS'], ['weapon', 'WEAPONS']].forEach(([k, l], i) => ebtn(-.54 + i * .27, .47, .25, .11, () => [l, equipTab === k ? 'SHOWING' : '', equipTab === k ? '#2a6fdb' : '#2a2f39', '#ffffff'], () => { equipTab = k; equipPage = 0; sfx.click(); }));
+[['pet', 'PETS'], ['mon', 'MONSTERS'], ['sand', 'SANDBOX'], ['skin', 'SKINS'], ['cos', 'COSMETICS'], ['weapon', 'WEAPONS']].forEach(([k, l], i) => ebtn(-.56 + i * .225, .47, .21, .11, () => [l, equipTab === k ? 'SHOWING' : '', equipTab === k ? '#2a6fdb' : '#2a2f39', '#ffffff'], () => { equipTab = k; equipPage = 0; sfx.click(); }));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
   ebtn(-.5 + c * .335, .32 - r * .15, .32, .13, () => { const it = equipItems()[equipPage * 16 + i]; if(!it) return ['', '', '#15181e', '#15181e']; return [it.t, it.s, it.bg, it.fg]; },
     () => { const it = equipItems()[equipPage * 16 + i]; if(!it) return; it.go(); saveProf(); sfx.click(); }, () => !!equipItems()[equipPage * 16 + i]); }
