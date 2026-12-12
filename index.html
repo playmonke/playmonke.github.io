@@ -66,7 +66,7 @@ canvas{display:block}
     <button class="btn" id="vrBtn" disabled>Checking for VR…</button>
     <button class="btn alt" id="deskBtn" style="display:none">Test on computer</button>
   </div>
-  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) Poke the HOME button under your wrist screen (twice) to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. Squeeze LEFT grip = quick chat + emotes. Squeeze RIGHT grip = drop a point marker. Computer: I = equip menu, B = Christmas level.</p>
+  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. Squeeze LEFT grip = quick chat + emotes. Squeeze RIGHT grip = drop a point marker. Computer: I = equip menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
   <p style="font-size:13px;opacity:.7">Version 1.6 · Christmas level + secret playground · equip menu · gem pets · game idea by Orion</p>
@@ -1097,7 +1097,7 @@ const wristTex = new THREE.CanvasTexture(wristCanvas); wristTex.colorSpace = THR
 const wrist = new THREE.Mesh(new THREE.PlaneGeometry(.2, .118), new THREE.MeshBasicMaterial({ map: wristTex, transparent: true, depthTest: false, depthWrite: false }));
 wrist.position.set(0, .11, .14); wrist.rotation.x = -Math.PI / 3; wrist.renderOrder = 20;
 const homeCanvas = document.createElement('canvas'); homeCanvas.width = 256; homeCanvas.height = 96; const homeTex = new THREE.CanvasTexture(homeCanvas); homeTex.colorSpace = THREE.SRGBColorSpace;
-function drawHome(confirm){ const g = homeCanvas.getContext('2d'); g.clearRect(0, 0, 256, 96); g.fillStyle = confirm ? '#ffd23f' : '#2a6fdb'; g.beginPath(); g.roundRect(4, 4, 248, 88, 26); g.fill(); g.fillStyle = confirm ? '#15181e' : '#ffffff'; g.font = '900 44px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(confirm ? 'SURE?' : '\u2302 HOME', 128, 50); homeTex.needsUpdate = true; }
+function drawHome(confirm){ const g = homeCanvas.getContext('2d'); g.clearRect(0, 0, 256, 96); g.fillStyle = confirm ? '#ffd23f' : '#2a6fdb'; g.beginPath(); g.roundRect(4, 4, 248, 88, 26); g.fill(); g.fillStyle = confirm ? '#15181e' : '#ffffff'; g.font = '900 44px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(confirm ? (typeof confirm === 'number' ? 'HOLD ' + confirm : 'SURE?') : '\u2302 HOME', 128, 50); homeTex.needsUpdate = true; }
 drawHome(false);
 const homeBtn = new THREE.Mesh(new THREE.PlaneGeometry(.085, .032), new THREE.MeshBasicMaterial({ map: homeTex, transparent: true, depthTest: false, depthWrite: false })); homeBtn.renderOrder = 21; homeBtn.position.set(0, -.08, .002); wrist.add(homeBtn);
 let homeConfirmT = 0, homeCool = 0;
@@ -1107,13 +1107,16 @@ function goHome(){
   const ses = renderer.xr.getSession();
   if(ses) ses.end(); else { state.mode = null; startEl.style.display = 'flex'; hudEl.style.display = 'none'; document.getElementById('cross').style.display = 'none'; document.getElementById('help').style.display = 'none'; document.exitPointerLock?.(); renderPanel(); }
 }
+let homeHold = 0, homeShown = 0;
 function homeCheck(dt){
+  // hold a hand on HOME for 2 seconds to leave (no more accidental double-taps while grabbing)
   homeCool = Math.max(0, homeCool - dt);
-  if(homeConfirmT > 0){ homeConfirmT -= dt; if(homeConfirmT <= 0) drawHome(false); }
-  if(state.mode !== 'vr' || !wrist.parent || homeCool > 0) return;
-  const bp = homeBtn.getWorldPosition(new V3());
-  for(const h of hands){ if(!h.side || h.grip === wrist.parent) continue; if(h.grip.getWorldPosition(new V3()).distanceTo(bp) < .05){ homeCool = .8; buzz(h, .6, 60);
-    if(homeConfirmT > 0){ goHome(); } else { homeConfirmT = 3; drawHome(true); sfx.click(); } } }
+  if(state.mode !== 'vr' || !wrist.parent){ homeHold = 0; return; }
+  const bp = homeBtn.getWorldPosition(new V3()); let touching = false, th = null;
+  for(const h of hands){ if(!h.side || h.grip === wrist.parent) continue; if(h.grip.getWorldPosition(new V3()).distanceTo(bp) < .05){ touching = true; th = h; } }
+  if(touching && !opHold.tg){ homeHold += dt; const left = Math.max(1, Math.ceil(2 - homeHold)); if(left !== homeShown){ homeShown = left; drawHome(left); buzz(th, .4, 40); }
+    if(homeHold >= 2){ homeHold = 0; homeShown = 0; goHome(); } }
+  else if(homeHold > 0 || homeShown){ homeHold = 0; homeShown = 0; drawHome(false); }
 }
 const msgCanvas = document.createElement('canvas'); msgCanvas.width = 1024; msgCanvas.height = 256;
 const msgTex = new THREE.CanvasTexture(msgCanvas); msgTex.colorSpace = THREE.SRGBColorSpace;
@@ -2984,7 +2987,7 @@ if(document.getElementById('installBtn')) document.getElementById('installBtn').
   note.textContent = 'The Quest browser does not let websites add themselves to your Library yet. For now, bookmark this page (the star next to the address) so MONKE is one tap away. When MONKE goes into the Meta store, it will install into your Library like any other game.'; };
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 window.__setView = (y, p) => { yaw = y; pitch = p; };
-window.__monke = { startSoloInfection, endSoloInfection, get infR(){ return infRound; },  secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
+window.__monke = { get shots(){ return shots; }, startSoloInfection, endSoloInfection, get infR(){ return infRound; },  secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
 </script>
 </body>
 </html>
