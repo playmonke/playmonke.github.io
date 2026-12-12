@@ -66,7 +66,7 @@ canvas{display:block}
     <button class="btn" id="vrBtn" disabled>Checking for VR…</button>
     <button class="btn alt" id="deskBtn" style="display:none">Test on computer</button>
   </div>
-  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters: squeeze grip to GRAB a monke, grab it with your other hand and PULL! Poke the HOME button under your wrist screen (twice) to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. Squeeze LEFT grip = quick chat + emotes. Squeeze RIGHT grip = drop a point marker. Computer: I = equip menu, B = Christmas level.</p>
+  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) Poke the HOME button under your wrist screen (twice) to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. Squeeze LEFT grip = quick chat + emotes. Squeeze RIGHT grip = drop a point marker. Computer: I = equip menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
   <p style="font-size:13px;opacity:.7">Version 1.6 · Christmas level + secret playground · equip menu · gem pets · game idea by Orion</p>
@@ -1575,8 +1575,8 @@ function useAbility(){
 function screechPull(range = 9){
   const head = getHead().clone(); let n = 0;
   const list = mpRound ? (state.play === 'monster' ? remoteTargets() : []) : state.play === 'monster' ? bots : state.play === 'sandbox' ? practice : [];
-  for(const tg of list){ if(!tg.alive) continue; const d = new V2(tg.mesh.position.x - head.x, tg.mesh.position.z - head.z).length(); if(d < range){ catchTarget(tg); n++; } }
-  if(n) showMsg((range < 9 ? 'SMASHED ' : 'SCREECH pulled ') + n + ' monke' + (n > 1 ? 's' : '') + '!', 1.8);
+  for(const tg of list){ if(!tg.alive) continue; const d = new V2(tg.mesh.position.x - head.x, tg.mesh.position.z - head.z).length(); if(d < range && !tg.root && !tg.held){ const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize(); const a = n * 1.1 - 1.1; tg.mesh.position.set(head.x + f.x * 1.0 + f.z * a * .5, tg.mesh.position.y, head.z + f.z * 1.0 - f.x * a * .5); if(tg.goal) tg.goal.set(tg.mesh.position.x, tg.mesh.position.z); n++; } }
+  if(n) showMsg((range < 9 ? 'SMASHED ' : 'SCREECH yanked ') + n + ' monke' + (n > 1 ? 's' : '') + ' close! Now GRAB and PULL!', 2.2);
 }
 function catchRadius(){ let r = state.mode === 'vr' ? .45 : 1.25; if(state.form === 'biter') r *= 1.25; if(state.form === 'biter' && state.abilityT > 0) r *= 1.8; return r; }
 function catchTarget(tg){
@@ -1600,11 +1600,11 @@ function devilOP(dt){
   const hs = hands.filter(h => h.side); const gp = h => h.grip.getWorldPosition(new V3());
   if(!opHold.tg){ for(const h of hs){ if(!h.gripNow || h.wasGrip) continue; const hp = gp(h); let best = null, bd = .55;
       for(const tg of opTargets()){ if(!tg.alive) continue; const s = tg.mesh.scale.x; const c = tg.mesh.position.clone(); c.y += 1.1 * s; const d = c.distanceTo(hp); if(d < bd + .3 * s){ bd = d; best = tg; } }
-      if(best){ if(best.root){ catchTarget(best); showMsg('GRAB!', 1); } else { opHold.tg = best; opHold.hand = h; best.held = true; sfx.click(); buzz(h, .7, 80); showMsg('Got one! Grab it with your other hand and PULL!', 2); } break; } } }
+      if(best){ { opHold.tg = best; opHold.hand = h; best.held = true; sfx.click(); buzz(h, .7, 80); showMsg('Got one! Grab it with your other hand and PULL!', 2); } break; } } }
   for(const h of hs) h.wasGrip = h.gripNow;
   const T = opHold.tg; if(!T) return;
   if(!opHold.hand.gripNow || !T.alive){ dropHeld(); return; }
-  const hp = gp(opHold.hand); const s = T.mesh.scale.x; T.mesh.position.set(hp.x, hp.y - 1.45 * s, hp.z);
+  const hp = gp(opHold.hand); const s = T.mesh.scale.x; if(!T.root) T.mesh.position.set(hp.x, hp.y - 1.45 * s, hp.z);
   const other = hs.find(h => h !== opHold.hand);
   if(other){ const op = gp(other); const body = T.mesh.position.clone(); body.y += .8 * s;
     if(!opHold.pull && other.gripNow && op.distanceTo(body) < .55){ opHold.pull = other; opHold.start = op.distanceTo(hp); sfx.skewer(); }
@@ -1622,28 +1622,19 @@ let popIdx = 0;
 function popHead(p, color){ const h = popHeads[popIdx++ % popHeads.length]; h.fm.color.setHex(color); h.g.position.copy(p); h.g.visible = true; h.vel.set(rnd(-1.5, 1.5), 5, rnd(-1.5, 1.5)); h.life = 1.4; sfx.pop(); bananaBurst(p.clone(), true); showMsg('POP!', .8); }
 function updatePopHeads(dt){ for(const h of popHeads){ if(h.life <= 0) continue; h.life -= dt; h.vel.y -= 9.8 * dt; h.g.position.addScaledVector(h.vel, dt); h.g.rotation.x += dt * 9; h.g.rotation.y += dt * 6; if(h.life <= 0) h.g.visible = false; } }
 function hammerHead(){ const h = hands.find(h => h.side === 'right') || hands[1]; const base = h.aim.getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(h.aim.getWorldQuaternion(new THREE.Quaternion())); return base.addScaledVector(dir, .65); }
+const deskPull = { tg: null, t: 0 };
 function tryCatch(targets){
-  let T, r;
-  if(state.form === 'hacker'){
-    if(state.mode === 'vr'){ T = []; for(const h of hands){ if(!h.side) continue; const base = h.aim.getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(h.aim.getWorldQuaternion(new THREE.Quaternion())); const hp = base.addScaledVector(dir, .65); const sp = h.hamPrev ? hp.distanceTo(h.hamPrev) * 72 : 0; h.hamPrev = hp; if(sp > 2.2) T.push(hp); } if(!T.length) return; r = .35; }
-    else { if(!mouseHeld) return; const hd = getHead().clone(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); T = [hd.addScaledVector(f, 1.4)]; r = .8; }
-  } else if(state.form === 'smasher'){
-    if(state.mode === 'vr'){ const hp = hammerHead(); hamSpeed = hamPrev ? hp.distanceTo(hamPrev) * 72 : 0; hamPrev = hp; if(hamSpeed < 2.2) return; T = [hp]; r = .35; }
-    else { if(!mouseHeld) return; const hd = getHead().clone(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); T = [hd.addScaledVector(f, 1.4)]; r = .8; }
-  } else if(state.form === 'kebab'){
-    T = []; r = state.mode === 'vr' ? .3 : .6;
-    if(state.mode === 'vr'){ for(const h of hands){ if(!h.side || !h.skew) continue; const base = h.aim.getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(h.aim.getWorldQuaternion(new THREE.Quaternion())); T.push(base.clone().addScaledVector(dir, .85), base.clone().addScaledVector(dir, .5)); } }
-    else if(mouseHeld){ const hd = getHead().clone(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); T.push(hd.clone().addScaledVector(f, 1.2), hd.clone().addScaledVector(f, 1.8)); }
-    if(!T.length) return;
-  } else {
-    if(state.form === 'golden'){ T = state.mode === 'vr' ? [] : (mouseHeld ? [rig.position.clone().setY(rig.position.y + .9)] : []); if(!T.length) return; }
-    else { T = state.mode === 'vr' ? hands.filter(h => h.side && !h.gripNow && !h.wasGrip && (h.lspd || 0) > 2.2).map(h => h.grip.getWorldPosition(new V3())) : [rig.position.clone().setY(rig.position.y + .9)];
-    if(state.mode === 'vr') T.push(getHead().clone()); }
-    r = catchRadius();
-  }
-  for(const tg of targets){ if(!tg.alive || tg.held) continue; const s = tg.mesh.scale.x; const body = tg.mesh.position.clone(); body.y += .9 * s;
-    const headP = tg.mesh.position.clone(); headP.y += 1.5 * s;
-    if(T.some(p => p.distanceTo(body) < r + .35 * s || p.distanceTo(headP) < r + .3 * s)) catchTarget(tg); }
+  // ONLY the cheese pull gets monkeys now (Orion's rule). VR: grab with grip + pull with the other hand (devilOP).
+  if(state.mode === 'vr'){ deskPull.tg = null; return; }
+  if(!mouseHeld){ if(deskPull.tg){ deskPull.tg.held = false; deskPull.tg = null; pullGoo.forEach(m => m.visible = false); } return; }
+  const hd = getHead().clone(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); const front = hd.clone().addScaledVector(f, 1.3);
+  if(!deskPull.tg){ let best = null, bd = 1.1; for(const tg of targets){ if(!tg.alive || tg.held) continue; const s = tg.mesh.scale.x; const c = tg.mesh.position.clone(); c.y += 1.0 * s; const d = c.distanceTo(front); if(d < bd + .3 * s){ bd = d; best = tg; } }
+    if(!best) return; deskPull.tg = best; deskPull.t = 0; deskPull.start = performance.now(); best.held = !best.root; sfx.skewer(); showMsg('Got one! Keep holding to PULL!', 1.2); }
+  const T = deskPull.tg; if(!T.alive){ deskPull.tg = null; pullGoo.forEach(m => m.visible = false); return; }
+  deskPull.t = (performance.now() - deskPull.start) / 1000; const s = T.mesh.scale.x; const a = front.clone(), b = front.clone().addScaledVector(new V3(-f.z, 0, f.x).normalize(), .15 + deskPull.t * .6);
+  if(!T.root) T.mesh.position.set(front.x, Math.max(0, front.y - 1.1 * s), front.z);
+  pullGoo.forEach((m, i) => { m.visible = true; const p1 = a.clone().add(new V3(0, -i * .03, 0)), p2 = b.clone().add(new V3(0, i * .02, 0)); m.position.copy(p1).add(p2).multiplyScalar(.5); m.scale.set(.02, p1.distanceTo(p2) / 2 + .01, .02); m.lookAt(p2); m.rotateX(Math.PI / 2); });
+  if(deskPull.t > .9){ const mid = a.clone().add(b).multiplyScalar(.5); T.held = false; deskPull.tg = null; pullGoo.forEach(m => m.visible = false); catchTarget(T); ripInsides(mid); sfx.pop(); showMsg('CHEESE PULL! Banana insides everywhere!', 1.6); }
 }
 function startSandbox(kind){
   if(state.play === 'monster') return;
@@ -1915,7 +1906,7 @@ function updateShots(dt, head){
     else if(s.gun && !s.relayed){ for(const c of chasers){ if(!c.mesh.visible || c.dead) continue; const sc = c.mesh.scale.x; const q = c.mesh.position;
         if(Math.hypot(p.x - q.x, p.z - q.z) < .55 * sc + .1 && p.y > q.y && p.y < q.y + 2.1 * sc){ const d = new V2(s.vel.x, s.vel.z).normalize(); hitMonster(c, d.x, d.y, false, s.dmg || 1); s.life = 0; break; } } }
     else if(!s.relayed){ const list = mpRound ? (state.play === 'monster' ? remoteTargets() : []) : state.play === 'monster' ? bots : state.play === 'sandbox' ? practice : [];
-      for(const tg of list){ if(!tg.alive) continue; const sc = tg.mesh.scale.x; const q = tg.mesh.position; if(Math.hypot(p.x - q.x, p.z - q.z) < .5 * sc + .3 && p.y > q.y - .1 && p.y < q.y + 2 * sc + .15){ catchTarget(tg); s.life = 0; break; } } }
+      for(const tg of list){ if(!tg.alive) continue; const sc = tg.mesh.scale.x; const q = tg.mesh.position; if(Math.hypot(p.x - q.x, p.z - q.z) < .5 * sc + .3 && p.y > q.y - .1 && p.y < q.y + 2 * sc + .15){ s.life = 0; bananaBurst(p.clone(), false); break; } } }
     if(s.life <= 0) s.mesh.visible = false; }
 }
 
