@@ -1585,7 +1585,7 @@ function catchRadius(){ let r = state.mode === 'vr' ? .45 : 1.25; if(state.form 
 function catchTarget(tg){
   if(!tg.alive) return;
   if(state.form === 'golden'){ const hp = tg.mesh.position.clone(); hp.y += 1.5 * tg.mesh.scale.x; popHead(hp, tg.root ? 0x7a4a2b : (tg.mesh.userData.furM ? tg.mesh.userData.furM.color.getHex() : 0x7a4a2b)); }
-  if(tg.root){ tg.alive = false; sendHost({ t: 'pull', id: tg.id }); return; }
+  if(tg.root){ tg.alive = false; if(mpRound) sendHost({ t: 'pull', id: tg.id }); else { sendHost({ t: 'spull', to: tg.id }); showMsg('You cheese pulled ' + nameOf(tg.id) + '!', 1.6); setTimeout(() => { tg.alive = true; }, 3500); } return; }
   if(state.play === 'monster'){ tg.alive = false; tg.mesh.visible = false; const p = tg.mesh.position.clone(); p.y += .9; bananaBurst(p); addBananas(250); state.btmCaught++;
     if(state.form === 'mimic' && state.disguised){ state.disguised = false; refreshLooks(); }
     hands.forEach(h => buzz(h, .8, 120)); showMsg(state.form === 'golden' ? 'HEAD POP! +250' : 'BANANA PULL! +250', 1.2);
@@ -1596,7 +1596,7 @@ let hamPrev = null, hamSpeed = 0;
 // devil overpowered: grab a monke with one hand, grab it with the other and pull it apart into stretchy banana goo
 const pullGoo = []; { const gm = toon(0xffe14d, { emissive: 0x553300 }); for(let i = 0; i < 5; i++){ const m = new THREE.Mesh(G.cyl6, gm); m.visible = false; scene.add(m); pullGoo.push(m); } }
 const opHold = { tg: null, hand: null, pull: null, start: 0, gooT: 0 };
-function opTargets(){ return mpRound ? (state.play === 'monster' ? remoteTargets() : []) : state.play === 'monster' ? bots : state.play === 'sandbox' ? practice : []; }
+function opTargets(){ return mpRound ? (state.play === 'monster' ? remoteTargets() : []) : state.play === 'monster' ? bots : state.play === 'sandbox' ? (inRoom() ? practice.concat(remoteTargets()) : practice) : []; }
 function dropHeld(){ if(opHold.tg){ opHold.tg.held = false; if(!opHold.tg.root) opHold.tg.mesh.position.y = 0; } opHold.tg = null; opHold.hand = null; opHold.pull = null; pullGoo.forEach(m => m.visible = false); }
 function devilOP(dt){
   if(!state.form || state.mode !== 'vr' || (state.form === 'mimic' && state.disguised)){ if(opHold.tg) dropHeld(); return; }
@@ -2270,6 +2270,7 @@ function handleHostMsg(from, msg){
   else if(msg.t === 'infStart'){ if(from === NET.myId) startInfection(); }
   else if(msg.t === 'ban'){ if(canBanId(from) && NET.players.has(msg.id)) hostBan(msg.id); }
   else if(msg.t === 'banlist'){ if(canBanId(from) && Array.isArray(msg.devs)){ msg.devs.slice(0, 200).forEach(d => NET.banDevs.add(String(d))); for(const [id, p] of NET.players) if(p.dev && NET.banDevs.has(p.dev)) hostBan(id); } }
+  else if(msg.t === 'spull'){ const to = String(msg.to); const m = { t: 'spulled', by: from }; if(to === NET.myId) handleClientMsg(m, true); else { const c = NET.conns.get(to); if(c && c.open) c.send(m); } }
   else if(msg.t === 'grant'){ if(isOwnerId(from)){ const m = { t: 'granted', what: String(msg.what), n: typeof msg.n === 'string' ? msg.n.slice(0, 40) : Number(msg.n) || 0 }; if(msg.to === NET.myId) handleClientMsg(m, true); else { const c = NET.conns.get(msg.to); if(c && c.open) c.send(m); } } }
   else if(msg.t === 'giveBadge'){ if(isOwnerId(from) && msg.b === 'tester'){ if(msg.to === NET.myId) handleClientMsg({ t: 'badge', b: 'tester' }, true); else { const c = NET.conns.get(msg.to); if(c && c.open) c.send({ t: 'badge', b: 'tester' }); } } }
   else if(msg.t === 'chat'){ broadcast({ t: 'chat', id: from, k: msg.k | 0 }); }
@@ -2325,6 +2326,8 @@ function handleClientMsg(msg, fromSelf){
   else if(msg.t === 'trap'){ if(msg.id !== NET.myId) placeTrap(new V3(...msg.p), false); }
   else if(msg.t === 'inf'){ infLocal(msg); }
   else if(msg.t === 'infUp'){ infUpdate(msg); }
+  else if(msg.t === 'spulled'){ if(state.invuln > 0 || state.scareT > 0 || NET.blocked.has(msg.by)) return; const p = getHead().clone(); bananaBurst(p, true); ripInsides(p.clone().add(new V3(0, -.3, 0))); sfx.pop(); state.flashT = .5; hands.forEach(h => buzz(h, 1, 250)); showMsg('You got CHEESE PULLED by ' + nameOf(msg.by) + '!', 2.6);
+    setTimeout(() => { tpTo(spawnPos()); state.invuln = 3; }, 900); }
   else if(msg.t === 'granted'){ applyGrant(msg.what, msg.n, true); }
   else if(msg.t === 'badge'){ if(msg.b === 'tester' && !prof.tester){ prof.tester = true; saveProf(); sfx.win(); showMsg('You got the TESTER badge! The toxic pistol is unlocked!', 4); drawBadgeBoard(); } }
   else if(msg.t === 'wait'){ setStatus('Waiting for the host to let you in…', 'wait'); }
