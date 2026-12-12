@@ -1155,7 +1155,7 @@ function carryText(){ const p = []; if(state.eggHeld) p.push(state.eggHeld === '
 function abilityText(){ if(!state.form) return ''; if(state.form === 'mimic') return state.disguised ? 'Disguised (Q / A to reveal)' : 'Q / A: disguise';
   const nm = state.form === 'banana' ? 'SCREECH' : 'ABILITY';
   if(state.abilityT > 0) return nm + ' ON ' + Math.ceil(state.abilityT) + 's'; if(state.abilityCool > 0) return nm + ' ready in ' + Math.ceil(state.abilityCool) + 's'; return nm + ' ready! (Q / A)'; }
-function modeText(){ if(infRound){ const left = Math.max(0, NET.players.size - infRound.tagged.size); return (infMe() ? 'LAVA MONKEY! Tag them all' : 'RUN! You are safe') + ' · ' + left + ' left · ' + timeStr(infRound.time); }
+function modeText(){ if(infRound){ const left = Math.max(0, (infRound.solo ? bots.length + 1 : NET.players.size) - infRound.tagged.size); return (infMe() ? 'LAVA MONKEY! Tag them all' : 'RUN! You are safe') + ' · ' + left + ' left · ' + timeStr(infRound.time); }
   if(mpRound){ if(state.play === 'monster') return 'You are the monster! ' + timeStr(state.btmTime) + ' · caught ' + state.btmCaught; if(state.mpOut) return 'Banana pulled! Wait for next round'; return 'RUN from ' + nameOf(mpRound.monster) + '! ' + timeStr(state.btmTime); }
   if(state.play === 'monster') return 'Be the Monster · ' + timeStr(state.btmTime) + ' · caught ' + state.btmCaught + '/' + bots.length; if(state.play === 'sandbox') return 'Sandbox · ' + MON[state.form].name; return 'Round ' + timeStr(state.round); }
 let hudKey = '';
@@ -1570,7 +1570,7 @@ function useAbility(){
   if(state.form === 'toxicm'){ state.abilityCool = 6; state.abilityT = .5; const p = getHead().clone(); p.y = 0; placeTrap(p); showMsg('TOXIC TRAP! Monkeys that step in it slow down', 1.8); return; }
   if(state.form === 'golden'){ state.abilityT = 5; state.abilityCool = 12; sfx.transform(); showMsg('GOLD RUSH! Super fast!', 1.5); return; }
   if(state.form === 'smasher'){ state.abilityCool = 10; state.abilityT = 3; sfx.pound(); hands.forEach(h => buzz(h, 1, 300)); showMsg('GROUND POUND!', 1.4); screechPull(4.5); const p = getHead().clone(); p.y = .3; bananaBurst(p, true); return; }
-  state.abilityT = 5; state.abilityCool = 12; if(state.form === 'kebab'){ sfx.transform(); showMsg('SKEWER DASH! Even faster!', 1.5); } else if(state.form === 'lava'){ sfx.lava(); showMsg('LAVA TOUCH! Super fast!', 1.5); } else { sfx.transform(); showMsg('BIG BITE! Longer reach!', 1.5); }
+  state.abilityT = 5; state.abilityCool = 12; if(state.form === 'kebab'){ sfx.transform(); showMsg('SKEWER DASH! Even faster!', 1.5); } else if(state.form === 'lava'){ sfx.lava(); showMsg('LAVA TOUCH! Super fast!', 1.5); } else { sfx.transform(); showMsg('BIG BITE! Grab a monke and bring it to your mouth!', 1.5); }
 }
 function screechPull(range = 9){
   const head = getHead().clone(); let n = 0;
@@ -1605,6 +1605,7 @@ function devilOP(dt){
   const T = opHold.tg; if(!T) return;
   if(!opHold.hand.gripNow || !T.alive){ dropHeld(); return; }
   const hp = gp(opHold.hand); const s = T.mesh.scale.x; if(!T.root) T.mesh.position.set(hp.x, hp.y - 1.45 * s, hp.z);
+  if(state.form === 'biter' && hp.distanceTo(getHead()) < .42){ const tg = T; const mp = getHead().clone().add(new V3(0, -.15, 0)); dropHeld(); tg.held = false; catchTarget(tg); ripInsides(mp); sfx.growl('biter', 1); sfx.pop(); hands.forEach(h => buzz(h, 1, 200)); showMsg('CHOMP! The Biter ate it!', 1.6); return; }
   const other = hs.find(h => h !== opHold.hand);
   if(other){ const op = gp(other); const body = T.mesh.position.clone(); body.y += .8 * s;
     if(!opHold.pull && other.gripNow && op.distanceTo(body) < .55){ opHold.pull = other; opHold.start = op.distanceTo(hp); sfx.skewer(); }
@@ -1644,6 +1645,7 @@ function startSandbox(kind){
 }
 function endSandbox(byButton){ if(state.play !== 'sandbox') return; state.play = 'runner'; state.form = null; state.disguised = false; refreshLooks(); if(byButton) sfx.click(); showMsg('Back to being a monke!', 1.6); }
 function startMonsterMode(){
+  if(infRound){ sfx.nope(); showMsg('Finish the infection round first!', 2); return; }
   state.play = 'monster'; state.form = prof.equipped; state.disguised = false; state.abilityT = 0; state.abilityCool = 0; state.btmTime = 120; state.btmCaught = 0;
   state.carryDiamonds = 0; state.carryScraps = 0; state.carryEmeralds = 0; refreshCarry();
   rig.position.set(0, 0, -17); rig.rotation.y = 0; yaw = 0; pitch = 0; vel.set(0, 0, 0); hands.forEach(h => h.touching = false); velHist.length = 0;
@@ -2106,7 +2108,40 @@ function respawn(){
 const NET = { banDevs: new Set(), pending: new Map(), blocked: new Set(), blockedNames: new Set(), admitted: false, role: 'solo', peer: null, code: '', myId: '', hostConn: null, conns: new Map(), players: new Map(), voice: false, stream: null, muted: false, calls: new Map(), sendT: 0, round: null, portalCool: 0, lastLook: '' };
 const avatars = new Map();
 let mpRound = null;let infRound = null; // { tagged: Set, time } on every client while an infection round runs
-function infMe(){ return !!(infRound && infRound.tagged.has(NET.myId)); }
+function infMe(){ return !!(infRound && infRound.tagged.has(infRound.solo ? 'me' : NET.myId)); }
+// ----- SOLO infection: you + bot monkeys (only when you are not in a room) -----
+const INF_BOT_NAMES = ['Coco', 'Peel', 'Mango', 'Bongo', 'Nana', 'Kiwi'];
+function startSoloInfection(){ if(inRoom() || infRound || state.play === 'monster'){ sfx.nope(); return; } if(state.play === 'sandbox') endSandbox(false); state.form = null; state.disguised = false;
+  const ids = ['me', ...bots.map((b, i) => 'b' + i)]; const first = ids[Math.floor(Math.random() * ids.length)];
+  infRound = { solo: true, tagged: new Set([first]), time: 180, pair: {} };
+  const spots = NODES.slice(1).sort(() => Math.random() - .5);
+  bots.forEach((b, i) => { const n = spots[i % spots.length]; b.mesh.position.set(n.x + rnd(-.5, .5), 0, n.y + rnd(-.5, .5)); b.mesh.visible = true; b.alive = true; b.think = 0; b.inf = 'b' + i; infBotLook(b); });
+  tpTo(new V3(0, 0, -17)); chasers.forEach(c => { c.mesh.visible = false; c.tag.visible = false; }); shots.forEach(x => { x.life = 0; x.mesh.visible = false; });
+  sfx.reveal(); hands.forEach(h => buzz(h, .8, 200)); refreshLooks(); hudKey = '';
+  showMsg(first === 'me' ? 'SOLO INFECTION! You are the LAVA MONKEY! Tag all the bots!' : 'SOLO INFECTION! ' + INF_BOT_NAMES[+first.slice(1)] + ' is the LAVA MONKEY! RUN!', 3.5); }
+function infBotLook(b){ const on = infRound && infRound.tagged.has(b.inf); const ud = b.mesh.userData; ud.furM.color.setHex(on ? 0x2e2220 : BOT_FURS[bots.indexOf(b)]); if(ud.furM.emissive) ud.furM.emissive.setHex(on ? 0x8a2a00 : 0x000000); }
+function endSoloInfection(msg){ if(!infRound || !infRound.solo) return; const won = !infRound.tagged.has('me'); infRound = null; bots.forEach(b => { b.mesh.visible = false; b.alive = false; infBotLook(b); });
+  if(msg === 'stop') showMsg('Infection round stopped', 2); else if(msg === 'all') showMsg('Everyone got infected! Round over', 3); else if(won){ addBananas(1000); sfx.win(); showMsg('Time is up - YOU SURVIVED! +1,000', 3.5); } else showMsg('Time is up - the survivors win this round!', 3);
+  refreshLooks(); hudKey = ''; }
+function soloInfTag(a, b){ const R = infRound; if(R.tagged.has(b)) return; R.tagged.add(b); const nm = id => id === 'me' ? 'You' : INF_BOT_NAMES[+id.slice(1)];
+  if(b === 'me'){ sfx.scare('lava'); hands.forEach(h => buzz(h, 1, 250)); state.flashT = .5; showMsg('TAGGED by ' + nm(a) + '! You are a LAVA MONKEY now - tag the bots!', 2.6); refreshLooks(); }
+  else { const bt = bots[+b.slice(1)]; infBotLook(bt); const p = bt.mesh.position.clone(); p.y += .8; bananaBurst(p, false); if(a === 'me'){ addBananas(100); sfx.buy(); showMsg('You tagged ' + nm(b) + '! +100', 1.6); } else showMsg(nm(b) + ' got infected!', 1.2); }
+  hudKey = ''; if(R.tagged.size >= bots.length + 1) setTimeout(() => endSoloInfection('all'), 1200); }
+function soloInfTick(dt){ const R = infRound; R.time -= dt; if(R.time <= 0){ endSoloInfection('time'); return; }
+  const head = getHead(); const meInf = R.tagged.has('me'); const pts = [head, ...(state.mode === 'vr' ? handPositions() : [])];
+  const all = [{ id: 'me', p: new V2(head.x, head.z) }, ...bots.map((b, i) => ({ id: 'b' + i, p: new V2(b.mesh.position.x, b.mesh.position.z), b }))];
+  for(const e of all){ if(!e.b) continue; const b = e.b, m = b.mesh, inf = R.tagged.has(e.id); let goal = null, sp;
+    if(inf){ let best = null, bd = 1e9; for(const o of all){ if(o === e || R.tagged.has(o.id)) continue; const d = o.p.distanceTo(e.p); if(d < bd){ bd = d; best = o; } } if(best) goal = best.p.clone(); sp = 3.2 * D.speed; }
+    else { let near = null, nd = 1e9; for(const o of all){ if(!R.tagged.has(o.id)) continue; const d = o.p.distanceTo(e.p); if(d < nd){ nd = d; near = o; } }
+      b.think -= dt; if(near && nd < 9){ if(b.think <= 0){ b.think = .5; const i = nearestNode(e.p, true); let bestN = NODES[i], bs = -1e9; for(let k = Math.max(0, i - 3); k <= Math.min(NODES.length - 1, i + 3); k++){ const sc = NODES[k].distanceTo(near.p) - NODES[k].distanceTo(e.p) * .2; if(sc > bs){ bs = sc; bestN = NODES[k]; } } b.goal.copy(bestN); } sp = 3.0 * D.speed; }
+      else { if(b.think <= 0){ b.think = 2 + Math.random() * 2; b.goal.copy(NODES[Math.floor(Math.random() * NODES.length)]); } sp = 1.6; } goal = b.goal; }
+    if(goal) moveWalker(m, goal, sp, dt); animateMonkey(m, dt, performance.now() / 1000, inf ? 9 : 6); e.p.set(m.position.x, m.position.z); }
+  const now = performance.now();
+  for(const e of all){ if(!e.b) continue; const body = new V3(e.b.mesh.position.x, .8, e.b.mesh.position.z); const einf = R.tagged.has(e.id);
+    if(einf !== meInf && (R.pair[e.id] || 0) < now){ const hit = pts.some(p => p.distanceTo(body) < (p === head ? .75 : .6)) || (state.mode !== 'vr' && Math.hypot(head.x - body.x, head.z - body.z) < .85);
+      if(hit){ R.pair[e.id] = now + 800; if(meInf) soloInfTag('me', e.id); else soloInfTag(e.id, 'me'); } }
+    if(einf) for(const o of all){ if(!o.b || o === e || R.tagged.has(o.id)) continue; if(o.p.distanceTo(e.p) < .8) soloInfTag(e.id, o.id); } }
+}
 function startInfection(){ if(NET.role !== 'host' || NET.players.size < 2 || (NET.round && NET.round.active) || (NET.inf && NET.inf.active)) return;
   const ids = [...NET.players.keys()]; const first = ids[Math.floor(Math.random() * ids.length)];
   NET.inf = { active: true, tagged: new Set([first]), time: 240 }; broadcast({ t: 'inf', on: 1, tagged: [first], time: 240 }); }
@@ -2137,7 +2172,7 @@ function infUpdate(msg){ if(!infRound) return; const was = infMe(); infRound.tag
   else if(msg.a === NET.myId){ addBananas(100); sfx.buy(); showMsg('You tagged ' + nameOf(msg.b) + '! +100', 1.6); }
   else if(msg.b){ showMsg(nameOf(msg.b) + ' got infected!', 1.4); }
   refreshLooks(); hudKey = ''; }
-function infTick(dt){ if(!infRound) return; infRound.time = Math.max(0, infRound.time - dt);
+function infTick(dt){ if(!infRound) return; if(infRound.solo){ soloInfTick(dt); return; } infRound.time = Math.max(0, infRound.time - dt);
   if(NET.role === 'host' && NET.inf && NET.inf.active){ NET.inf.time -= dt; if(NET.inf.time <= 0) endInfection(false, null); }
   const me = infMe(); const head = getHead(); const hp = handPositions(); const mine = [head, hp[0], hp[1]]; const now = performance.now();
   for(const a of avatars.values()){ if(!a.seen || NET.blocked.has(a.id)) continue; if(infRound.tagged.has(a.id) === me) continue;
@@ -2740,11 +2775,12 @@ function updateParty(dt, t){
 }
 addUIButton(0, 1.08, -10.97, 0, .8, .34, () => {
     if(infRound) return NET.role === 'host' ? ['STOP INFECTION', 'tap twice to end the round', '#5a1a1a', '#ffffff'] : ['INFECTION ON!', infMe() ? 'you are the lava monkey' : 'run!', '#7a1f0a', '#ffd23f'];
-    if(!inRoom()) return ['INFECTION', 'host or join a room to play', '#2a2f39', '#ffffff'];
+    if(infRound && infRound.solo) return ['STOP INFECTION', 'tap twice to end the bot round', '#5a1a1a', '#ffffff'];
+    if(!inRoom()) return ['SOLO INFECTION', 'play tag with bot monkeys!', '#d9541a', '#ffffff'];
     if(NET.role !== 'host') return ['INFECTION', 'the host starts it', '#2a2f39', '#ffffff'];
     if(NET.players.size < 2) return ['INFECTION', 'needs 2+ monkes', '#2a2f39', '#ffffff'];
     return ['START INFECTION', 'one random monke is IT', '#d9541a', '#ffffff']; },
-  () => { if(!inRoom() || NET.role !== 'host'){ sfx.nope(); return; } if(infRound){ if(needConfirm('infstop')) return; stopInfection(); return; } if(NET.players.size < 2){ sfx.nope(); showMsg('Infection needs at least 2 monkes in the room', 2); return; } startInfection(); });
+  () => { if(infRound && infRound.solo){ if(needConfirm('infstop')) return; endSoloInfection('stop'); return; } if(!inRoom()){ startSoloInfection(); return; } if(NET.role !== 'host'){ sfx.nope(); return; } if(infRound){ if(needConfirm('infstop')) return; stopInfection(); return; } if(NET.players.size < 2){ sfx.nope(); showMsg('Infection needs at least 2 monkes in the room', 2); return; } startInfection(); });
 
 // ----- quick chat + emotes + markers -----
 const QUICK = [['FOLLOW', 'Follow me!'], ['RUN', 'RUN!'], ['MONSTER', 'Monster here!'], ['BANANAS?', 'Need bananas?'], ['THANKS', 'Thanks!'], ['GG', 'Good game!'],
@@ -2948,7 +2984,7 @@ if(document.getElementById('installBtn')) document.getElementById('installBtn').
   note.textContent = 'The Quest browser does not let websites add themselves to your Library yet. For now, bookmark this page (the star next to the address) so MONKE is one tap away. When MONKE goes into the Meta store, it will install into your Library like any other game.'; };
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 window.__setView = (y, p) => { yaw = y; pitch = p; };
-window.__monke = { secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
+window.__monke = { startSoloInfection, endSoloInfection, get infR(){ return infRound; },  secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
 </script>
 </body>
 </html>
