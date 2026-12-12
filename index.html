@@ -2028,12 +2028,12 @@ function buildFingers(h){ if(h.fingers || !h.side) return; const sx = h.side ===
   g.children.forEach(c => { if(c.isMesh && c.geometry && c.geometry.parameters && c.geometry.parameters.radius === .028) c.visible = false; });
   const seg = (len, r) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 3, 8), handMat); m.rotation.x = Math.PI / 2; m.position.z = -len / 2 - r * .2; return m; };
   const mk = (x, y, z, l1, l2, r, ry = 0) => { const k1 = new THREE.Group(); k1.position.set(x, y, z); k1.rotation.y = ry; g.add(k1); k1.add(seg(l1, r)); const k2 = new THREE.Group(); k2.position.z = -l1 - r * .9; k1.add(k2); k2.add(seg(l2, r * .9)); return { k1, k2, c: 0 }; };
-  h.fingers = [[.034, .036, .032], [.012, .04, .034], [-.012, .037, .031], [-.033, .03, .026]].map(([x, l1, l2]) => mk(x * sx, .004, -HAND_R * .95, l1, l2, .015));
-  h.thumbF = mk(sx * .06, .012, -.025, .026, .024, .016, sx * .75); h.thumbF.sx = sx; }
+  h.fingers = [[.024, .04, .034], [-.02, .042, .036]].map(([x, l1, l2]) => mk(x * sx, .004, -HAND_R * .95, l1, l2, .021));
+  h.thumbF = mk(sx * .06, .012, -.025, .028, .026, .02, sx * .75); h.thumbF.sx = sx; }
 function fingerTick(h, dt){ const gp = h.gamepad; if(!h.fingers || !gp) return; const b = gp.buttons; const ax = gp.axes || [];
   const idx = b[0] ? Math.max(b[0].value || 0, b[0].touched ? .3 : 0) : 0, grp = b[1] ? (b[1].value || (b[1].pressed ? 1 : 0)) : 0;
   const th = [3, 4, 5].some(i => b[i] && (b[i].touched || b[i].pressed)) || Math.hypot(ax[2] || 0, ax[3] || 0) > .25 ? 1 : 0; const k = Math.min(1, dt * 18);
-  [idx, grp, grp, grp].forEach((v, i) => { const f = h.fingers[i]; f.c += (v - f.c) * k; f.k1.rotation.x = -f.c * 1.35; f.k2.rotation.x = -f.c * 1.6; });
+  [idx, grp].forEach((v, i) => { const f = h.fingers[i]; f.c += (v - f.c) * k; f.k1.rotation.x = -f.c * 1.35; f.k2.rotation.x = -f.c * 1.6; });
   const T = h.thumbF; T.c += (th - T.c) * k; T.k1.rotation.set(-T.c * .55, T.sx * (.75 - T.c * 1.15), 0); T.k2.rotation.x = -T.c * .9; }
 // ----- grip controls: double-tap LEFT grip = quick chat (tap once to close), double-tap RIGHT grip = banana ping, hold = grab -----
 function gripTaps(h, grip){ if(!h.side || state.form) { h.gripPrevT = grip; return; } const now = performance.now();
@@ -2070,9 +2070,10 @@ function itemsTick(dt){ const vr = vrPhysical(); const head = getHead();
       if(prof[side] && !h.gripNow){ const w = prof[side]; prof[side] = null; const p = h.grip.getWorldPosition(new V3()); spawnLoose('weapon', w, p, h.handVel ? h.handVel.clone().multiplyScalar(.6) : new V3()); refreshLooks(); }
       if(h.held && !h.gripNow) dropItem(h);
       if(h.gripNow && !h.gripWasL && !h.held && !prof[side]){ const gp = h.grip.getWorldPosition(new V3()); let best = null, bd = .26; for(const it of loose){ const d = it.g.position.distanceTo(gp); if(d < bd){ bd = d; best = it; } }
+        if(best && best.k === 'weapon' && best.ek === 'banhammer' && !hasBan()){ if(!h.banMsg || performance.now() - h.banMsg > 2500){ h.banMsg = performance.now(); sfx.nope(); showMsg('Only OWNERS and ADMINS can hold the BAN HAMMER!', 2); } best = null; }
         if(best){ removeLoose(best); if(best.k === 'weapon'){ prof[side] = best.ek; saveProf(); refreshLooks(); buzz(h, .5, 50); } else grabItem(h, best.k, best.ek); } }
       h.gripWasL = h.gripNow; } }
-  else if(state.play === 'runner'){ for(const it of loose){ if(performance.now() - it.t0 < 800) continue; if(Math.hypot(it.g.position.x - head.x, it.g.position.z - head.z) < .8 && Math.abs(it.g.position.y - head.y) < 1.9){ if(it.k === 'weapon'){ if(!prof.holdR) prof.holdR = it.ek; else if(!prof.holdL) prof.holdL = it.ek; else continue; refreshLooks(); }
+  else if(state.play === 'runner'){ for(const it of loose){ if(performance.now() - it.t0 < 800) continue; if(Math.hypot(it.g.position.x - head.x, it.g.position.z - head.z) < .8 && Math.abs(it.g.position.y - head.y) < 1.9){ if(it.k === 'weapon'){ if(it.ek === 'banhammer' && !hasBan()) continue; if(!prof.holdR) prof.holdR = it.ek; else if(!prof.holdL) prof.holdL = it.ek; else continue; refreshLooks(); }
         else if(it.k === 'scrap') state.carryScraps++; else if(it.k === 'diamond') state.carryDiamonds++; else if(it.k === 'egg'){ if(state.eggHeld) continue; state.eggHeld = it.ek; } removeLoose(it); sfx.pickup(); refreshCarry(); break; } } }
 }
 // ----- PvP mode (rooms, started by a host who escaped the playground) -----
@@ -2231,7 +2232,7 @@ function updateChasers(dt, head){
     c.mesh.userData.furM.emissive.setScalar(c.flashT > 0 ? .6 : 0);
     if(c.stunT > 0){ c.stunT -= dt; animateMonkey(c.mesh, dt, performance.now() / 1000, 2); c.mesh.position.y += (0 - c.mesh.position.y) * Math.min(1, dt * 4); updateHpTag(c); continue; }
     const m = c.mesh; const me = new V2(m.position.x, m.position.z);
-    let tgt = null, hd = 1e9; for(const h of heads){ if(h.p.z < -82.5 || Math.abs(h.p.x) > 30) continue; const d = me.distanceTo(new V2(h.p.x, h.p.z)); if(d < hd){ hd = d; tgt = h; } }
+    let tgt = null, hd = 1e9; for(const h of heads){ if(h.p.z < -75.5 || Math.abs(h.p.x) > 30) continue; const d = me.distanceTo(new V2(h.p.x, h.p.z)); if(d < hd){ hd = d; tgt = h; } }
     let speed = 1.6, goal = new V2(c.spawn.x, c.spawn.z);
     const chasing = !!tgt && hd < D.chaseRange;
     if(chasing){ const pl = new V2(tgt.p.x, tgt.p.z); goal = pl;
@@ -2255,7 +2256,7 @@ function updateChasers(dt, head){
       speed *= D.speed;
       if(tgt.local){ c.growlT -= dt; if(hd < 8 && c.growlT <= 0 && !(c.kind === 'mimic' && !c.revealed)){ c.growlT = 2.5 + Math.random() * 2; sfx.growl(c.kind, 1 - hd / 8); } }
     } else if(c.kind === 'mimic' && c.revealed){ c.revealed = false; m.userData.setReveal(false); }
-    moveWalker(m, goal, speed, dt); m.position.z = Math.max(m.position.z, -81.6);
+    moveWalker(m, goal, speed, dt); m.position.z = Math.max(m.position.z, -74.9);
     const wantY = chasing && hd < 2.6 ? Math.max(0, tgt.p.y - 1.5) : 0; m.position.y += (wantY - m.position.y) * Math.min(1, dt * 4);
     animateMonkey(m, dt, t, chasing ? 9 : 4);
     updateHpTag(c);
