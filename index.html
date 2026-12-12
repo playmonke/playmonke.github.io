@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.7 · the DARK area · real hands with fingers · PvP · pick up + drop items · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.8 · realistic backrooms, Dreamcore + shaggy monkeys · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · Space jump · E / click press button · Q ability · F / click shoot · Esc frees the mouse</div>
@@ -128,6 +128,7 @@ function displayName(){ return (playerName || 'Monke').toUpperCase(); }
 
 // ---------- renderer / scene ----------
 const GFX_HIGH = (new URLSearchParams(location.search).get('gfx') || localStorage.getItem('monke.gfx') || 'high') !== 'low';
+const REAL = new URLSearchParams(location.search).get('real') !== '0';
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -604,6 +605,16 @@ function makeMonkey({ fur = 0x7a4a2b, face = 0xe8c39e, kind = 'normal', scale = 
     for(const [x, y, z] of [[-.25, .95, .32], [.22, .7, .36], [.05, 1.12, .38], [-.3, .6, .25], [.35, .95, .2]]) S(body, .06, tox, x, y, z);
     for(const [x, y, z] of [[-.25, .25, .25], [.28, .2, .22], [0, .38, .15]]) S(hg, .055, tox, x, y, z);
     const dm = basic(0xb8ff5a); for(let i = 0; i < 5; i++){ const d = S(g, .045, dm, 0, 0, 0); d.userData.base = new V3(rnd(-.4, .4), rnd(.8, 1.5), rnd(0, .3)); d.userData.t = Math.random(); d.userData.r = .045; ud.drips.push(d); } }
+  if(REAL && GFX_HIGH && kind === 'normal' && !toxic && !concept && !bskin && !legacy && !dskin && !xmas && !gemS && !glassS && !blocky){
+    if(furM.isMeshToonMaterial){ furM.bumpMap = furTex; furM.bumpScale = 2.4; }
+    const earSkin = toon(new THREE.Color(face).multiplyScalar(.72)); const up = new V3(0, 1, 0);
+    for(const sx of [-1, 1]){ S(hg, .085, earSkin, sx * .465, .02, .06, .7, 1.05, .32); const rim = new THREE.Mesh(new THREE.TorusGeometry(.11, .028, 8, 18), furM); rim.position.set(sx * .45, .02, .03); rim.rotation.y = sx * .35; rim.scale.set(.95, 1.15, 1); hg.add(rim);
+      for(let k = 0; k < 4; k++){ const t = new THREE.Mesh(G.cone, furM); t.scale.set(.025, .07, .025); t.position.set(sx * (.47 + k * .004), .1 + k * .03, -.04 - k * .02); t.rotation.z = -sx * (.6 + k * .15); hg.add(t); } }
+    const tuft = (par, p, n, r, len) => { const t = new THREE.Mesh(G.cone, furM); t.scale.set(r, len, r); t.position.copy(p); t.quaternion.setFromUnitVectors(up, n); par.add(t); };
+    for(let k = 0; k < 34; k++){ const a = k * 2.39996, yy = 1 - (k / 34) * 1.15; const rr = Math.sqrt(Math.max(0, 1 - yy * yy)); const n = new V3(Math.cos(a) * rr, yy, Math.sin(a) * rr); if(n.z > .25 && n.y < .55) continue; tuft(hg, n.clone().multiplyScalar(.4), n.clone().add(new V3(0, .15, -.25)).normalize(), rnd(.03, .045), rnd(.07, .13)); }
+    for(const sx of [-1, 1]) for(let k = 0; k < 4; k++){ const n = new V3(sx, -.25 - k * .12, .35 - k * .1).normalize(); tuft(hg, n.clone().multiplyScalar(.39).add(new V3(0, -.04, 0)), n, .035, .09); }
+    for(let k = 0; k < 26; k++){ const a = k * 2.39996, yy = .9 - (k / 26) * 1.6; const rr = Math.sqrt(Math.max(0, 1 - yy * yy)); const n = new V3(Math.cos(a) * rr, yy, Math.sin(a) * rr); if(n.z > .3) continue; tuft(body, new V3(0, .82, 0).add(n.clone().multiply(new V3(.45, .49, .39))), n.clone().add(new V3(0, -.35, 0)).normalize(), rnd(.035, .05), rnd(.08, .14)); }
+  }
   ud.normalEyes.forEach(p => ud.keepHead.add(p)); ud.reveal.forEach(p => ud.keepHead.add(p)); ud.drips.forEach(p => { ud.keepHead.add(p); ud.keepBody.add(p); });
   const handM = kind === 'lava' ? basic(HOT) : toxic ? basic(TOX) : darkFurM; if(kind === 'lava') ud.glow.push(handM);
   for(const side of [-1, 1]){
@@ -835,8 +846,12 @@ addBox(-25, 0, -135.5, -1.4, 8, -136, M.dreamWall, { unit: 3 }); addBox(1.4, 0, 
 deco(G.box, M.path, 0, .015, -167, 0, 0, 0, 3, .03, 62);
 const HOUSE_COLS = [0xffc4e0, 0xbff0d8, 0xd8c8ff, 0xbfe2ff, 0xffd8b8, 0xfff2a8];
 [[-12, -148, 1], [12, -152, -1], [-13, -169, 1], [12, -173, -1], [-11, -189, 1], [13, -190, -1]].forEach(([x, z, f], i) => { const w = 6, d = 6, h = 4.2;
-  addBox(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2, toon(HOUSE_COLS[i]));
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2.6, 4), toon([0xe86a9a, 0x5fbf8f, 0x9a7ae0, 0x5f9fe0, 0xe0905f, 0xd9b83a][i])); roof.rotation.y = Math.PI / 4; roof.position.set(x, h + 1.3, z); scene.add(roof);
+  const RR = REAL && GFX_HIGH, RC = [0xe86a9a, 0x5fbf8f, 0x9a7ae0, 0x5f9fe0, 0xe0905f, 0xd9b83a][i];
+  addBox(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2, RR ? sidingMat(HOUSE_COLS[i]) : toon(HOUSE_COLS[i]), { unit: 3 });
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2.6, 4), RR ? shingleMat(RC) : toon(RC));
+  if(RR){ const fx2 = x + f * (w / 2 + .02), ry2 = f > 0 ? Math.PI / 2 : -Math.PI / 2, fw = toon(0xffffff); for(const dz of [-1.8, 1.8]){ deco(G.box, fw, fx2, 2.6, z + dz, 0, ry2, 0, 1.16, .08, .06); deco(G.box, fw, fx2, 2.6 - .5, z + dz, 0, ry2, 0, 1.25, .09, .12); deco(G.box, fw, fx2, 2.6 + .5, z + dz, 0, ry2, 0, 1.16, .08, .06); deco(G.box, fw, fx2, 2.6, z + dz - .54, 0, ry2, 0, .08, 1.0, .06); deco(G.box, fw, fx2, 2.6, z + dz + .54, 0, ry2, 0, .08, 1.0, .06); deco(G.box, fw, fx2, 2.6, z + dz, 0, ry2, 0, .05, .9, .05); }
+    deco(G.box, fw, fx2, 2.25, z, 0, ry2, 0, 1.3, .1, .08); deco(G.box, fw, fx2, 1.1, z - .6, 0, ry2, 0, .08, 2.3, .08); deco(G.box, fw, fx2, 1.1, z + .6, 0, ry2, 0, .08, 2.3, .08); deco(G.sph, toon(0xd9b83a), fx2 + f * .03, 1.05, z + .4, 0, 0, 0, .05, .05, .05);
+    addBox(Math.min(fx2, fx2 + f * 1.2), 0, z - 1, Math.max(fx2, fx2 + f * 1.2), .18, z + 1, toon(0xb9a8c8)); deco(G.box, toon(0x9a6a5a), x - 1.3, h + 1.9, z + 1.1, 0, 0, 0, .55, 1.5, .55); deco(G.box, toon(0x5a4a4a), x - 1.3, h + 2.68, z + 1.1, 0, 0, 0, .65, .08, .65); } roof.rotation.y = Math.PI / 4; roof.position.set(x, h + 1.3, z); scene.add(roof);
   const fx = x + f * (w / 2 + .01), ry = f > 0 ? Math.PI / 2 : -Math.PI / 2;
   deco(G.plane, basic(0x8a5a3a), fx, 1.1, z, 0, ry, 0, 1.1, 2.2, 1);
   for(const dz of [-1.8, 1.8]) deco(G.plane, basic(0xfff0a0), fx, 2.6, z + dz, 0, ry, 0, 1.0, .9, 1);
@@ -1026,6 +1041,61 @@ const darkExit = new THREE.Mesh(G.box, basic(0x1a3a1a)); darkExit.scale.set(1.6,
 for(const [x, z] of [[-240, -25], [-275, -40], [-235, -55], [-260, -66], [-248, -78], [-270, -28]]) deco(G.sph, basic(0x5a0808), x, 4.85, z, 0, 0, 0, .12, .06, .12);
 for(const [x, z, s] of [[-236, -38, .8], [-266, -52, .7], [-244, -70, .9], [-276, -24, .6]]) addBox(x - s / 2, 0, z - s / 2, x + s / 2, s, z + s / 2, toon(0x5a4632));
 const HEMI0 = hemi.intensity, SUN0 = sun.intensity;
+
+
+// ===================== realistic creepy areas (backrooms, pool rooms, nightmare, dreamcore, dark area) =====================
+function noiseFill(g, w, h, n, cols, s1 = 1, s2 = 2){ for(let i = 0; i < n; i++){ g.fillStyle = cols[i % cols.length]; const z = s1 + Math.random() * (s2 - s1); g.fillRect(Math.random() * w, Math.random() * h, z, z); } }
+function stains(g, w, h, n, col, rMin, rMax, yMin = 0, yMax = 1){ for(let i = 0; i < n; i++){ const x = rnd(0, w), y = rnd(h * yMin, h * yMax), r = rnd(rMin, rMax); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * rnd(.6, 1.4), rnd(0, 3), 0, 7); g.fill(); } }
+function cracks(g, w, h, n, col){ g.strokeStyle = col; for(let i = 0; i < n; i++){ g.lineWidth = rnd(.6, 1.6); g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for(let k = 0; k < 8; k++){ x += rnd(-14, 14); y += rnd(-14, 14); g.lineTo(x, y); } g.stroke(); } }
+function tiles(g, w, h, n, base, vary, grout, gw){ const t = w / n; g.fillStyle = grout; g.fillRect(0, 0, w, h); for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){ g.fillStyle = vary[(x * 7 + y * 3 + Math.floor(Math.random() * 2)) % vary.length] || base; g.fillRect(x * t + gw, y * t + gw, t - gw * 2, t - gw * 2); } }
+function realTex(draw){ const t = canvasTex(512, 512, draw); t.anisotropy = 4; return t; }
+function realify(){ if(!REAL || !GFX_HIGH) return; const set = (m, tex, bump = 1.5) => { if(!m) return; m.map = tex; m.bumpMap = tex; m.bumpScale = bump; m.color && m.color.set(0xffffff); m.needsUpdate = true; };
+  set(M.wallpaper, realTex((g, w, h) => { g.fillStyle = '#c9b66b'; g.fillRect(0, 0, w, h);
+    for(let x = 0; x < w; x += 32){ g.fillStyle = 'rgba(120,98,38,.16)'; g.fillRect(x, 0, 3, h); g.fillStyle = 'rgba(255,244,190,.12)'; g.fillRect(x + 14, 0, 2, h); }
+    for(let y = 16; y < h; y += 64) for(let x = 16; x < w; x += 64){ g.strokeStyle = 'rgba(110,90,35,.14)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 10); g.lineTo(x + 8, y); g.lineTo(x, y + 10); g.lineTo(x - 8, y); g.closePath(); g.stroke(); }
+    noiseFill(g, w, h, 26000, ['rgba(90,70,25,.10)', 'rgba(255,240,180,.08)', 'rgba(60,45,15,.08)']);
+    stains(g, w, h, 3, 'rgba(110,78,28,.13)', 60, 140, 0, .25); stains(g, w, h, 2, 'rgba(90,70,30,.1)', 40, 90, .4, .9);
+    for(let i = 0; i < 10; i++){ const x = rnd(0, w); const gr = g.createLinearGradient(0, 0, 0, rnd(120, 300)); gr.addColorStop(0, 'rgba(100,72,25,.12)'); gr.addColorStop(1, 'rgba(100,72,25,0)'); g.fillStyle = gr; g.fillRect(x, 0, rnd(2, 6), h); }
+    const gb = g.createLinearGradient(0, h * .82, 0, h); gb.addColorStop(0, 'rgba(50,38,10,0)'); gb.addColorStop(1, 'rgba(50,38,10,.25)'); g.fillStyle = gb; g.fillRect(0, h * .82, w, h * .18); }), 1.2);
+  set(M.carpet, realTex((g, w, h) => { g.fillStyle = '#968548'; g.fillRect(0, 0, w, h); noiseFill(g, w, h, 90000, ['#8a7a40', '#a39255', '#7d6e38', '#aa9a5e', '#857439'], 1, 2.2); stains(g, w, h, 4, 'rgba(60,50,20,.18)', 40, 110); stains(g, w, h, 3, 'rgba(40,30,10,.14)', 10, 30); }), 3);
+  set(M.ceilingBR, realTex((g, w, h) => { tiles(g, w, h, 2, '#d7cb93', ['#d7cb93', '#d2c58c', '#dbd09a'], '#8f845a', 3); noiseFill(g, w, h, 14000, ['rgba(80,70,40,.35)'], 1, 1.6); stains(g, w, h, 6, 'rgba(120,90,40,.35)', 20, 70); }), 2);
+  set(M.poolTile, realTex((g, w, h) => { tiles(g, w, h, 8, '#f2f6f7', ['#f2f6f7', '#eef3f4', '#f6f9f9', '#e8eff1'], '#aebfc4', 1.5); stains(g, w, h, 6, 'rgba(120,130,110,.18)', 10, 40); noiseFill(g, w, h, 4000, ['rgba(0,0,0,.05)']); }), 2.5);
+  set(M.poolBlue, realTex((g, w, h) => { tiles(g, w, h, 8, '#a9dcec', ['#a9dcec', '#a2d6e8', '#b1e2f0'], '#7fb2c2', 1.5); stains(g, w, h, 5, 'rgba(40,80,90,.15)', 10, 40); }), 2.5);
+  set(M.nmWall, realTex((g, w, h) => { tiles(g, w, h, 8, '#2a2230', ['#2a2230', '#30263a', '#251d2b', '#2e2434'], '#120c16', 3); cracks(g, w, h, 18, 'rgba(0,0,0,.6)'); for(let i = 0; i < 8; i++){ const x = rnd(0, w); const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(110,40,20,.35)'); gr.addColorStop(1, 'rgba(110,40,20,0)'); g.fillStyle = gr; g.fillRect(x, rnd(0, h * .4), rnd(3, 8), h); } noiseFill(g, w, h, 12000, ['rgba(0,0,0,.25)', 'rgba(120,100,130,.08)']); }), 2);
+  set(M.nmFloor, realTex((g, w, h) => { for(let y = 0; y < 8; y++) for(let x = 0; x < 8; x++){ g.fillStyle = (x + y) % 2 ? '#1a1420' : '#2a2033'; g.fillRect(x * 64, y * 64, 64, 64); } g.strokeStyle = '#0b070e'; g.lineWidth = 3; for(let i = 0; i <= 8; i++){ g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); } cracks(g, w, h, 14, 'rgba(0,0,0,.7)'); stains(g, w, h, 8, 'rgba(0,0,0,.4)', 20, 60); noiseFill(g, w, h, 15000, ['rgba(255,255,255,.04)', 'rgba(0,0,0,.2)']); }), 2);
+  set(M.grass, realTex((g, w, h) => { g.fillStyle = '#86c878'; g.fillRect(0, 0, w, h); for(let i = 0; i < 16000; i++){ const x = rnd(0, w), y = rnd(0, h); g.strokeStyle = ['#6fb563', '#9ad98a', '#7cc06e', '#a9e39a', '#5fa354'][i % 5]; g.lineWidth = rnd(.8, 1.6); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-3, 3), y - rnd(5, 12)); g.stroke(); } stains(g, w, h, 6, 'rgba(255,250,190,.18)', 20, 60); }), 2.5);
+  set(M.dreamWall, realTex((g, w, h) => { g.fillStyle = '#cfe2f8'; g.fillRect(0, 0, w, h); noiseFill(g, w, h, 30000, ['rgba(255,255,255,.18)', 'rgba(90,110,150,.10)'], 1, 3); for(let i = 0; i < 9; i++){ const x = rnd(0, w), y = rnd(0, h * .7); for(let k = 0; k < 5; k++){ g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(x + k * 14 - 28, y + Math.sin(k) * 6, rnd(14, 22), 0, 7); g.fill(); } } const gb = g.createLinearGradient(0, h * .85, 0, h); gb.addColorStop(0, 'rgba(60,70,100,0)'); gb.addColorStop(1, 'rgba(60,70,100,.25)'); g.fillStyle = gb; g.fillRect(0, h * .85, w, h * .15); }), 1);
+  set(M.path, realTex((g, w, h) => { tiles(g, w, h, 4, '#efe6fb', ['#efe6fb', '#e8dcf7', '#f4ecff'], '#b9a8d2', 3); noiseFill(g, w, h, 9000, ['rgba(80,60,120,.08)']); cracks(g, w, h, 6, 'rgba(90,70,120,.3)'); }), 1.8);
+  set(M.darkFloor, realTex((g, w, h) => { g.fillStyle = '#4a4a50'; g.fillRect(0, 0, w, h); noiseFill(g, w, h, 60000, ['#3e3e44', '#56565c', '#47474d', '#3a3a3f'], 1, 2.5); cracks(g, w, h, 20, 'rgba(0,0,0,.6)'); stains(g, w, h, 10, 'rgba(20,10,10,.4)', 20, 70); }), 3);
+  set(M.darkWall, realTex((g, w, h) => { for(let y = 0; y < 8; y++) for(let x = 0; x < 4; x++){ g.fillStyle = ['#56525c', '#4e4a54', '#5a5660'][(x + y) % 3]; g.fillRect(x * 128 + (y % 2) * 64, y * 64, 124, 60); } g.fillStyle = '#2e2b33'; for(let y = 0; y < 8; y++) g.fillRect(0, y * 64 + 60, w, 4); noiseFill(g, w, h, 30000, ['rgba(0,0,0,.18)', 'rgba(255,255,255,.05)'], 1, 2.5); cracks(g, w, h, 12, 'rgba(0,0,0,.6)'); stains(g, w, h, 8, 'rgba(30,15,15,.35)', 20, 70, .5, 1); }), 2.5);
+}
+realify();
+
+function sidingMat(col){ const c = new THREE.Color(col); const hex = '#' + c.getHexString(); const dk = '#' + c.clone().multiplyScalar(.82).getHexString();
+  const t = canvasTex(256, 256, (g, w, h) => { g.fillStyle = hex; g.fillRect(0, 0, w, h); for(let y = 0; y < h; y += 24){ const gr = g.createLinearGradient(0, y, 0, y + 24); gr.addColorStop(0, 'rgba(255,255,255,.18)'); gr.addColorStop(.85, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = gr; g.fillRect(0, y, w, 24); g.fillStyle = dk; g.fillRect(0, y + 22, w, 2); } noiseFill(g, w, h, 6000, ['rgba(0,0,0,.05)', 'rgba(255,255,255,.06)']); stains(g, w, h, 3, 'rgba(60,60,80,.12)', 20, 60, .6, 1); });
+  const m = new THREE.MeshLambertMaterial({ map: t, bumpMap: t, bumpScale: 1.5 }); return m; }
+function shingleMat(col){ const c = new THREE.Color(col); const t = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#' + c.clone().multiplyScalar(.7).getHexString(); g.fillRect(0, 0, w, h); for(let y = 0; y < h; y += 20) for(let x = -((y / 20) % 2) * 16; x < w; x += 32){ g.fillStyle = '#' + c.clone().multiplyScalar(rnd(.85, 1.05)).getHexString(); g.fillRect(x + 1, y + 1, 30, 18); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 1, y + 17, 30, 2); } noiseFill(g, w, h, 5000, ['rgba(0,0,0,.08)', 'rgba(255,255,255,.06)']); });
+  return new THREE.MeshLambertMaterial({ map: t, bumpMap: t, bumpScale: 2 }); }
+const ceilHoles = [], brWires = [];
+function realExtras(){ if(!REAL || !GFX_HIGH) return; const hole = basic(0x17130a), wire = toon(0x1a1a1a), tile = lam(null, 0xcabd84), base = toon(0x6b5a2a), outlet = toon(0xeee8d0);
+  // backrooms: missing / hanging ceiling tiles, dangling wires, baseboards, outlets, damp patches
+  for(const [x, z, hang] of [[-5.2, -47.5, 0], [1.8, -51, 1], [-2.6, -58.6, 0], [4.9, -63.4, 1], [-.6, -68.2, 0], [5.6, -55.2, 0], [-5.6, -71.6, 1]]){ deco(G.plane, hole, x, 3.985, z, Math.PI / 2, 0, 0, 1.15, 1.15, 1);
+    if(hang){ deco(G.box, tile, x + .3, 3.55, z, 0, .2, .9, 1.1, .04, 1.1); } else { for(let k = 0; k < 3; k++){ const L = rnd(.5, 1.3); deco(G.cyl6, wire, x + rnd(-.4, .4), 4 - L / 2, z + rnd(-.4, .4), rnd(-.15, .15), 0, rnd(-.15, .15), .012, L, .012); } } }
+  for(const sx of [-1, 1]){ deco(G.box, base, sx * 6.97, .06, -58.75, 0, 0, 0, .05, .12, 33.5); for(let z = -46; z > -74; z -= 7.3) deco(G.box, outlet, sx * 6.98, .32, z, 0, 0, 0, .02, .1, .07); }
+  const damp = new THREE.MeshBasicMaterial({ map: stainTex, transparent: true, opacity: .55, depthWrite: false, color: 0x3a3010 });
+  for(let i = 0; i < 10; i++) deco(G.plane, damp, rnd(-6, 6), .011, rnd(-74, -43), -Math.PI / 2, 0, rnd(0, 3), rnd(1, 2.4), rnd(1, 2.4), 1);
+  // nightmare: chains, debris, broken pipes
+  const chain = toon(0x3a3a40), pipe = toon(0x4a3a3a), rub = toon(0x2a2230);
+  for(const [x, z] of [[-5, -116], [4, -121], [-2, -127], [6, -131], [-6.5, -133]]) deco(G.cyl6, chain, x, 3.2, z, 0, 0, 0, .025, 2.2, .025);
+  for(let i = 0; i < 14; i++) deco(G.box, rub, rnd(-7.5, 7.5), .08, rnd(-134, -114), rnd(0, 1), rnd(0, 3), rnd(0, 1), rnd(.1, .35), rnd(.06, .18), rnd(.1, .35));
+  for(const sx of [-1, 1]) deco(G.cyl, pipe, sx * 7.7, 4.1, -124, Math.PI / 2, 0, 0, .14, 22, .14);
+  // pool rooms: grime rings, drains
+  const drain = toon(0x555b60); for(const [x, z] of [[-7.6, -86], [7.4, -98], [-7.2, -108], [7.8, -84.5]]){ deco(G.cyl, drain, x, .012, z, 0, 0, 0, .18, .02, .18); }
+  // dreamcore: street lamps + fence
+  const pole = toon(0x3a3a48), lampGlow = basic(0xfff4c8);
+  for(const z of [-145, -158, -171, -184, -196]) for(const sx of [-1, 1]){ deco(G.cyl, pole, sx * 2.6, 1.6, z, 0, 0, 0, .07, 3.2, .07); deco(G.sph, lampGlow, sx * 2.6, 3.3, z, 0, 0, 0, .2, .2, .2); deco(G.cone, pole, sx * 2.6, 3.52, z, 0, 0, 0, .26, .18, .26); }
+}
+realExtras();
 
 bakeDeco();
 
@@ -1796,9 +1866,12 @@ function makePetHead(id){ const mu = petMut(id); if(mu) return mutatePet(makePet
   const face = toon(r === 'epic' ? 0xd9c8ff : r === 'gold' ? 0xfff0b8 : 0xe8c39e);
   const S = (m, sc, p) => { const o = new THREE.Mesh(G.sph, m); o.scale.set(...sc); o.position.set(...p); g.add(o); return o; };
   S(furMat, [.13, .12, .12], [0, 0, 0]); S(furMat, [.04, .04, .025], [-.13, .02, 0]); S(furMat, [.04, .04, .025], [.13, .02, 0]);
-  S(face, [.085, .065, .05], [0, -.02, .09]); S(basic(0xffffff), [.025, .025, .015], [-.04, .03, .1]); S(basic(0xffffff), [.025, .025, .015], [.04, .03, .1]);
+  { S(face, [.085, .065, .05], [0, -.02, .09]); S(basic(0xffffff), [.025, .025, .015], [-.04, .03, .1]); S(basic(0xffffff), [.025, .025, .015], [.04, .03, .1]);
   S(basic(0x111111), [.012, .012, .008], [-.04, .03, .112]); S(basic(0x111111), [.012, .012, .008], [.04, .03, .112]);
-  const sm = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 6, 12, Math.PI), basic(0x111111)); sm.position.set(0, -.035, .13); sm.rotation.z = Math.PI; g.add(sm);
+  const sm = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 6, 12, Math.PI), basic(0x111111)); sm.position.set(0, -.035, .13); sm.rotation.z = Math.PI; g.add(sm); }
+  if(REAL && GFX_HIGH){ if(furMat.isMeshToonMaterial && furMat.map === furTex){ furMat.bumpMap = furTex; furMat.bumpScale = 1.6; }
+    const up = new V3(0, 1, 0); for(let k = 0; k < 18; k++){ const a = k * 2.39996, yy = 1 - (k / 18) * 1.1; const rr = Math.sqrt(Math.max(0, 1 - yy * yy)); const n = new V3(Math.cos(a) * rr, yy, Math.sin(a) * rr); if(n.z > .3 && n.y < .6) continue; const t = new THREE.Mesh(G.cone, furMat); t.scale.set(.012, rnd(.025, .045), .012); t.position.copy(n.clone().multiply(new V3(.125, .115, .115))); t.quaternion.setFromUnitVectors(up, n.clone().add(new V3(0, .2, -.2)).normalize()); g.add(t); }
+    for(const sx of [-1, 1]){ S(toon(new THREE.Color(face.color).multiplyScalar(.75)), [.022, .028, .01], [sx * .135, .02, .012]); } }
   if(r !== 'c'){ const hc = r === 'r' ? col : r === 'epic' ? 0xb05cff : r === 'gold' ? 0xffd23f : 0xffffff; const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: hc, transparent: true, opacity: r === 'r' ? .55 : .7, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(r === 'rainbow' ? .7 : .55); halo.raycast = () => {}; g.add(halo); g.userData.halo = halo; }
   g.userData.furMat = furMat; g.userData.rar = r; return g; }
 function mutatePet(g, mu){
@@ -2028,8 +2101,8 @@ function buildFingers(h){ if(h.fingers || !h.side) return; const sx = h.side ===
   g.children.forEach(c => { if(c.isMesh && c.geometry && c.geometry.parameters && c.geometry.parameters.radius === .028) c.visible = false; });
   const seg = (len, r) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 3, 8), handMat); m.rotation.x = Math.PI / 2; m.position.z = -len / 2 - r * .2; return m; };
   const mk = (x, y, z, l1, l2, r, ry = 0) => { const k1 = new THREE.Group(); k1.position.set(x, y, z); k1.rotation.y = ry; g.add(k1); k1.add(seg(l1, r)); const kn = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 14, 10), handMat); k1.add(kn); const k2 = new THREE.Group(); k2.position.z = -l1 - r * .5; k1.add(k2); k2.add(seg(l2, r * .88)); const tip = new THREE.Mesh(new THREE.SphereGeometry(r * .98, 14, 10), handMat); tip.position.z = -l2 - r * .3; k2.add(tip); return { k1, k2, c: 0 }; };
-  h.fingers = [[.032, .07, .062], [-.03, .068, .06]].map(([x, l1, l2]) => mk(x * sx, .006, -HAND_R * .9, l1, l2, .031));
-  h.thumbF = mk(sx * .066, .014, -.02, .042, .036, .028, sx * .8); h.thumbF.sx = sx; }
+  h.fingers = [[.032, .052, .046], [-.03, .05, .044]].map(([x, l1, l2]) => mk(x * sx, .006, -HAND_R * .9, l1, l2, .031));
+  h.thumbF = mk(sx * .066, .014, -.02, .033, .029, .028, sx * .8); h.thumbF.sx = sx; }
 function fingerTick(h, dt){ const gp = h.gamepad; if(!h.fingers || !gp) return; const b = gp.buttons; const ax = gp.axes || [];
   const idx = b[0] ? Math.max(b[0].value || 0, b[0].touched ? .3 : 0) : 0, grp = b[1] ? (b[1].value || (b[1].pressed ? 1 : 0)) : 0;
   const th = [3, 4, 5].some(i => b[i] && (b[i].touched || b[i].pressed)) || Math.hypot(ax[2] || 0, ax[3] || 0) > .25 ? 1 : 0; const k = Math.min(1, dt * 18);
