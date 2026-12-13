@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.15 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.16 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · B secret · M mute · Esc mouse</div>
@@ -3098,33 +3098,49 @@ function isBadWord(t){ let s = String(t || '').toLowerCase().replace(/0/g, 'o').
   for(const ok of OK_W) s = s.split(ok).join(''); const squashed = s.replace(/(.)\1+/g, '$1'); return BAD_W.some(w => { if(s.includes(w)) return true; const sw = w.replace(/(.)\1+/g, '$1'); return sw.length >= 4 && squashed.includes(sw); }); }
 function bleepSound(){ audio(); if(!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 1000; g.gain.value = .18; o.connect(g).connect(ac.destination); const t = ac.currentTime; g.gain.setValueAtTime(.18, t); g.gain.setValueAtTime(0, t + .55); o.start(t); o.stop(t + .6); }
 let comp = { field: null, text: '', status: 'Pick NAME or ROOM CODE, then type!' };
+function pubNoVoice(){ try { return String(NET.code || '').startsWith('PUB') && !prof.publicOK; } catch(e){ return false; } }
 function inRoomSafe(){ try { return inRoom(); } catch(e){ return false; } }
 const COMP_POS = new V3(-3.4, 0, -6.6);
-// desk + monitor
-addBox(COMP_POS.x - 1, 0, COMP_POS.z - .35, COMP_POS.x + 1, .72, COMP_POS.z + .3, M.wood, { unit: 1 });
-{ const back = new THREE.Mesh(G.box, toon(0x15181e)); back.scale.set(1.9, 1.05, .04); back.position.set(COMP_POS.x, 1.22, COMP_POS.z + .26); scene.add(back);
-  const frame = new THREE.Mesh(G.box, toon(0x2a2f39)); frame.scale.set(1.78, .92, .06); frame.position.set(COMP_POS.x, 2.2, COMP_POS.z + .22); scene.add(frame);
-  const stand = new THREE.Mesh(G.box, toon(0x2a2f39)); stand.scale.set(.12, .2, .06); stand.position.set(COMP_POS.x, 1.68, COMP_POS.z + .22); scene.add(stand); }
-const compCv = document.createElement('canvas'); compCv.width = 1024; compCv.height = 512; const compCtx = compCv.getContext('2d'); const compTex = new THREE.CanvasTexture(compCv); compTex.colorSpace = THREE.SRGBColorSpace;
-{ const sc = new THREE.Mesh(new THREE.PlaneGeometry(1.68, .84), new THREE.MeshBasicMaterial({ map: compTex })); sc.position.set(COMP_POS.x, 2.2, COMP_POS.z + .26); scene.add(sc); }
-function drawComp(){ const g = compCtx; g.fillStyle = '#0b1a10'; g.fillRect(0, 0, 1024, 512); g.fillStyle = '#4dff7a'; g.font = '900 46px monospace'; g.textAlign = 'left'; g.fillText('MONKE COMPUTER', 36, 66);
-  g.font = '700 34px monospace'; const room = inRoomSafe() ? (String(NET.code).startsWith('PUB') ? 'PUBLIC LOBBY ' + NET.code.slice(3) : NET.code) + '  (' + playerCount() + ' monke' + (playerCount() === 1 ? '' : 's') + ')' : 'not in a room';
-  const rows = [['NAME', playerName], ['ROOM', room], ['PUBLIC', prof.publicOK ? 'ALLOWED by a parent' : 'LOCKED (ask a parent)']]; rows.forEach(([k, v], i) => { g.fillStyle = '#8affa8'; g.fillText(k + ':', 36, 130 + i * 52); g.fillStyle = '#ffffff'; g.fillText(String(v).slice(0, 34), 250, 130 + i * 52); });
-  g.fillStyle = '#163a22'; g.fillRect(30, 300, 964, 86); g.fillStyle = '#ffe14d'; g.font = '900 44px monospace'; const lbl = comp.field === 'name' ? 'TYPE NAME: ' : comp.field === 'code' ? 'TYPE CODE: ' : comp.field === 'parent' ? 'PARENT CODE: ' : '';
-  g.fillText(comp.field ? lbl + (comp.field === 'parent' ? '*'.repeat(comp.text.length) : comp.text) + (Math.floor(performance.now() / 500) % 2 ? '_' : '') : '> ' + 'tap NAME or ROOM CODE', 48, 358);
-  g.fillStyle = '#4dff7a'; g.font = '700 30px monospace'; g.fillText(comp.status.slice(0, 60), 36, 440); compTex.needsUpdate = true; }
-const cbtn = (x, y, w, h, label, press) => addUIButton(COMP_POS.x + x, y, COMP_POS.z + .3, 0, w, h, label, press);
-// function row
-cbtn(-.68, 1.56, .3, .13, () => ['NAME', 'type a name', comp.field === 'name' ? '#2e7d4f' : '#1f6fa0', '#ffffff'], () => compField('name'));
-cbtn(-.34, 1.56, .3, .13, () => ['ROOM CODE', 'join or make', comp.field === 'code' ? '#2e7d4f' : '#1f6fa0', '#ffffff'], () => compField('code'));
-cbtn(0, 1.56, .3, .13, () => ['PUBLIC', prof.publicOK ? 'join a lobby' : 'locked', prof.publicOK ? '#b8860b' : '#2a2f39', '#ffffff'], () => joinPublic(1));
-cbtn(.34, 1.56, .3, .13, () => ['LEAVE', 'leave the room', inRoomSafe() ? '#8a1018' : '#2a2f39', '#ffffff'], () => { if(!inRoom()){ comp.status = 'You are not in a room.'; drawComp(); return; } leaveRoom(true); comp.status = 'You left the room.'; sfx.click(); drawComp(); refreshButtons(); });
-cbtn(.68, 1.56, .3, .13, () => ['PARENT', prof.publicOK ? 'tap to lock' : 'unlock public', '#5a2a8a', '#ffffff'], () => { if(prof.publicOK){ prof.publicOK = false; saveProf(); comp.status = 'Public lobbies are LOCKED again.'; drawComp(); refreshButtons(); return; } compField('parent'); });
-// keyboard
+// ---- a real-looking computer: desk on the floor, monitor, PC tower, keyboard lying on the desk ----
+const DESK_Y = .92; addBox(COMP_POS.x - .95, DESK_Y - .05, COMP_POS.z - .42, COMP_POS.x + .95, DESK_Y, COMP_POS.z + .38, M.wood, { unit: 1 });
+{ const dk = toon(0x2a2f39), blk = toon(0x15181e), add = (geo, mat, x, y, z, sx, sy, sz, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.scale.set(sx, sy, sz); m.position.set(COMP_POS.x + x, y, COMP_POS.z + z); m.rotation.x = rx; scene.add(m); return m; };
+  for(const [x, z] of [[-.88, -.36], [.88, -.36], [-.88, .32], [.88, .32]]) add(G.box, dk, x, (DESK_Y - .05) / 2, z, .06, DESK_Y - .05, .06);
+  add(G.box, dk, 0, .3, -.38, 1.7, .5, .03);
+  // monitor
+  add(G.box, blk, 0, DESK_Y + .02, -.22, .36, .03, .22); add(G.box, blk, 0, DESK_Y + .22, -.27, .07, .38, .05);
+  add(G.box, blk, 0, DESK_Y + .62, -.24, 1.3, .74, .06);
+  const led = add(G.sph, basic(0x4dff7a), .6, DESK_Y + .27, -.205, .008, .008, .004);
+  // PC tower on the floor
+  add(G.box, blk, 1.25, .3, -.05, .24, .6, .55); add(G.box, toon(0x2a2f39), 1.25, .3, .225, .2, .52, .01); add(G.sph, basic(0x3fa0ff), 1.25, .52, .232, .012, .012, .005);
+  for(let i = 0; i < 4; i++) add(G.box, toon(0x3a3f4a), 1.25, .14 + i * .06, .232, .14, .01, .004);
+  // mouse + mousepad
+  add(G.box, toon(0x3a2a5a), .78, DESK_Y + .004, .12, .26, .008, .22); add(G.sph, blk, .78, DESK_Y + .025, .12, .035, .022, .055);
+  // keyboard base (the keys are buttons on top of it)
+  add(G.box, blk, 0, DESK_Y + .012, .14, 1.28, .025, .5);
+  // a stool off to the side
+  add(G.cyl, toon(0x8a1018), -1.35, .5, .4, .2, .06, .2); add(G.cyl6, dk, -1.35, .25, .4, .03, .48, .03); add(G.cyl, dk, -1.35, .02, .4, .18, .03, .18); }
+const compCv = document.createElement('canvas'); compCv.width = 1024; compCv.height = 576; const compCtx = compCv.getContext('2d'); const compTex = new THREE.CanvasTexture(compCv); compTex.colorSpace = THREE.SRGBColorSpace;
+{ const sc = new THREE.Mesh(new THREE.PlaneGeometry(1.22, .66), new THREE.MeshBasicMaterial({ map: compTex })); sc.position.set(COMP_POS.x, DESK_Y + .62, COMP_POS.z - .205); scene.add(sc); }
+function drawComp(){ const g = compCtx; g.fillStyle = '#0b1a10'; g.fillRect(0, 0, 1024, 576); g.fillStyle = '#4dff7a'; g.font = '900 50px monospace'; g.textAlign = 'left'; g.fillText('MONKE COMPUTER', 36, 70);
+  g.font = '700 36px monospace'; const pub = String(NET.code || '').startsWith('PUB'); const room = inRoomSafe() ? (pub ? 'PUBLIC LOBBY ' + NET.code.slice(3) : NET.code) + '  (' + playerCount() + ' monke' + (playerCount() === 1 ? '' : 's') + ')' : 'not in a room';
+  const rows = [['NAME', playerName], ['ROOM', room], ['PUBLIC', 'open to everyone · voice ' + (prof.publicOK ? 'ON' : 'OFF (parent can turn on)')]]; rows.forEach(([k, v], i) => { g.fillStyle = '#8affa8'; g.fillText(k + ':', 36, 140 + i * 56); g.fillStyle = '#ffffff'; g.fillText(String(v).slice(0, 38), 230, 140 + i * 56); });
+  g.fillStyle = '#163a22'; g.fillRect(30, 330, 964, 92); g.fillStyle = '#ffe14d'; g.font = '900 48px monospace'; const lbl = comp.field === 'name' ? 'NAME: ' : comp.field === 'code' ? 'CODE: ' : comp.field === 'parent' ? 'PARENT CODE: ' : '';
+  g.fillText(comp.field ? lbl + (comp.field === 'parent' ? '*'.repeat(comp.text.length) : comp.text) + (Math.floor(performance.now() / 500) % 2 ? '_' : '') : '> press NAME or ROOM CODE', 48, 392);
+  g.fillStyle = '#4dff7a'; g.font = '700 30px monospace'; g.fillText(comp.status.slice(0, 62), 36, 480); g.fillStyle = '#2f6a40'; g.font = '700 24px monospace'; g.fillText('keys are on the keyboard below - press them!', 36, 540); compTex.needsUpdate = true; }
+// keys lie on the keyboard (tilted almost flat) so you press them like a real keyboard
+const KEY_TILT = -1.25;
+const ckey = (x, row, w, label, press, fs) => { const b = addUIButton(COMP_POS.x + x, DESK_Y + .045 + row * .012, COMP_POS.z + .33 - row * .095, 0, w, .082, label, press); b.mesh.rotation.x = KEY_TILT; b.mesh.updateMatrixWorld(true); if(fs) b.fs = fs; return b; };
+// function keys (back row)
+ckey(-.48, 5, .23, () => ['NAME', 'type a name', comp.field === 'name' ? '#2e7d4f' : '#1f6fa0', '#ffffff'], () => compField('name'), 70);
+ckey(-.24, 5, .23, () => ['ROOM CODE', 'join or make', comp.field === 'code' ? '#2e7d4f' : '#1f6fa0', '#ffffff'], () => compField('code'), 60);
+ckey(0, 5, .23, () => ['PUBLIC', 'join a lobby', '#b8860b', '#ffffff'], () => joinPublic(1), 70);
+ckey(.24, 5, .23, () => ['LEAVE', 'leave room', inRoomSafe() ? '#8a1018' : '#2a2f39', '#ffffff'], () => { if(!inRoom()){ comp.status = 'You are not in a room.'; drawComp(); return; } leaveRoom(true); comp.status = 'You left the room.'; sfx.click(); drawComp(); refreshButtons(); }, 70);
+ckey(.48, 5, .23, () => ['PARENT', prof.publicOK ? 'voice ON - tap to lock' : 'public voice', '#5a2a8a', '#ffffff'], () => { if(prof.publicOK){ prof.publicOK = false; saveProf(); comp.status = 'Public lobby voice chat is OFF again.'; drawComp(); refreshButtons(); return; } compField('parent'); }, 70);
 const KB = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-KB.forEach((row, r) => [...row].forEach((ch, i) => { const kb = cbtn((i - (row.length - 1) / 2) * .108, 1.42 - r * .118, .098, .1, () => [ch, '', '#2a2f39', '#ffffff'], () => compKey(ch)); kb.fs = 230; }));
-cbtn(.62, 1.07, .2, .1, () => ['DEL', '', '#5a2a2a', '#ffffff'], () => compKey('DEL')).fs = 120;
-cbtn(-.62, 1.07, .2, .1, () => ['ENTER', '', '#2e7d4f', '#ffffff'], () => compKey('ENTER')).fs = 110;
+KB.forEach((row, r) => [...row].forEach((ch, i) => ckey((i - (row.length - 1) / 2) * .1 + (r === 2 ? .02 : r === 3 ? .04 : 0), 4 - r, .09, () => [ch, '', '#2a2f39', '#ffffff'], () => compKey(ch), 230)));
+ckey(-.5, 1, .16, () => ['ENTER', '', '#2e7d4f', '#ffffff'], () => compKey('ENTER'), 110);
+ckey(.5, 1, .16, () => ['DEL', '', '#5a2a2a', '#ffffff'], () => compKey('DEL'), 120);
+ckey(0, 0, .5, () => ['', '', '#3a3f4a', '#ffffff'], () => {});
 function compField(f){ comp.field = f; comp.text = ''; comp.status = f === 'name' ? 'Type your monke name (3-14 letters/numbers), then ENTER' : f === 'code' ? 'Type any code (like MONKE), then ENTER. Friends type the same code!' : 'Parent: type the parent code, then ENTER'; sfx.click(); drawComp(); refreshButtons(); }
 function compKey(k){ if(!comp.field){ comp.status = 'Tap NAME or ROOM CODE first!'; drawComp(); return; } sfx.click(); hands.forEach(h => buzz(h, .3, 30));
   if(k === 'DEL'){ comp.text = comp.text.slice(0, -1); drawComp(); return; }
@@ -3137,9 +3153,9 @@ function setMyName(t){ t = String(t).replace(/[^A-Za-z0-9]/g, ''); if(t.length <
 function goToCode(t){ const code = String(t).toUpperCase().replace(/[^A-Z0-9]/g, ''); if(code.length < 3){ comp.status = 'Codes need at least 3 letters or numbers.'; drawComp(); return; } if(code.startsWith('PUB')){ comp.status = 'Codes starting with PUB are for public lobbies.'; drawComp(); return; }
   if(isBadWord(code)){ bleepSound(); comp.status = '*BLEEP!* Pick a different code.'; drawComp(); return; }
   NET.publicTry = 0; comp.field = null; comp.text = ''; comp.status = 'Going to room ' + code + '...'; drawComp(); NET.joinOrCreate = null; hostRoom(code); }
-function joinPublic(i){ if(!prof.publicOK){ sfx.nope(); comp.status = 'Public lobbies are LOCKED. Ask a parent to tap PARENT.'; drawComp(); showMsg('Ask a parent to unlock public lobbies (PARENT button)', 2.5); return; }
+function joinPublic(i){
   if(i > 9){ comp.status = 'All public lobbies are full! Try again soon.'; drawComp(); return; } NET.publicTry = i; const code = 'PUB' + i; comp.status = 'Finding a public lobby...'; drawComp(); NET.joinOrCreate = null; hostRoom(code); }
-async function checkParent(t){ const h = await sha256(String(t).trim().toUpperCase().replace(/\s+/g, '')); comp.field = null; comp.text = ''; if(h === MOMMY_HASH){ prof.publicOK = true; saveProf(); sfx.win(); comp.status = 'Parent OK! Public lobbies are ALLOWED.'; } else { sfx.nope(); comp.status = 'That is not the parent code.'; } drawComp(); refreshButtons(); }
+async function checkParent(t){ const h = await sha256(String(t).trim().toUpperCase().replace(/\s+/g, '')); comp.field = null; comp.text = ''; if(h === MOMMY_HASH){ prof.publicOK = true; saveProf(); sfx.win(); comp.status = 'Parent OK! Voice chat is ON in public lobbies.'; } else { sfx.nope(); comp.status = 'That is not the parent code.'; } drawComp(); refreshButtons(); }
 // typing on a real keyboard (computer mode) when you're at the computer
 addEventListener('keydown', e => { if(state.mode !== 'desk' || !comp.field || e.repeat) return; const h = getHead(); if(Math.hypot(h.x - COMP_POS.x, h.z - COMP_POS.z) > 3.5) return; if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   let k = null; if(/^Key[A-Z]$/.test(e.code)) k = e.code.slice(3); else if(/^Digit[0-9]$/.test(e.code)) k = e.code.slice(5); else if(e.code === 'Backspace') k = 'DEL'; else if(e.code === 'Enter') k = 'ENTER'; if(!k) return; e.preventDefault(); e.stopImmediatePropagation(); compKey(k); }, true);
@@ -3483,7 +3499,7 @@ function broadcast(msg){ for(const c of NET.conns.values()) if(c.open) c.send(ms
 function rosterMsg(){ return { t: 'roster', diff: diffKey, players: [...NET.players.entries()].map(([id, p]) => ({ id, name: p.name, look: p.look, voice: p.voice })) }; }
 
 async function hostRoom(fixed){
-  if(typeof fixed !== 'string') fixed = null; leaveRoom(true); audio(); NET.stream = await getMic(); NET.voice = !!NET.stream;
+  if(typeof fixed !== 'string') fixed = null; leaveRoom(true); audio(); NET.stream = fixed && fixed.startsWith('PUB') && !prof.publicOK ? null : await getMic(); NET.voice = !!NET.stream;
   const code = fixed || Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
   setStatus('Making your room…');
   const peer = new Peer('playmonke-' + code, peerCfg()); NET.peer = peer; NET.role = 'host'; NET.code = code;
@@ -3502,7 +3518,7 @@ async function hostRoom(fixed){
 async function joinRoom(code){
   code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if(code.length < 3 || code.length > 10){ setStatus('Room codes have 3 to 10 letters or numbers.', 'bad'); return; }
-  leaveRoom(true); audio(); NET.stream = await getMic(); NET.voice = !!NET.stream;
+  leaveRoom(true); audio(); NET.stream = code.startsWith('PUB') && !prof.publicOK ? null : await getMic(); NET.voice = !!NET.stream;
   setStatus('Joining room ' + code + '…');
   const peer = new Peer(undefined, peerCfg()); NET.peer = peer; NET.role = 'client'; NET.code = code;
   if(NET.joinOrCreate === code) setTimeout(() => { if(NET.peer === peer && !NET.hostConn && NET.joinOrCreate === code){ NET.joinOrCreate = null; try{ peer.destroy(); }catch(x){} hostRoom(code); } }, 8000);
@@ -3805,7 +3821,7 @@ function updateVoices(){
   if(!ac) return; const h = getHead(); const q = camera.getWorldQuaternion(new THREE.Quaternion());
   const f = new V3(0, 0, -1).applyQuaternion(q), u = new V3(0, 1, 0).applyQuaternion(q); const L = ac.listener;
   if(L.positionX){ L.positionX.value = h.x; L.positionY.value = h.y; L.positionZ.value = h.z; L.forwardX.value = f.x; L.forwardY.value = f.y; L.forwardZ.value = f.z; L.upX.value = u.x; L.upY.value = u.y; L.upZ.value = u.z; }
-  for(const a of avatars.values()) if(a.voice){ a.voice.gain.gain.value = a.muted || NET.blocked.has(a.id) ? 0 : 1.4; const p = a.voice.pan; if(p.positionX){ p.positionX.value = a.head.x; p.positionY.value = a.head.y; p.positionZ.value = a.head.z; } }
+  for(const a of avatars.values()) if(a.voice){ a.voice.gain.gain.value = a.muted || NET.blocked.has(a.id) || pubNoVoice() ? 0 : 1.4; const p = a.voice.pan; if(p.positionX){ p.positionX.value = a.head.x; p.positionY.value = a.head.y; p.positionZ.value = a.head.z; } }
 }
 function toggleMute(){ if(!NET.stream) return; NET.muted = !NET.muted; NET.stream.getAudioTracks().forEach(t => t.enabled = !NET.muted); showMsg(NET.muted ? 'Microphone muted' : 'Microphone on', 1.4); hudKey = ''; }
 
@@ -3838,7 +3854,7 @@ function renderPanel(){
 async function toggleVoiceUi(){
   uiVoice = !uiVoice; save('monke.voice', uiVoice);
   if(inRoom()){
-    if(uiVoice && !NET.stream){ audio(); NET.stream = await getMic(); NET.voice = !!NET.stream; }
+    if(uiVoice && !NET.stream && !pubNoVoice()){ audio(); NET.stream = await getMic(); NET.voice = !!NET.stream; }
     else if(!uiVoice && NET.stream){ NET.stream.getTracks().forEach(t => t.stop()); NET.stream = null; NET.voice = false; NET.calls.forEach(c => c.close()); NET.calls.clear(); avatars.forEach(a => { if(a.voice){ try{ a.voice.src.disconnect(); }catch(e){} a.voice = null; } }); }
     if(NET.role === 'host'){ const p = NET.players.get(NET.myId); if(p){ p.voice = NET.voice; broadcast(rosterMsg()); } } else sendHost({ t: 'voice', on: NET.voice });
   }
@@ -4169,7 +4185,7 @@ for(let i = 0; i < 6; i++){
     () => { const id = pid(); if(!id) return; if(bananas < giftAmt){ sfx.nope(); showMsg('Not enough bananas to gift ' + fmt(giftAmt)); return; } if(needConfirm('g' + id)) return;
       addBananas(-giftAmt); sendHost({ t: 'gift', to: id, amount: giftAmt }); sfx.buy(); showMsg('You gifted ' + fmt(giftAmt) + ' bananas to ' + nameOf(id) + '!', 2.6); }, has);
   addUIButton(mx, y, RP_Z, 0, .42, .38, () => { const a = avatars.get(pid()); const p = NET.players.get(pid()); if(!p || !p.voice) return ['NO MIC', '', '#20242c', '#777']; return a && a.muted ? ['UNMUTE', '', '#b3261e', '#ffffff'] : ['MUTE', '', '#2a2f39', '#ffffff']; },
-    () => { const a = avatars.get(pid()); if(!a) return; a.muted = !a.muted; if(a.voice) a.voice.gain.gain.value = a.muted ? 0 : 1.4; sfx.click(); showMsg((a.muted ? 'Muted ' : 'Unmuted ') + nameOf(pid()), 1.4); }, has);
+    () => { if(pubNoVoice()){ sfx.nope(); showMsg('Voice chat is off in public lobbies (a parent can turn it on at the computer)', 2.5); return; } const a = avatars.get(pid()); if(!a) return; a.muted = !a.muted; if(a.voice) a.voice.gain.gain.value = a.muted ? 0 : 1.4; sfx.click(); showMsg((a.muted ? 'Muted ' : 'Unmuted ') + nameOf(pid()), 1.4); }, has);
   addUIButton(bkx, y, RP_Z, 0, .42, .38, () => { const id = pid(); if(NET.role === 'host') return confirmLabel('b' + id, ['BLOCK', '', '#3a1010', '#ffffff'], ['SURE?', '', '#ff3b3b', '#ffffff']); return NET.blocked.has(id) ? ['UNBLOCK', '', '#b3261e', '#ffffff'] : confirmLabel('b' + id, ['BLOCK', '', '#3a1010', '#ffffff'], ['SURE?', '', '#ff3b3b', '#ffffff']); },
     () => { const id = pid(); if(!id) return; if(NET.blocked.has(id) && NET.role !== 'host'){ NET.blocked.delete(id); sfx.click(); showMsg('Unblocked ' + nameOf(id), 1.4); return; } if(needConfirm('b' + id)) return;
       NET.blocked.add(id); showMsg('Blocked ' + nameOf(id) + '. You will not see or hear them.', 2.4);
