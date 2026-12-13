@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.14 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.15 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · B secret · M mute · Esc mouse</div>
@@ -90,7 +90,7 @@ const OWNER_HASH = 'ccaaab301a746a2e1bb6048f10d7d31f9d5c0d427e2d467160f389e2d878
 let devId = localStorage.getItem('monke.dev'); if(!devId){ devId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('monke.dev', devId); }
 const isBanned = localStorage.getItem('monke.banned') === '1';
 function myBadges(){ const b = ['og']; if(prof.tester || prof.owner) b.push('tester'); if(prof.owner) b.push('owner'); if(prof.legend) b.push('legend'); if(prof.escaped) b.push('escaped'); if(prof.legacyEscape) b.push('legacy'); if(prof.adopter) b.push('adopter'); if(prof.xmasBeaten) b.push('nice'); if(prof.dreamer) b.push('dreamer'); if(prof.master) b.push('master'); if(prof.brWins) b.push('royale'); if(prof.monkeToken) b.push('token'); if(prof.release) b.push('release'); if(prof.bananaToken) b.push('btoken'); if(prof.colWins) b.push('champ'); if(prof.bfWins) b.push('brawler'); return b; }
-const BADGES = { og: ['OG', '#ffd23f', '#15181e', 'Played MONKE in the very first version'], tester: ['TESTER', '#4fd12f', '#0d2a08', 'Helped test MONKE · unlocks the toxic pistol'], owner: ['OWNER', '#a24bff', '#ffffff', 'Made MONKE · has the ban hammer'], legend: ['LEGEND', '#ffc83a', '#3a2a00', 'Defeat 100 monsters · golden monster + golden gun'], escaped: ['ESCAPED', '#5dff9a', '#0f3a1f', 'Beat MONKE: escape through the Dreamcore EXIT'], legacy: ['LEGACY', '#fff4c4', '#8a6a00', 'Escaped in the very first Dreamcore · angel sword, gun + golden Dream skin'], adopter: ['PET ADOPTER', '#ff8fd0', '#3a0a2a', 'Own EVERY pet + every mutation · unlocks the Pet Monster'], nice: ['NICE LIST', '#d9263a', '#ffffff', 'Defeat SANTA in the secret Christmas level (press B after you beat MONKE)'], dreamer: ['DREAMER', '#c8b4ff', '#2a1050', 'Escape the secret playground · INFINITE bananas + the Tall One'], master: ['MASTER', '#ff8a2a', '#15181e', 'Reach the top of the secret obby · blocky master skins + the Block Monster'], brawler: ['BANANA BRAWLER', '#ffd23f', '#5a3a00', 'Won a BANANA FIGHT (last monke standing)'], champ: ['CHAMPION', '#d8262a', '#ffd23f', 'Won the PvP Coliseum (last monke standing)'], btoken: ['BANANA TOKEN', '#ffd23f', '#3a2a00', 'Found the 1-in-a-million BANANA TOKEN in the Tag Forest · BANANA TOKEN fur'], release: ['RELEASE', '#ff4fd8', '#ffffff', 'Joined MONKE during the big release · RELEASE skins + the RELEASE pet in Battle Royale'], royale: ['BANANA ROYALE', '#ffd23f', '#5a3a00', 'Win a Battle Royale · golden crown + 1,000,000 bananas'], token: ['MONKE TOKEN', '#ffb300', '#2a0f4a', 'Find the 1-in-a-million MONKE TOKEN in a chest · CHEST PET'] };
+const BADGES = { og: ['OG', '#ffd23f', '#15181e', 'Played MONKE in the very first version'], tester: ['TESTER', '#4fd12f', '#0d2a08', 'Helped test MONKE · unlocks the toxic pistol'], owner: ['OWNER', '#a24bff', '#ffffff', 'Made MONKE · has the ban hammer'], legend: ['LEGEND', '#ffc83a', '#3a2a00', 'Defeat 100 monsters · golden monster + golden gun'], escaped: ['ESCAPED', '#5dff9a', '#0f3a1f', 'Beat MONKE: escape through the Dreamcore EXIT'], legacy: ['LEGACY', '#fff4c4', '#8a6a00', 'Escaped in the very first Dreamcore · angel sword, gun + golden Dream skin'], adopter: ['PET ADOPTER', '#ff8fd0', '#3a0a2a', 'Own EVERY pet + every mutation · unlocks the Pet Monster'], nice: ['NICE LIST', '#d9263a', '#ffffff', 'Defeat SANTA in the secret Christmas level (press B after you beat MONKE)'], dreamer: ['DREAMER', '#c8b4ff', '#2a1050', 'Escape the secret playground · INFINITE bananas + the Tall One'], master: ['MASTER', '#ff8a2a', '#15181e', 'Reach the top of the secret obby · blocky master skins + the Block Monster'], brawler: ['BANANA BRAWLER', '#ffd23f', '#5a3a00', 'Won a BANANA FIGHT (last monke standing)'], champ: ['CHAMPION', '#d8262a', '#ffd23f', 'Won the PvP Coliseum (last monke standing)'], btoken: ['BANANA TOKEN', '#ffd23f', '#3a2a00', 'Found the 1-in-a-million BANANA TOKEN in the Tag Forest · BANANA TOKEN fur'], release: ['RELEASE', '#ff4fd8', '#ffffff', 'Joined MONKE during the big release · RELEASE skins + the RELEASE pet in Battle Royale'], royale: ['BANANA ROYALE', '#ffd23f', '#5a3a00', 'Win a Battle Royale · golden crown'], token: ['MONKE TOKEN', '#ffb300', '#2a0f4a', 'Find the 1-in-a-million MONKE TOKEN in a chest · CHEST PET'] };
 const prof = Object.assign({ xmasOwned: [], pets: {}, petOn: null, devilOwned: [], wGift: [], bananaOwned: [], conceptOwned: [], owned: ['lava'], equipped: 'lava', suitOwned: false, suit: false, modOwned: false, longArms: false, rainbow: false, nanaOwned: false, nana: false, tubeOwned: false, holdL: null, holdR: null, diamondsFound: 0, skins: {}, skinsOwned: [] }, load('monke.profile', {}));
 if(prof.escaped && !prof.legacyChecked) prof.legacyEscape = true; if(!prof.legacyChecked){ prof.legacyChecked = true; try{ localStorage.setItem('monke.profile', JSON.stringify(prof)); }catch(e){} }
 if(prof.nana && !prof.holdL && !prof.holdR) prof.holdR = 'banana'; prof.nana = false; if(prof.dreamer && prof.owned && !prof.owned.includes('blade')) prof.owned.push('blade'); if(prof.infBananas){ prof.infBananas = false; bananas = Math.max(bananas, 1e21); }
@@ -120,7 +120,7 @@ let playerName = load('monke.nameV1', null); if(!playerName){ playerName = genNa
 function showName(){ document.getElementById('nameShow').textContent = playerName; }
 showName();
 document.getElementById('nameBtn').onclick = () => { playerName = genName(); save('monke.nameV1', playerName); showName(); hudKey = ''; if(typeof sendLook === 'function' && inRoom()){ NET.lastLook = ''; } };
-function safeName(n){ n = String(n || ''); return /^[A-Z][a-z]+[A-Z][a-z]+\d{2}$/.test(n) ? n : 'Monke'; }
+function safeName(n){ n = String(n || ''); if(/^[A-Z][a-z]+[A-Z][a-z]+\d{2}$/.test(n)) return n; n = n.replace(/[^A-Za-z0-9]/g, '').slice(0, 14); if(n.length < 3) return 'Monke'; if(isBadWord(n)) return 'BLEEP'; return n; }
 {
   const btns = [...document.querySelectorAll('.dbtn')];
   const sel = () => btns.forEach(b => b.classList.toggle('on', b.dataset.d === diffKey));
@@ -1578,7 +1578,7 @@ function addUIButton(x, y, z, ry, w, h, label, onPress, visible = () => true){
 function refreshButtons(){
   for(const b of uiButtons){ const vis = b.visible(); b.mesh.visible = vis; if(!vis) continue;
     const [text, sub, bg, fg] = b.label(); const key = text + sub + bg; if(key === b.key) continue; b.key = key;
-    drawLabel(b.c.getContext('2d'), b.c.width, b.c.height, text, bg, fg, 64, sub); b.tex.needsUpdate = true; }
+    drawLabel(b.c.getContext('2d'), b.c.width, b.c.height, text, bg, fg, b.fs || 64, sub); b.tex.needsUpdate = true; }
 }
 function pressButton(b){ if(b.cool > 0) return; b.cool = .8; b.onPress(); b.key = ''; refreshButtons(); updateHud(); refreshLooks(); }
 function buyOrEquip(kind){
@@ -2145,9 +2145,9 @@ function dreamWorld(dt, t){
   if(state.keyHeld && !dreamDoor.target && head.distanceTo(new V3(0, 1.4, -135.25)) < 2.4){ dreamDoor.target = 1; state.keyHeld = false; sfx.reveal(); showMsg('The DREAM KEY opened the door! Find the EXIT!', 3); refreshCarry(); }
   exitDoor.material.color.setHSL(.38, .9, .55 + Math.sin(t * 3) * .1);
   if(escapeT > 0){ escapeT -= dt; if(escapeT <= 0){ rig.position.copy(spawnPos()); vel.set(0, 0, 0); dreamDoor.target = 0; showMsg('Welcome back, ESCAPER! You beat MONKE!', 3); } return; }
-  if(head.distanceTo(EXIT_P) < 1.5){ escapeT = 4; prof.escapes = (prof.escapes || 0) + 1; prof.escaped = true; saveProf(); addBananas(1e17); sfx.win(); hands.forEach(h => buzz(h, 1, 400));
+  if(head.distanceTo(EXIT_P) < 1.5){ escapeT = 4; prof.escapes = (prof.escapes || 0) + 1; prof.escaped = true; saveProf(); sfx.win(); hands.forEach(h => buzz(h, 1, 400));
     for(let i = 0; i < 4; i++) setTimeout(() => bananaBurst(getHead().clone().add(new V3(rnd(-1, 1), .5, rnd(-1, 1))), true), i * 250);
-    showMsg('YOU ESCAPED! YOU BEAT MONKE! +100 QUADRILLION bananas!', 4.5); drawBadgeBoard(); hudKey = ''; }
+    showMsg('YOU ESCAPED! YOU BEAT MONKE!', 4.5); drawBadgeBoard(); hudKey = ''; }
 }
 
 // ===================== SECRET LEVELS logic (v1.6) =====================
@@ -2210,10 +2210,10 @@ function secretWorld(dt, t){
     if(xmPortalCool <= 0 && head.distanceTo(new V3(160, 1.7, -61.2)) < 1.4){ xmPortalCool = 3; tpTo(PG_SPAWN.clone()); sfx.reveal(); hands.forEach(k => buzz(k, 1, 300)); showMsg('...where am I? Find the WAKE UP door. Don\'t let the Tall One catch you!', 4); } }
   // playground
   pgSwings.forEach(s => s.pv.rotation.x = Math.sin(t * 1.3 + s.ph) * .55); pgMerry.rotation.y += dt * .5; pgExitDoor.material.color.setHSL(.88, .8, .75 + Math.sin(t * 3) * .08);
-  if(pgEscapeT > 0){ pgEscapeT -= dt; if(pgEscapeT <= 0){ tpTo(spawnPos()); showMsg('You woke up! +1 SEXTILLION BANANAS!', 3); } return; }
-  if(lvl === 'play' && head.distanceTo(PG_EXIT) < 1.5){ pgEscapeT = 4; const first = !prof.dreamer; prof.dreamer = true; bananas += 1e21; save('monke.bananas', bananas); if(!prof.owned.includes('tall')) prof.owned.push('tall'); if(!prof.owned.includes('blade')) prof.owned.push('blade'); saveProf(); sfx.win(); hands.forEach(h => buzz(h, 1, 400));
+  if(pgEscapeT > 0){ pgEscapeT -= dt; if(pgEscapeT <= 0){ tpTo(spawnPos()); showMsg('You woke up!', 3); } return; }
+  if(lvl === 'play' && head.distanceTo(PG_EXIT) < 1.5){ pgEscapeT = 4; const first = !prof.dreamer; prof.dreamer = true; if(!prof.owned.includes('tall')) prof.owned.push('tall'); if(!prof.owned.includes('blade')) prof.owned.push('blade'); saveProf(); sfx.win(); hands.forEach(h => buzz(h, 1, 400));
     for(let i = 0; i < 4; i++) setTimeout(() => bananaBurst(getHead().clone().add(new V3(rnd(-1, 1), .5, rnd(-1, 1))), true), i * 250);
-    showMsg(first ? 'YOU ESCAPED THE PLAYGROUND! +1 SEXTILLION BANANAS + the TALL ONE unlocked!' : 'You escaped the playground again!', 4.5); drawBadgeBoard(); hudKey = ''; }
+    showMsg(first ? 'YOU ESCAPED THE PLAYGROUND! The TALL ONE is unlocked!' : 'You escaped the playground again!', 4.5); drawBadgeBoard(); hudKey = ''; }
 }
 
 // ===================== v1.7 DARK AREA logic =====================
@@ -2613,9 +2613,9 @@ function brBotHurt(b, d, byMe){ if(!b.alive) return; b.hp -= d; b.mesh.userData.
   if(b.pet){ spawnLoose('pet', b.pet, p, new V3(0, 3, 0), null, false); if(b.petM) scene.remove(b.petM); b.pet = null; }
   if(byMe){ sfx.win(); showMsg('You eliminated ' + b.name + '! ' + (brAliveCount() - 1) + ' left', 2); petXP(1); } brCheckWin(); }
 function brCheckWin(){ if(!brRound || !brRound.solo || brRound.out) return; if(brAliveCount() === 1) brWin(); }
-function brWin(){ if(!brRound || brRound.won) return; brRound.won = true; prof.crown = true; prof.brWins = (prof.brWins || 0) + 1; addBananas(1000000); saveProf(); drawBadgeBoard(); sfx.win(); hands.forEach(h => buzz(h, 1, 500));
+function brWin(){ if(!brRound || brRound.won) return; brRound.won = true; prof.crown = true; prof.brWins = (prof.brWins || 0) + 1; saveProf(); drawBadgeBoard(); sfx.win(); hands.forEach(h => buzz(h, 1, 500));
   for(let i = 0; i < 8; i++) setTimeout(() => bananaBurst(getHead().clone().add(new V3(rnd(-1.5, 1.5), rnd(0, 1), rnd(-1.5, 1.5))), true), i * 150);
-  showMsg('BANANA ROYALE! You WON! Golden crown + badge + 1,000,000 bananas!', 5); setTimeout(() => brEnd(true), 5000); }
+  showMsg('BANANA ROYALE! You WON! Golden crown + badge!', 5); setTimeout(() => brEnd(true), 5000); }
 function brEnd(won){ if(!brRound) return; const held = hands.filter(h => h.held && h.held.k === 'pet'); held.forEach(h => { h.held = null; heldMesh(h, null); });
   brRound = null; brStorm.visible = false; brBeams.forEach(b => b.visible = false); brGlider.visible = false; brBots.forEach(b => { scene.remove(b.mesh); if(b.petM) scene.remove(b.petM); }); brBots.length = 0;
   for(let i = loose.length - 1; i >= 0; i--) if(inBR(loose[i].g.position)) removeLoose(loose[i], false); state.brHp = 5; tpTo(spawnPos()); refreshLooks(); hudKey = ''; }
@@ -2921,14 +2921,14 @@ function roamTick(dt, t){ const head = getHead(); const active = roamActive();
     for(const id of got){ prof.pets[id] = (prof.pets[id] || 0) + 1; saveProf(); sfx.win(); bananaBurst(head.clone(), true); showMsg('SAFE! The ' + PET_RAR[petRarity(id)][0] + ' ' + petName(id) + ' is yours!', 3); } } }
 
 // ---------- EGG SHOP (back wall of the lobby) ----------
-const EGG_COST = 5e17;
+const EGG_COST = 5e7;
 const EGGS = [['gem', 'GEM EGG', '#13897f', () => 'g:' + FUR_COLORS[Math.floor(Math.random() * FUR_COLORS.length)][0]], ['br', 'BATTLE ROYALE EGG', '#b8860b', () => rollBRPet()], ['tag', 'TAG EGG', '#d8521a', () => 'tg:' + pick1(Object.keys(TAG_PETS))],
   ['lobby', 'LOBBY EGG', '#3a6bd0', () => { const r = Math.random() * 100; return pick1(genPetsOf('wd:', r < 5 ? 'w5' : r < 15 ? 'w4' : r < 33 ? 'w3' : r < 60 ? 'w2' : 'w1')); }]];
-function buyEgg(k){ const E = EGGS.find(e => e[0] === k); if(bananas < EGG_COST){ sfx.nope(); showMsg('A ' + E[1] + ' costs 500 QUADRILLION bananas! You have ' + fmtShort(bananas) + '.', 3); return; }
-  if(needConfirm('egg' + k)){ showMsg('Buy a ' + E[1] + ' for 500 QUADRILLION bananas? Tap again!', 2.5); return; }
+function buyEgg(k){ const E = EGGS.find(e => e[0] === k); if(bananas < EGG_COST){ sfx.nope(); showMsg('A ' + E[1] + ' costs 50 MILLION bananas! You have ' + fmtShort(bananas) + '.', 3); return; }
+  if(needConfirm('egg' + k)){ showMsg('Buy a ' + E[1] + ' for 50 MILLION bananas? Tap again!', 2.5); return; }
   bananas -= EGG_COST; save('monke.bananas', bananas); const id = E[3](); prof.pets[id] = (prof.pets[id] || 0) + 1; prof.petOn = id; saveProf(); refreshPet(); hudKey = ''; sfx.win();
   bananaBurst(getHead().clone().add(new V3(0, 0, .8)), true); showMsg('You hatched a ' + PET_RAR[petRarity(id)][0] + ' ' + petName(id) + '! It is following you!', 3.5); refreshButtons(); }
-addUIButton(-2.95, 2.2, .47, Math.PI, 2.6, .3, () => ['EGG SHOP', '500 QUADRILLION bananas each · you have ' + fmtShort(bananas), '#5a2a8a', '#ffffff'], () => {});
+addUIButton(-2.95, 2.2, .47, Math.PI, 2.6, .3, () => ['EGG SHOP', '50 MILLION bananas each · you have ' + fmtShort(bananas), '#5a2a8a', '#ffffff'], () => {});
 EGGS.forEach(([k, l, c], i) => addUIButton(-4.35 + i * .93, 1.74, .47, Math.PI, .86, .44, () => [l, 'tap twice to buy', c, '#ffffff'], () => buyEgg(k)));
 // ===================== v1.13: COLISEUM PvP (punch only, last monke standing) =====================
 let colRound = null; const colBots = []; const COL_NAMES = ['Knuckles', 'Bonk', 'Smash', 'Punchy', 'Rumble', 'Tito', 'Brick'];
@@ -2942,7 +2942,7 @@ function colLocal(msg){ if(msg.on){ colRound = { solo: !!msg.solo, out: false };
   // match over
   const won = iWon(msg) || msg.winner === 'me'; if(won) colWin(); else if(colRound && !colRound.out) showMsg((msg.winner ? nameOf(msg.winner) : 'Nobody') + ' won the Coliseum!', 3.5); colEnd(); }
 function colEnd(){ if(!colRound) return; colRound = null; colBots.forEach(b => scene.remove(b.mesh)); colBots.length = 0; if(state.colStash){ prof.holdL = state.colStash[0]; prof.holdR = state.colStash[1]; state.colStash = null; refreshLooks(); sendLook && sendLook(); } setTimeout(() => tpTo(spawnPos()), 2500); hudKey = ''; }
-function colWin(){ prof.colWins = (prof.colWins || 0) + 1; addBananas(1e6); saveProf(); drawBadgeBoard && drawBadgeBoard(); showTokenBanner('COLISEUM CHAMPION', 'last monke standing  ·  +1,000,000 bananas  ·  CHAMPION badge', 'YOU ARE THE'); sfx.win(); }
+function colWin(){ prof.colWins = (prof.colWins || 0) + 1; saveProf(); drawBadgeBoard && drawBadgeBoard(); showTokenBanner('COLISEUM CHAMPION', 'last monke standing  ·  CHAMPION badge', 'YOU ARE THE'); sfx.win(); }
 function colAlive(){ return colBots.filter(b => b.alive).length + (colRound && !colRound.out ? 1 : 0); }
 function colHurt(d, by){ if(!colRound || colRound.out || state.invuln > 0) return; if(petShieldBlock(by)){ state.invuln = 1.2; return; } state.colHp -= d; state.invuln = .5; state.flashT = .3; sfx.ouch(); hands.forEach(h => buzz(h, .8, 120)); hudKey = '';
   if(state.colHp <= 0){ colRound.out = true; bananaBurst(getHead().clone(), true); const place = colAlive() + 1; showMsg('KNOCKED OUT by ' + (typeof by === 'string' && by.startsWith('cb') ? COL_NAMES[+by.slice(2)] : nameOf(by)) + '! You got #' + place, 3.5);
@@ -3022,7 +3022,7 @@ function bfLocal(msg){ if(msg.on){ bfRound = { solo: !!msg.solo, out: false, nan
 function bfDropNana(){ const p = bfSpot(); p.y = .3; const it = spawnLoose('weapon', 'banana', p, new V3(0, 0, 0), null, false); if(it) it.bf = true; }
 function bfEnd(){ if(!bfRound) return; bfRound = null; bfBots.forEach(b => scene.remove(b.mesh)); bfBots.length = 0; bfShots.forEach(s => scene.remove(s.mesh)); bfShots.length = 0; for(const it of [...loose]) if(it.bf) removeLoose(it);
   if(state.bfStash){ prof.holdL = state.bfStash[0]; prof.holdR = state.bfStash[1]; state.bfStash = null; refreshLooks(); sendLook && sendLook(); } setTimeout(() => tpTo(spawnPos()), 2500); hudKey = ''; }
-function bfWin(){ prof.bfWins = (prof.bfWins || 0) + 1; addBananas(1e6); saveProf(); drawBadgeBoard && drawBadgeBoard(); showTokenBanner('BANANA FIGHT CHAMPION', 'last monke standing  ·  +1,000,000 bananas  ·  BANANA BRAWLER badge', 'YOU ARE THE'); sfx.win(); }
+function bfWin(){ prof.bfWins = (prof.bfWins || 0) + 1; saveProf(); drawBadgeBoard && drawBadgeBoard(); showTokenBanner('BANANA FIGHT CHAMPION', 'last monke standing  ·  BANANA BRAWLER badge', 'YOU ARE THE'); sfx.win(); }
 function bfAlive(){ return bfBots.filter(b => b.alive).length + (bfRound && !bfRound.out ? 1 : 0); }
 function bfHurt(d, by){ if(!bfRound || bfRound.out || state.invuln > 0) return; if(petShieldBlock(by)){ state.invuln = 1.2; return; } state.bfHp -= d; state.invuln = .6; state.flashT = .3; sfx.ouch(); hands.forEach(h => buzz(h, .8, 120)); hudKey = '';
   if(state.bfHp <= 0){ bfRound.out = true; bananaBurst(getHead().clone(), true); showMsg('SPLAT! You got knocked out by ' + (typeof by === 'string' && by.startsWith('bb') ? BF_NAMES_BOT[+by.slice(2)] : nameOf(by)) + '! You got #' + (bfAlive() + 1), 3.5);
@@ -3086,6 +3086,64 @@ function voiceFxTick(){ if(!ac) return; for(const a of avatars.values()){ const 
 
 // ---------- per-frame ----------
 function part5Tick(dt, t){ bfTick(dt, t); botMonTick(dt, t); voiceFxTick(); }
+
+// ---------- BANANA SHOP board: real-money packs come later, with the Meta Store launch ----------
+const BANANA_PACKS = [['1 MILLION', '$0.99'], ['10 MILLION', '$4.99'], ['100 MILLION', '$9.99'], ['500 MILLION', '$29.99']];
+addUIButton(4, 2.62, .47, Math.PI, 2.6, .26, () => ['BANANA SHOP', 'coming soon on the Meta Store!', '#b88a00', '#ffffff'], () => { sfx.nope(); showMsg('The BANANA SHOP opens when MONKE launches on the Meta Store!', 3); });
+BANANA_PACKS.forEach(([n, p], i) => addUIButton(2.95 + i * .7, 2.3, .47, Math.PI, .64, .3, () => [n, p + ' · soon', '#3a2a00', '#ffd23f'], () => { sfx.nope(); showMsg(n + ' bananas for ' + p + ' - coming soon on the Meta Store!', 2.5); }));
+// ===================== v1.15: THE MONKE COMPUTER (name, room codes, public lobbies) =====================
+const BAD_W = atob('ZnVjayxmdWssZmNrLHBodWNrLHNoaXQsc2h0LGJpdGNoLGJ0Y2gsY3VudCxkaWNrLGNvY2sscHVzc3kscGVuaXMsdmFnaW5hLGJvb2IsdGl0cyxzbHV0LHdob3JlLHBvcm4sc2V4LG5pZ2csbmlnYSxmYWcscmV0YXJkLHJhcGUsbmF6aSxoaXRsZXIsa2trLGJhc3RhcmQsYXNzaG9sZSxhcnNlLGRhbW4scGlzcyx3YW5rLHR3YXQsa3lzLGhvcm55LG51ZGUsbmFrZWQsc3RmdSx3dGYsbWlsZixkaWxkbyxidXR0aG9sZQ==').split(',');
+const OK_W = ['peacock', 'cockatoo', 'cockroach', 'hancock', 'dickens', 'scunthorpe', 'essex', 'sussex', 'shitake', 'shiitake'];
+function isBadWord(t){ let s = String(t || '').toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/8/g, 'b').replace(/@/g, 'a').replace(/\$/g, 's').replace(/[^a-z]/g, '');
+  for(const ok of OK_W) s = s.split(ok).join(''); const squashed = s.replace(/(.)\1+/g, '$1'); return BAD_W.some(w => { if(s.includes(w)) return true; const sw = w.replace(/(.)\1+/g, '$1'); return sw.length >= 4 && squashed.includes(sw); }); }
+function bleepSound(){ audio(); if(!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 1000; g.gain.value = .18; o.connect(g).connect(ac.destination); const t = ac.currentTime; g.gain.setValueAtTime(.18, t); g.gain.setValueAtTime(0, t + .55); o.start(t); o.stop(t + .6); }
+let comp = { field: null, text: '', status: 'Pick NAME or ROOM CODE, then type!' };
+function inRoomSafe(){ try { return inRoom(); } catch(e){ return false; } }
+const COMP_POS = new V3(-3.4, 0, -6.6);
+// desk + monitor
+addBox(COMP_POS.x - 1, 0, COMP_POS.z - .35, COMP_POS.x + 1, .72, COMP_POS.z + .3, M.wood, { unit: 1 });
+{ const back = new THREE.Mesh(G.box, toon(0x15181e)); back.scale.set(1.9, 1.05, .04); back.position.set(COMP_POS.x, 1.22, COMP_POS.z + .26); scene.add(back);
+  const frame = new THREE.Mesh(G.box, toon(0x2a2f39)); frame.scale.set(1.78, .92, .06); frame.position.set(COMP_POS.x, 2.2, COMP_POS.z + .22); scene.add(frame);
+  const stand = new THREE.Mesh(G.box, toon(0x2a2f39)); stand.scale.set(.12, .2, .06); stand.position.set(COMP_POS.x, 1.68, COMP_POS.z + .22); scene.add(stand); }
+const compCv = document.createElement('canvas'); compCv.width = 1024; compCv.height = 512; const compCtx = compCv.getContext('2d'); const compTex = new THREE.CanvasTexture(compCv); compTex.colorSpace = THREE.SRGBColorSpace;
+{ const sc = new THREE.Mesh(new THREE.PlaneGeometry(1.68, .84), new THREE.MeshBasicMaterial({ map: compTex })); sc.position.set(COMP_POS.x, 2.2, COMP_POS.z + .26); scene.add(sc); }
+function drawComp(){ const g = compCtx; g.fillStyle = '#0b1a10'; g.fillRect(0, 0, 1024, 512); g.fillStyle = '#4dff7a'; g.font = '900 46px monospace'; g.textAlign = 'left'; g.fillText('MONKE COMPUTER', 36, 66);
+  g.font = '700 34px monospace'; const room = inRoomSafe() ? (String(NET.code).startsWith('PUB') ? 'PUBLIC LOBBY ' + NET.code.slice(3) : NET.code) + '  (' + playerCount() + ' monke' + (playerCount() === 1 ? '' : 's') + ')' : 'not in a room';
+  const rows = [['NAME', playerName], ['ROOM', room], ['PUBLIC', prof.publicOK ? 'ALLOWED by a parent' : 'LOCKED (ask a parent)']]; rows.forEach(([k, v], i) => { g.fillStyle = '#8affa8'; g.fillText(k + ':', 36, 130 + i * 52); g.fillStyle = '#ffffff'; g.fillText(String(v).slice(0, 34), 250, 130 + i * 52); });
+  g.fillStyle = '#163a22'; g.fillRect(30, 300, 964, 86); g.fillStyle = '#ffe14d'; g.font = '900 44px monospace'; const lbl = comp.field === 'name' ? 'TYPE NAME: ' : comp.field === 'code' ? 'TYPE CODE: ' : comp.field === 'parent' ? 'PARENT CODE: ' : '';
+  g.fillText(comp.field ? lbl + (comp.field === 'parent' ? '*'.repeat(comp.text.length) : comp.text) + (Math.floor(performance.now() / 500) % 2 ? '_' : '') : '> ' + 'tap NAME or ROOM CODE', 48, 358);
+  g.fillStyle = '#4dff7a'; g.font = '700 30px monospace'; g.fillText(comp.status.slice(0, 60), 36, 440); compTex.needsUpdate = true; }
+const cbtn = (x, y, w, h, label, press) => addUIButton(COMP_POS.x + x, y, COMP_POS.z + .3, 0, w, h, label, press);
+// function row
+cbtn(-.68, 1.56, .3, .13, () => ['NAME', 'type a name', comp.field === 'name' ? '#2e7d4f' : '#1f6fa0', '#ffffff'], () => compField('name'));
+cbtn(-.34, 1.56, .3, .13, () => ['ROOM CODE', 'join or make', comp.field === 'code' ? '#2e7d4f' : '#1f6fa0', '#ffffff'], () => compField('code'));
+cbtn(0, 1.56, .3, .13, () => ['PUBLIC', prof.publicOK ? 'join a lobby' : 'locked', prof.publicOK ? '#b8860b' : '#2a2f39', '#ffffff'], () => joinPublic(1));
+cbtn(.34, 1.56, .3, .13, () => ['LEAVE', 'leave the room', inRoomSafe() ? '#8a1018' : '#2a2f39', '#ffffff'], () => { if(!inRoom()){ comp.status = 'You are not in a room.'; drawComp(); return; } leaveRoom(true); comp.status = 'You left the room.'; sfx.click(); drawComp(); refreshButtons(); });
+cbtn(.68, 1.56, .3, .13, () => ['PARENT', prof.publicOK ? 'tap to lock' : 'unlock public', '#5a2a8a', '#ffffff'], () => { if(prof.publicOK){ prof.publicOK = false; saveProf(); comp.status = 'Public lobbies are LOCKED again.'; drawComp(); refreshButtons(); return; } compField('parent'); });
+// keyboard
+const KB = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+KB.forEach((row, r) => [...row].forEach((ch, i) => { const kb = cbtn((i - (row.length - 1) / 2) * .108, 1.42 - r * .118, .098, .1, () => [ch, '', '#2a2f39', '#ffffff'], () => compKey(ch)); kb.fs = 230; }));
+cbtn(.62, 1.07, .2, .1, () => ['DEL', '', '#5a2a2a', '#ffffff'], () => compKey('DEL')).fs = 120;
+cbtn(-.62, 1.07, .2, .1, () => ['ENTER', '', '#2e7d4f', '#ffffff'], () => compKey('ENTER')).fs = 110;
+function compField(f){ comp.field = f; comp.text = ''; comp.status = f === 'name' ? 'Type your monke name (3-14 letters/numbers), then ENTER' : f === 'code' ? 'Type any code (like MONKE), then ENTER. Friends type the same code!' : 'Parent: type the parent code, then ENTER'; sfx.click(); drawComp(); refreshButtons(); }
+function compKey(k){ if(!comp.field){ comp.status = 'Tap NAME or ROOM CODE first!'; drawComp(); return; } sfx.click(); hands.forEach(h => buzz(h, .3, 30));
+  if(k === 'DEL'){ comp.text = comp.text.slice(0, -1); drawComp(); return; }
+  if(k !== 'ENTER'){ if(comp.text.length < (comp.field === 'code' ? 10 : comp.field === 'parent' ? 20 : 14)) comp.text += k; drawComp(); return; }
+  const t = comp.text; if(comp.field === 'name') setMyName(t); else if(comp.field === 'code') goToCode(t); else checkParent(t); }
+function setMyName(t){ t = String(t).replace(/[^A-Za-z0-9]/g, ''); if(t.length < 3){ comp.status = 'Names need at least 3 letters!'; drawComp(); return; }
+  if(isBadWord(t)){ bleepSound(); t = 'BLEEP' + (10 + Math.floor(Math.random() * 90)); comp.status = '*BLEEP!* No bad words! You are ' + t + ' now :)'; showMsg('*BLEEP!* No bad words allowed!', 2.5); }
+  else { t = t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); comp.status = 'Your name is now ' + t + '!' + (inRoom() ? ' (others see it next time you join a room)' : ''); sfx.win(); }
+  playerName = t; save('monke.nameV1', playerName); showName && showName(); hudKey = ''; comp.field = null; comp.text = ''; drawComp(); refreshButtons(); }
+function goToCode(t){ const code = String(t).toUpperCase().replace(/[^A-Z0-9]/g, ''); if(code.length < 3){ comp.status = 'Codes need at least 3 letters or numbers.'; drawComp(); return; } if(code.startsWith('PUB')){ comp.status = 'Codes starting with PUB are for public lobbies.'; drawComp(); return; }
+  if(isBadWord(code)){ bleepSound(); comp.status = '*BLEEP!* Pick a different code.'; drawComp(); return; }
+  NET.publicTry = 0; comp.field = null; comp.text = ''; comp.status = 'Going to room ' + code + '...'; drawComp(); NET.joinOrCreate = null; hostRoom(code); }
+function joinPublic(i){ if(!prof.publicOK){ sfx.nope(); comp.status = 'Public lobbies are LOCKED. Ask a parent to tap PARENT.'; drawComp(); showMsg('Ask a parent to unlock public lobbies (PARENT button)', 2.5); return; }
+  if(i > 9){ comp.status = 'All public lobbies are full! Try again soon.'; drawComp(); return; } NET.publicTry = i; const code = 'PUB' + i; comp.status = 'Finding a public lobby...'; drawComp(); NET.joinOrCreate = null; hostRoom(code); }
+async function checkParent(t){ const h = await sha256(String(t).trim().toUpperCase().replace(/\s+/g, '')); comp.field = null; comp.text = ''; if(h === MOMMY_HASH){ prof.publicOK = true; saveProf(); sfx.win(); comp.status = 'Parent OK! Public lobbies are ALLOWED.'; } else { sfx.nope(); comp.status = 'That is not the parent code.'; } drawComp(); refreshButtons(); }
+// typing on a real keyboard (computer mode) when you're at the computer
+addEventListener('keydown', e => { if(state.mode !== 'desk' || !comp.field || e.repeat) return; const h = getHead(); if(Math.hypot(h.x - COMP_POS.x, h.z - COMP_POS.z) > 3.5) return; if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  let k = null; if(/^Key[A-Z]$/.test(e.code)) k = e.code.slice(3); else if(/^Digit[0-9]$/.test(e.code)) k = e.code.slice(5); else if(e.code === 'Backspace') k = 'DEL'; else if(e.code === 'Enter') k = 'ENTER'; if(!k) return; e.preventDefault(); e.stopImmediatePropagation(); compKey(k); }, true);
+let compDrawT = 0; function compTick(dt){ compDrawT -= dt; if(compDrawT <= 0){ compDrawT = .5; drawComp(); } }
 
 // ---------- toxic waste traps ----------
 const traps = [];
@@ -3424,9 +3482,9 @@ function sendHost(msg){ if(NET.role === 'host') handleHostMsg(NET.myId, msg); el
 function broadcast(msg){ for(const c of NET.conns.values()) if(c.open) c.send(msg); handleClientMsg(msg, true); }
 function rosterMsg(){ return { t: 'roster', diff: diffKey, players: [...NET.players.entries()].map(([id, p]) => ({ id, name: p.name, look: p.look, voice: p.voice })) }; }
 
-async function hostRoom(){
-  leaveRoom(true); audio(); NET.stream = await getMic(); NET.voice = !!NET.stream;
-  const code = Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+async function hostRoom(fixed){
+  if(typeof fixed !== 'string') fixed = null; leaveRoom(true); audio(); NET.stream = await getMic(); NET.voice = !!NET.stream;
+  const code = fixed || Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
   setStatus('Making your room…');
   const peer = new Peer('playmonke-' + code, peerCfg()); NET.peer = peer; NET.role = 'host'; NET.code = code;
   peer.on('open', id => { NET.myId = id; NET.players.set(id, { name: playerName, look: myLook(), voice: NET.voice, st: null }); setStatus('Room is open! Tell your friends the code, then start playing.', 'ok'); refreshModeBtns(); hudKey = ''; });
@@ -3439,14 +3497,15 @@ async function hostRoom(){
     });
   });
   peer.on('call', answerCall);
-  peer.on('error', e => { if(e.type === 'unavailable-id'){ peer.destroy(); hostRoom(); } else { setStatus('Connection problem (' + e.type + '). Try again in a moment.', 'bad'); leaveRoom(true); } });
+  peer.on('error', e => { if(NET.peer !== peer) return; if(e.type === 'unavailable-id'){ peer.destroy(); if(fixed){ NET.joinOrCreate = null; const pt = NET.publicTry; joinRoom(fixed); NET.publicTry = pt; } else hostRoom(); } else { setStatus('Connection problem (' + e.type + '). Try again in a moment.', 'bad'); leaveRoom(true); } });
 }
 async function joinRoom(code){
   code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if(code.length !== 5){ setStatus('Room codes have 5 letters or numbers.', 'bad'); return; }
+  if(code.length < 3 || code.length > 10){ setStatus('Room codes have 3 to 10 letters or numbers.', 'bad'); return; }
   leaveRoom(true); audio(); NET.stream = await getMic(); NET.voice = !!NET.stream;
   setStatus('Joining room ' + code + '…');
   const peer = new Peer(undefined, peerCfg()); NET.peer = peer; NET.role = 'client'; NET.code = code;
+  if(NET.joinOrCreate === code) setTimeout(() => { if(NET.peer === peer && !NET.hostConn && NET.joinOrCreate === code){ NET.joinOrCreate = null; try{ peer.destroy(); }catch(x){} hostRoom(code); } }, 8000);
   peer.on('open', id => {
     NET.myId = id;
     const conn = peer.connect('playmonke-' + code, { reliable: true, serialization: 'json' });
@@ -3455,7 +3514,7 @@ async function joinRoom(code){
     conn.on('close', () => { if(NET.role === 'client' && NET.hostConn){ showMsg('The host left the room', 3); leaveRoom(true); setStatus('The host closed the room.', 'bad'); } });
   });
   peer.on('call', answerCall);
-  peer.on('error', e => { const msg = e.type === 'peer-unavailable' ? 'No room with code ' + code + '. Check the code and try again.' : 'Connection problem (' + e.type + '). Try again in a moment.'; if(!NET.hostConn){ leaveRoom(true); } setStatus(msg, 'bad'); });
+  peer.on('error', e => { if(NET.peer !== peer) return; if(e.type === 'peer-unavailable' && NET.joinOrCreate === code){ NET.joinOrCreate = null; try{ peer.destroy(); }catch(x){} hostRoom(code); return; } const msg = e.type === 'peer-unavailable' ? 'No room with code ' + code + '. Check the code and try again.' : 'Connection problem (' + e.type + '). Try again in a moment.'; if(!NET.hostConn){ leaveRoom(true); } setStatus(msg, 'bad'); });
 }
 function leaveRoom(keepUi){
   try{ NET.calls.forEach(c => c.close()); }catch(e){}
@@ -3475,7 +3534,7 @@ function handleHostMsg(from, msg){
     const dev = String(msg.dev || '').slice(0, 40);
     if(dev && (NET.banDevs.has(dev) || (hasBan() && ownerBans().some(b => b.dev === dev)))){ if(cn){ cn.send({ t: 'banned' }); setTimeout(() => { try{ cn.close(); }catch(e){} }, 300); } return; }
     if(NET.blockedNames.has(name)){ if(cn){ cn.send({ t: 'denied' }); setTimeout(() => { try{ cn.close(); }catch(e){} }, 300); } return; }
-    NET.pending.set(from, { dev, name, look: msg.look, voice: !!msg.voice, until: performance.now() + 45000 }); if(cn) cn.send({ t: 'wait' });
+    NET.pending.set(from, { dev, name, look: msg.look, voice: !!msg.voice, until: performance.now() + 45000 }); if(cn) cn.send({ t: 'wait' }); if(String(NET.code).startsWith('PUB')){ approveJoin(from, true); return; }
     sfx.reveal(); showMsg(name + ' wants to join! Let them in?', 4); showApproval(); renderPanel(); }
   else if(msg.t === 'st'){ const p = NET.players.get(from); if(p) p.st = msg.s; const av = avatars.get(from); if(av) av.setState(msg.s); }
   else if(msg.t === 'voice'){ const p = NET.players.get(from); if(p){ p.voice = !!msg.on; broadcast(rosterMsg()); } }
@@ -3547,7 +3606,7 @@ function handleClientMsg(msg, fromSelf){
   if(msg.t === 'roster'){
     if(NET.role === 'client' && DIFFS[msg.diff]){ diffKey = msg.diff; D = DIFFS[diffKey]; }
     if(NET.role === 'client'){ NET.players.clear(); for(const p of msg.players) NET.players.set(p.id, { name: p.name, look: p.look, voice: p.voice, st: null }); }
-    for(const p of msg.players){ if(p.id === NET.myId) continue; let a = avatars.get(p.id); if(!a){ a = makeAvatar(p.id); avatars.set(p.id, a); } a.setName(p.name, (p.look || {}).bd); a.look = p.look || {}; }
+    for(const p of msg.players){ if(p.id === NET.myId) continue; let a = avatars.get(p.id); if(!a){ a = makeAvatar(p.id); avatars.set(p.id, a); if(String(NET.code).startsWith('PUB')) a.muted = true; } a.setName(p.name, (p.look || {}).bd); a.look = p.look || {}; }
     for(const [id, a] of avatars) if(!msg.players.some(p => p.id === id)){ removeAvatar(a); avatars.delete(id); }
     connectVoices(msg.players); hudKey = ''; renderPanel();
   }
@@ -3582,7 +3641,7 @@ function handleClientMsg(msg, fromSelf){
   else if(msg.t === 'emerald'){ giveEmerald(); }
   else if(msg.t === 'gifted'){ addBananas(msg.amount); sfx.sell(); hands.forEach(h => buzz(h, .8, 200)); showMsg(msg.fromName + ' gifted you ' + fmt(msg.amount) + ' bananas!', 3.2); hudKey = ''; }
   else if(msg.t === 'kicked'){ leaveRoom(true); setStatus('The host removed you from the room.', 'bad'); showMsg('The host removed you from the room', 3); }
-  else if(msg.t === 'full'){ leaveRoom(true); setStatus('That room is full (6 monkeys max).', 'bad'); }
+  else if(msg.t === 'full'){ leaveRoom(true); if(NET.publicTry){ const n = NET.publicTry + 1; setTimeout(() => joinPublic(n), 400); return; } setStatus('That room is full (6 monkeys max).', 'bad'); comp.status = 'That room is full (6 monkeys max).'; }
   else if(msg.t === 'world' && NET.role === 'client'){
     door.target = msg.door; lavaMode = !!msg.lava;
     msg.ch.forEach((c, i) => { const tg = chaserTargets[i]; if(!tg) return; tg.p.set(c[0], c[1], c[2]); tg.ry = c[3]; tg.revealed = !!c[4]; tg.hp = c[5] ?? 3; tg.dead = !!c[6]; });
@@ -3990,7 +4049,7 @@ function applyGrant(what, n, from){
   else if(what === 'royale'){ prof.brWins = Math.max(1, prof.brWins || 0); prof.crown = true; showMsg('You got the BANANA ROYALE badge' + by + '! Golden crown!', 3.5); }
   else if(what === 'master'){ prof.master = true; prof.masterOwned = SKIN_KINDS.map(k => k[0]); if(!prof.owned.includes('block')) prof.owned.push('block'); showMsg('You got the MASTER badge' + by + '! Master skins + the Block Monster!', 3.5); }
   else if(what === 'nice'){ prof.xmasBeaten = true; showMsg('You got the NICE LIST badge' + by + '! The secret playground portal is open!', 3.5); }
-  else if(what === 'dreamer'){ prof.dreamer = true; bananas += 1e21; save('monke.bananas', bananas); if(!prof.owned.includes('tall')) prof.owned.push('tall'); if(!prof.owned.includes('blade')) prof.owned.push('blade'); showMsg('You got the DREAMER badge' + by + '! 1 SEXTILLION bananas + the Tall One!', 3.5); }
+  else if(what === 'dreamer'){ prof.dreamer = true; if(!prof.owned.includes('tall')) prof.owned.push('tall'); if(!prof.owned.includes('blade')) prof.owned.push('blade'); showMsg('You got the DREAMER badge' + by + '! the Tall One!', 3.5); }
   else if(what === 'mon'){ if(!MON[n]) return; if(!prof.owned.includes(n)) prof.owned.push(n); showMsg('You got the ' + MON[n].name + by + '!', 3); }
   else if(what === 'skin'){ const [st, k] = String(n).split(':'); const L = { toxic: 'skinsOwned', concept: 'conceptOwned', banana: 'bananaOwned', devil: 'devilOwned', xmas: 'xmasOwned', gem: 'gemSkinOwned', party: 'partyOwned', glass: 'glassOwned', master: 'masterOwned' };
     if(st === 'legacy') prof.legacyDreamOwned = true; else if(L[st]){ if(!prof[L[st]]) prof[L[st]] = []; if(!prof[L[st]].includes(k)) prof[L[st]].push(k); } else return; showMsg('You got a ' + st.toUpperCase() + ' ' + k.toUpperCase() + ' skin' + by + '!', 3); }
@@ -4207,7 +4266,7 @@ function gameFrame(){
       if(state.mode === 'vr'){ vrInputs(); speed = vrMove(dt); } else speed = deskMove(dt);
       interact(dt); swordCheck(dt); homeCheck(dt); updateBombs(dt); updatePopHeads(dt); updateMarkers(dt); if(apGroup.visible && NET.pending.size === 0) apGroup.visible = false;
       state.invuln = Math.max(0, state.invuln - dt); state.shootCool = Math.max(0, state.shootCool - dt);
-      state.abilityT = Math.max(0, state.abilityT - dt); state.abilityCool = Math.max(0, state.abilityCool - dt); state.slowT = Math.max(0, state.slowT - dt); updateTraps(dt); updateParty(dt, t); infTick(dt); dreamWorld(dt, t); secretWorld(dt, t); darkWorld(dt, t); part2Tick(dt); part3Tick(dt, t); tokenTick(dt); powTick(dt); releaseTick(); part4Tick(dt, t); roamTick(dt, t); colTick(dt, t); part5Tick(dt, t); devilOP(dt); petTick(dt, t); tradeTick(); if(petsOpen && getHead().distanceTo(petsGroup.position) > 3){ petsOpen = false; petsGroup.visible = false; } if(giftOpen && getHead().distanceTo(giftGroup.position) > 3){ giftOpen = false; giftGroup.visible = false; }
+      state.abilityT = Math.max(0, state.abilityT - dt); state.abilityCool = Math.max(0, state.abilityCool - dt); state.slowT = Math.max(0, state.slowT - dt); updateTraps(dt); updateParty(dt, t); infTick(dt); dreamWorld(dt, t); secretWorld(dt, t); darkWorld(dt, t); part2Tick(dt); part3Tick(dt, t); tokenTick(dt); powTick(dt); releaseTick(); part4Tick(dt, t); roamTick(dt, t); colTick(dt, t); part5Tick(dt, t); compTick(dt); devilOP(dt); petTick(dt, t); tradeTick(); if(petsOpen && getHead().distanceTo(petsGroup.position) > 3){ petsOpen = false; petsGroup.visible = false; } if(giftOpen && getHead().distanceTo(giftGroup.position) > 3){ giftOpen = false; giftGroup.visible = false; }
       const head = getHead();
       if(mpRound){ if(state.play === 'monster') tryCatch(remoteTargets()); if(NET.role === 'host' && NET.round) state.btmTime = NET.round.time; }
       else if(state.play === 'monster'){ updateBots(dt, head); state.btmTime -= dt; if(state.play === 'monster' && state.btmTime <= 0) endMonsterMode(false); }
@@ -4261,7 +4320,7 @@ if(document.getElementById('installBtn')) document.getElementById('installBtn').
   note.textContent = 'The Quest browser does not let websites add themselves to your Library yet. For now, bookmark this page (the star next to the address) so MONKE is one tap away. When MONKE goes into the Meta store, it will install into your Library like any other game.'; };
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 window.__setView = (y, p) => { yaw = y; pitch = p; };
-window.__monke = { sendLook, bfStart, bfEnd, bfBots, bfShots, get bfRound(){ return bfRound; }, bfThrowDesk, rollBFPet, get botMons(){ return botMons; }, setVote(m, r){ voteMons = m; voteRole = r; }, isTeammate, teamsLeft, setTeam(t){ state.team = t; }, makePitchShifter, colStart, colEnd, colBots, get colRound(){ return colRound; }, colPunchAt, roamPets, buyEgg, GEN_PETS, genPetsOf, makeGenPet, tokenLuckStart, get bananasV(){ return bananas; }, setBananas(v){ bananas = v; }, sendHost, MAPS, mapAt, openVote, castVote, startMonsterMode, endMonsterMode, startSoloInfection, endSoloInfection, get hunt(){ return hunt; }, get voteOpen(){ return voteOpen; }, SLIDES, get slideRide(){ return slideRide; }, bananaToken, makeTagPet, makeMonsterPet, TAG_PETS, MON_PET_KEYS, makeMonkey, tokenBanner, WPN_RAR, rollBRWeapon, hasPow, allBRCollected, brCollected, giveRelease, get petHeldBy(){ return petHeldBy; }, petMeshPos(){ return petMesh ? petMesh.position.clone() : null; }, BR_PETS, makeBRPet, applyGrant, showTokenBanner, scene, monkeToken, openChest,  brStart, get brRound(){ return brRound; }, brBots, brChests, brWild, brEnd, brHurt, BRM, BR_EXTRACT, petXP, petLevel, buyPetAb, fireBeam, petAbs, rollBRPet, throwWeapon, playerAttackAt, get mpRoundV(){ return mpRound; },  pvpShot, pvpHurt, get pvpHp(){ return state.pvpHp; }, mNet, gripTaps, loose, spawnLoose, get pvpRound(){ return pvpRound; }, pvpStart, partsOf, ripPart, buildFingers,  TWISTED, BLADE, gemQ, hammerQ, glassWin, OBBY_TOP, DK_SPAWN, flashSpot, get scareT(){ return state.scareT; },  get shots(){ return shots; }, startSoloInfection, endSoloInfection, get infR(){ return infRound; },  secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
+window.__monke = { setMyName, goToCode, joinPublic, compKey, compField, isBadWord, get comp(){ return comp; }, get playerNameV(){ return playerName; }, sendLook, bfStart, bfEnd, bfBots, bfShots, get bfRound(){ return bfRound; }, bfThrowDesk, rollBFPet, get botMons(){ return botMons; }, setVote(m, r){ voteMons = m; voteRole = r; }, isTeammate, teamsLeft, setTeam(t){ state.team = t; }, makePitchShifter, colStart, colEnd, colBots, get colRound(){ return colRound; }, colPunchAt, roamPets, buyEgg, GEN_PETS, genPetsOf, makeGenPet, tokenLuckStart, get bananasV(){ return bananas; }, setBananas(v){ bananas = v; }, sendHost, MAPS, mapAt, openVote, castVote, startMonsterMode, endMonsterMode, startSoloInfection, endSoloInfection, get hunt(){ return hunt; }, get voteOpen(){ return voteOpen; }, SLIDES, get slideRide(){ return slideRide; }, bananaToken, makeTagPet, makeMonsterPet, TAG_PETS, MON_PET_KEYS, makeMonkey, tokenBanner, WPN_RAR, rollBRWeapon, hasPow, allBRCollected, brCollected, giveRelease, get petHeldBy(){ return petHeldBy; }, petMeshPos(){ return petMesh ? petMesh.position.clone() : null; }, BR_PETS, makeBRPet, applyGrant, showTokenBanner, scene, monkeToken, openChest,  brStart, get brRound(){ return brRound; }, brBots, brChests, brWild, brEnd, brHurt, BRM, BR_EXTRACT, petXP, petLevel, buyPetAb, fireBeam, petAbs, rollBRPet, throwWeapon, playerAttackAt, get mpRoundV(){ return mpRound; },  pvpShot, pvpHurt, get pvpHp(){ return state.pvpHp; }, mNet, gripTaps, loose, spawnLoose, get pvpRound(){ return pvpRound; }, pvpStart, partsOf, ripPart, buildFingers,  TWISTED, BLADE, gemQ, hammerQ, glassWin, OBBY_TOP, DK_SPAWN, flashSpot, get scareT(){ return state.scareT; },  get shots(){ return shots; }, startSoloInfection, endSoloInfection, get infR(){ return infRound; },  secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
 </script>
 </body>
 </html>
