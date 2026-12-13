@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.13 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.14 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · B secret · M mute · Esc mouse</div>
@@ -89,8 +89,8 @@ function diamondValue(){ return diffKey === 'rotten' ? 100000000 : 1000000; }
 const OWNER_HASH = 'ccaaab301a746a2e1bb6048f10d7d31f9d5c0d427e2d467160f389e2d878c1c0', MOMMY_HASH = '73eef19309ea1df1b153a229694ba0d77cb3670e4b3c280ff6f3162a1ea830c8';
 let devId = localStorage.getItem('monke.dev'); if(!devId){ devId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('monke.dev', devId); }
 const isBanned = localStorage.getItem('monke.banned') === '1';
-function myBadges(){ const b = ['og']; if(prof.tester || prof.owner) b.push('tester'); if(prof.owner) b.push('owner'); if(prof.legend) b.push('legend'); if(prof.escaped) b.push('escaped'); if(prof.legacyEscape) b.push('legacy'); if(prof.adopter) b.push('adopter'); if(prof.xmasBeaten) b.push('nice'); if(prof.dreamer) b.push('dreamer'); if(prof.master) b.push('master'); if(prof.brWins) b.push('royale'); if(prof.monkeToken) b.push('token'); if(prof.release) b.push('release'); if(prof.bananaToken) b.push('btoken'); if(prof.colWins) b.push('champ'); return b; }
-const BADGES = { og: ['OG', '#ffd23f', '#15181e', 'Played MONKE in the very first version'], tester: ['TESTER', '#4fd12f', '#0d2a08', 'Helped test MONKE · unlocks the toxic pistol'], owner: ['OWNER', '#a24bff', '#ffffff', 'Made MONKE · has the ban hammer'], legend: ['LEGEND', '#ffc83a', '#3a2a00', 'Defeat 100 monsters · golden monster + golden gun'], escaped: ['ESCAPED', '#5dff9a', '#0f3a1f', 'Beat MONKE: escape through the Dreamcore EXIT'], legacy: ['LEGACY', '#fff4c4', '#8a6a00', 'Escaped in the very first Dreamcore · angel sword, gun + golden Dream skin'], adopter: ['PET ADOPTER', '#ff8fd0', '#3a0a2a', 'Own EVERY pet + every mutation · unlocks the Pet Monster'], nice: ['NICE LIST', '#d9263a', '#ffffff', 'Defeat SANTA in the secret Christmas level (press B after you beat MONKE)'], dreamer: ['DREAMER', '#c8b4ff', '#2a1050', 'Escape the secret playground · INFINITE bananas + the Tall One'], master: ['MASTER', '#ff8a2a', '#15181e', 'Reach the top of the secret obby · blocky master skins + the Block Monster'], champ: ['CHAMPION', '#d8262a', '#ffd23f', 'Won the PvP Coliseum (last monke standing)'], btoken: ['BANANA TOKEN', '#ffd23f', '#3a2a00', 'Found the 1-in-a-million BANANA TOKEN in the Tag Forest · BANANA TOKEN fur'], release: ['RELEASE', '#ff4fd8', '#ffffff', 'Joined MONKE during the big release · RELEASE skins + the RELEASE pet in Battle Royale'], royale: ['BANANA ROYALE', '#ffd23f', '#5a3a00', 'Win a Battle Royale · golden crown + 1,000,000 bananas'], token: ['MONKE TOKEN', '#ffb300', '#2a0f4a', 'Find the 1-in-a-million MONKE TOKEN in a chest · CHEST PET'] };
+function myBadges(){ const b = ['og']; if(prof.tester || prof.owner) b.push('tester'); if(prof.owner) b.push('owner'); if(prof.legend) b.push('legend'); if(prof.escaped) b.push('escaped'); if(prof.legacyEscape) b.push('legacy'); if(prof.adopter) b.push('adopter'); if(prof.xmasBeaten) b.push('nice'); if(prof.dreamer) b.push('dreamer'); if(prof.master) b.push('master'); if(prof.brWins) b.push('royale'); if(prof.monkeToken) b.push('token'); if(prof.release) b.push('release'); if(prof.bananaToken) b.push('btoken'); if(prof.colWins) b.push('champ'); if(prof.bfWins) b.push('brawler'); return b; }
+const BADGES = { og: ['OG', '#ffd23f', '#15181e', 'Played MONKE in the very first version'], tester: ['TESTER', '#4fd12f', '#0d2a08', 'Helped test MONKE · unlocks the toxic pistol'], owner: ['OWNER', '#a24bff', '#ffffff', 'Made MONKE · has the ban hammer'], legend: ['LEGEND', '#ffc83a', '#3a2a00', 'Defeat 100 monsters · golden monster + golden gun'], escaped: ['ESCAPED', '#5dff9a', '#0f3a1f', 'Beat MONKE: escape through the Dreamcore EXIT'], legacy: ['LEGACY', '#fff4c4', '#8a6a00', 'Escaped in the very first Dreamcore · angel sword, gun + golden Dream skin'], adopter: ['PET ADOPTER', '#ff8fd0', '#3a0a2a', 'Own EVERY pet + every mutation · unlocks the Pet Monster'], nice: ['NICE LIST', '#d9263a', '#ffffff', 'Defeat SANTA in the secret Christmas level (press B after you beat MONKE)'], dreamer: ['DREAMER', '#c8b4ff', '#2a1050', 'Escape the secret playground · INFINITE bananas + the Tall One'], master: ['MASTER', '#ff8a2a', '#15181e', 'Reach the top of the secret obby · blocky master skins + the Block Monster'], brawler: ['BANANA BRAWLER', '#ffd23f', '#5a3a00', 'Won a BANANA FIGHT (last monke standing)'], champ: ['CHAMPION', '#d8262a', '#ffd23f', 'Won the PvP Coliseum (last monke standing)'], btoken: ['BANANA TOKEN', '#ffd23f', '#3a2a00', 'Found the 1-in-a-million BANANA TOKEN in the Tag Forest · BANANA TOKEN fur'], release: ['RELEASE', '#ff4fd8', '#ffffff', 'Joined MONKE during the big release · RELEASE skins + the RELEASE pet in Battle Royale'], royale: ['BANANA ROYALE', '#ffd23f', '#5a3a00', 'Win a Battle Royale · golden crown + 1,000,000 bananas'], token: ['MONKE TOKEN', '#ffb300', '#2a0f4a', 'Find the 1-in-a-million MONKE TOKEN in a chest · CHEST PET'] };
 const prof = Object.assign({ xmasOwned: [], pets: {}, petOn: null, devilOwned: [], wGift: [], bananaOwned: [], conceptOwned: [], owned: ['lava'], equipped: 'lava', suitOwned: false, suit: false, modOwned: false, longArms: false, rainbow: false, nanaOwned: false, nana: false, tubeOwned: false, holdL: null, holdR: null, diamondsFound: 0, skins: {}, skinsOwned: [] }, load('monke.profile', {}));
 if(prof.escaped && !prof.legacyChecked) prof.legacyEscape = true; if(!prof.legacyChecked){ prof.legacyChecked = true; try{ localStorage.setItem('monke.profile', JSON.stringify(prof)); }catch(e){} }
 if(prof.nana && !prof.holdL && !prof.holdR) prof.holdR = 'banana'; prof.nana = false; if(prof.dreamer && prof.owned && !prof.owned.includes('blade')) prof.owned.push('blade'); if(prof.infBananas){ prof.infBananas = false; bananas = Math.max(bananas, 1e21); }
@@ -240,7 +240,7 @@ function deco(geo, material, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz
 function bakeDeco(){
   const byMat = new Map();
   for(const m of decoList){ if(!byMat.has(m.material)) byMat.set(m.material, []); const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()); g.applyMatrix4(m.matrix); for(const k of Object.keys(g.attributes)) if(!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); byMat.get(m.material).push(g); }
-  for(const [mat, geos] of byMat){ const merged = mergeGeometries(geos, false); if(merged){ const mesh = new THREE.Mesh(merged, mat); if(mat.transparent) mesh.renderOrder = 1; scene.add(mesh); } geos.forEach(g => g.dispose()); }
+  for(const [mat, geos] of byMat){ const merged = mergeGeometries(geos, false); if(!merged) console.warn('BAKEFAIL', mat.type, mat.map && mat.map.image ? mat.map.image.width : 0, geos.length, [...new Set(geos.map(g => Object.keys(g.attributes).join('/')))].join(' | ')); if(merged){ const mesh = new THREE.Mesh(merged, mat); if(mat.transparent) mesh.renderOrder = 1; scene.add(mesh); } geos.forEach(g => g.dispose()); }
   decoList.length = 0;
 }
 const G = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(1, 1, 1, 14), cyl6: new THREE.CylinderGeometry(1, 1, 1, 8), sph: new THREE.SphereGeometry(1, 14, 10), cone: new THREE.ConeGeometry(1, 1, 8), plane: new THREE.PlaneGeometry(1, 1) };
@@ -1108,6 +1108,49 @@ function realExtras(){ if(!REAL || !GFX_HIGH) return; const hole = basic(0x17130
   for(const z of [-145, -158, -171, -184, -196]) for(const sx of [-1, 1]){ deco(G.cyl, pole, sx * 2.6, 1.6, z, 0, 0, 0, .07, 3.2, .07); deco(G.sph, lampGlow, sx * 2.6, 3.3, z, 0, 0, 0, .2, .2, .2); deco(G.cone, pole, sx * 2.6, 3.52, z, 0, 0, 0, .26, .18, .26); }
 }
 realExtras();
+// ===================== v1.9 BATTLE ROYALE ISLAND =====================
+const BRM = { x1: 600, x2: 800, z1: -40, z2: -240, cx: 700, cz: -140 };
+function inBR(p){ return p.x > BRM.x1 - 2 && p.x < BRM.x2 + 2 && p.z < BRM.z1 + 2 && p.z > BRM.z2 - 2; }
+M.brGrass = lam(canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#5f9e4a'; g.fillRect(0, 0, w, h); for(let i = 0; i < 16000; i++){ const x = rnd(0, w), y = rnd(0, h); g.strokeStyle = ['#4f8c3c', '#76b35c', '#5a9645', '#88c26a', '#466f34'][i % 5]; g.lineWidth = rnd(.8, 1.6); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-3, 3), y - rnd(5, 12)); g.stroke(); } for(let i = 0; i < 8; i++){ const gr = g.createRadialGradient(rnd(0, w), rnd(0, h), 0, rnd(0, w), rnd(0, h), 80); gr.addColorStop(0, 'rgba(120,90,40,.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } }));
+M.brRock = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#7d7a72'; g.fillRect(0, 0, w, h); speckle(g, w, h, 6000, ['#6a675f', '#8f8b82', '#5c5952', '#9a968c'], 4); g.strokeStyle = 'rgba(0,0,0,.35)'; for(let i = 0; i < 14; i++){ g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for(let k = 0; k < 6; k++){ x += rnd(-20, 20); y += rnd(-20, 20); g.lineTo(x, y); } g.stroke(); } }));
+M.brDirt = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#8a6e4a'; g.fillRect(0, 0, w, h); speckle(g, w, h, 7000, ['#7a5f3e', '#9c8058', '#6c5335', '#a68a62'], 3); }));
+M.brConcrete = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#a3a39c'; g.fillRect(0, 0, w, h); speckle(g, w, h, 6000, ['#8f8f88', '#b4b4ac', '#7c7c76'], 3); g.strokeStyle = 'rgba(0,0,0,.3)'; for(let i = 0; i < 10; i++){ g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for(let k = 0; k < 6; k++){ x += rnd(-15, 15); y += rnd(-15, 15); g.lineTo(x, y); } g.stroke(); } }));
+addBox(BRM.x1, -1, BRM.z1, BRM.x2, 0, BRM.z2, M.brGrass, { unit: 6 });
+for(const [x1, z1, x2, z2] of [[BRM.x1 - 1, BRM.z1, BRM.x1, BRM.z2], [BRM.x2, BRM.z1, BRM.x2 + 1, BRM.z2], [BRM.x1, BRM.z1 + 1, BRM.x2, BRM.z1], [BRM.x1, BRM.z2, BRM.x2, BRM.z2 - 1]]) addBox(x1, 0, z1, x2, 10, z2, M.brRock, { unit: 5 });
+addBox(BRM.x1 - 5, 90, BRM.z1 + 5, BRM.x2 + 5, 95, BRM.z2 - 5, null); addBox(BRM.x1 - 5, -4, BRM.z1 + 5, BRM.x2 + 5, -1, BRM.z2 - 5, null);
+for(const [x1, z1, x2, z2] of [[BRM.x1 - 5, BRM.z1 + 5, BRM.x1 - .5, BRM.z2 - 5], [BRM.x2 + .5, BRM.z1 + 5, BRM.x2 + 5, BRM.z2 - 5], [BRM.x1 - 5, BRM.z1 + 5, BRM.x2 + 5, BRM.z1 + .5], [BRM.x1 - 5, BRM.z2 - .5, BRM.x2 + 5, BRM.z2 - 5]]) addBox(x1, -1, z1, x2, 95, z2, null);
+const BR_POIS = [['BANANA FARM', 640, -80], ['MONKE TOWN', 745, -85], ['PEEL PEAK', 700, -140], ['LAB RUINS', 645, -200], ['JUNGLE TEMPLE', 765, -200]];
+const BR_EXTRACT = [[618, -58], [782, -58], [618, -222], [782, -222], [700, -232]];
+{ const tm = toon(0x2f6b2a), tm2 = toon(0x3f8a36), wood = M.wood, red = sidingMat(0xb3412f), hay = toon(0xd9b84a);
+  // dirt roads
+  deco(G.box, M.brDirt, 700, .012, -140, 0, 0, 0, 4, .02, 190); deco(G.box, M.brDirt, 700, .012, -140, 0, 0, 0, 190, .02, 4);
+  // BANANA FARM: barn, silo, crops, fence
+  addBox(633, 0, -74, 645, 6, -84, red, { unit: 3 }); { const rf = new THREE.Mesh(new THREE.ConeGeometry(8.6, 3.4, 4), shingleMat(0x5a3a2a)); rf.rotation.y = Math.PI / 4; rf.scale.z = .85; rf.position.set(639, 7.7, -79); rf.updateMatrix(); decoList.push(rf); }
+  deco(G.cyl, toon(0xc8ccd0), 650, 4.5, -86, 0, 0, 0, 2.2, 9, 2.2); addBox(648, 0, -88, 652, 9, -84, null);
+  for(let r = 0; r < 6; r++) for(let c = 0; c < 10; c++) deco(G.cone, hay, 625 + c * 1.6, .5, -92 - r * 2, 0, 0, 0, .35, 1, .35);
+  for(let x = 622; x < 660; x += 2.5) deco(G.box, wood, x, .5, -70, 0, 0, 0, .12, 1, .12); deco(G.box, wood, 641, .8, -70, 0, 0, 0, 38, .1, .08);
+  // MONKE TOWN: houses
+  [[732, -75], [746, -72], [760, -76], [735, -96], [757, -98]].forEach(([x, z], i) => { addBox(x - 3.5, 0, z - 3, x + 3.5, 4, z + 3, sidingMat([0xd8c8a8, 0xa8c4d8, 0xd8a8a8, 0xc8d8a8, 0xd0c0e0][i]), { unit: 3 }); const rf = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.4, 4), shingleMat([0x6a4a3a, 0x3a4a6a, 0x6a3a3a, 0x4a6a3a, 0x5a4a6a][i])); rf.rotation.y = Math.PI / 4; rf.scale.z = .86; rf.position.set(x, 5.2, z); rf.updateMatrix(); decoList.push(rf); deco(G.plane, basic(0x4a2f1f), x, 1.1, z + 3.02, 0, 0, 0, 1.1, 2.2, 1); for(const dx of [-2, 2]) deco(G.plane, basic(0x9fc8e8), x + dx, 2.4, z + 3.02, 0, 0, 0, 1, .9, 1); });
+  // PEEL PEAK: stepped hill + lookout tower
+  for(let k = 0; k < 5; k++){ const r = 16 - k * 3; addBox(700 - r, k * 1.2, -140 - r, 700 + r, (k + 1) * 1.2, -140 + r, k % 2 ? M.brDirt : M.brGrass, { unit: 4 }); }
+  for(const [x, z] of [[698, -142], [702, -142], [698, -138], [702, -138]]) addBox(x - .15, 6, z - .15, x + .15, 13, z + .15, wood); addBox(697.5, 12.8, -142.5, 702.5, 13.1, -137.5, wood);
+  // LAB RUINS: broken concrete walls + pillars
+  for(const [x1, z1, x2, z2, h] of [[632, -190, 650, -190.5, 3.2], [632, -190, 632.5, -205, 2.4], [650, -196, 650.5, -210, 3.6], [638, -210, 646, -210.5, 1.6], [655, -200, 660, -200.5, 2.2]]) addBox(x1, 0, z1, x2, h, z2, M.brConcrete, { unit: 2 });
+  for(const [x, z] of [[640, -198], [646, -203], [636, -206]]) addBox(x - .4, 0, z - .4, x + .4, rnd(2, 4.5), z + .4, M.brConcrete);
+  // JUNGLE TEMPLE: stone pyramid
+  for(let k = 0; k < 5; k++){ const r = 9 - k * 1.8; addBox(765 - r, k * 1.4, -200 - r, 765 + r, (k + 1) * 1.4, -200 + r, M.brRock, { unit: 3 }); }
+  // trees
+  let n = 0; for(let tries = 0; tries < 400 && n < 70; tries++){ const x = rnd(BRM.x1 + 6, BRM.x2 - 6), z = rnd(BRM.z2 + 6, BRM.z1 - 6); if(BR_POIS.some(([, px, pz]) => Math.hypot(x - px, z - pz) < 20) || BR_EXTRACT.some(([ex, ez]) => Math.hypot(x - ex, z - ez) < 8) || Math.abs(x - 700) < 4 || Math.abs(z + 140) < 4) continue;
+    n++; const big = Math.random() < .5; deco(G.cyl, wood, x, 1.2, z, 0, 0, 0, .25, 2.4, .25); if(big){ [[2.2, 2.2, 2.4], [1.7, 2, 3.8], [1.1, 1.8, 5]].forEach(([r, h, y]) => deco(G.cone, tm, x, y, z, 0, 0, 0, r, h, r)); } else deco(G.sph, tm2, x, 3.4, z, 0, 0, 0, 2, 1.8, 2); addBox(x - .3, 0, z - .3, x + .3, 4, z + .3, null); }
+  // rocks
+  for(let i = 0; i < 25; i++){ const x = rnd(BRM.x1 + 8, BRM.x2 - 8), z = rnd(BRM.z2 + 8, BRM.z1 - 8); if(BR_POIS.some(([, px, pz]) => Math.hypot(x - px, z - pz) < 18)) continue; const s = rnd(.6, 1.6); addBox(x - s, 0, z - s * .8, x + s, s * 1.1, z + s * .8, M.brRock); }
+  // extraction pads
+  for(const [x, z] of BR_EXTRACT){ deco(G.cyl, toon(0x2a2f39), x, .05, z, 0, 0, 0, 2.6, .1, 2.6); deco(G.cyl, basic(0x4ddc6b), x, .11, z, 0, 0, 0, 2.2, .02, 2.2); deco(G.cyl, toon(0x2a2f39), x, .12, z, 0, 0, 0, 1.9, .02, 1.9); }
+}
+BR_POIS.forEach(([n, x, z]) => place(sign(n, 3, .7, '#15181e', '#ffd23f', 110), x, 8.5, z + (n === 'PEEL PEAK' ? 0 : 6)));
+const brBeams = BR_EXTRACT.map(([x, z]) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 40, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x4ddc6b, transparent: true, opacity: .25, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); b.position.set(x, 20, z); b.visible = false; scene.add(b); return b; });
+const brStorm = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 120, 48, 1, true), new THREE.MeshBasicMaterial({ color: 0x9a3cff, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide })); brStorm.position.set(BRM.cx, 40, BRM.cz); brStorm.visible = false; scene.add(brStorm);
+
 // ===================== v1.12 NEW MAPS: TAG FOREST + MEGA LAB / MEGA BACKROOMS / MEGA POOL =====================
 M.bark = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#6b4a2e'; g.fillRect(0, 0, w, h); for(let x = 0; x < w; x += 6){ g.fillStyle = ['#5a3d25', '#7a5636', '#4e341f'][(x / 6) % 3]; g.fillRect(x + rnd(-1, 1), 0, rnd(2, 4), h); } speckle(g, w, h, 2500, ['#3f2a18', '#8a6644'], 3); }));
 M.moss = lam(canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#4f7f3a'; g.fillRect(0, 0, w, h); speckle(g, w, h, 3000, ['#3f6a2c', '#6a9a4a', '#5a8a40'], 3); }));
@@ -1194,6 +1237,30 @@ M.stone = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#c8bca8'; g.fill
   for(let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; m.nodes.push([cx + Math.cos(a) * 22, cz + Math.sin(a) * 22]); }
   place(sign('THE COLISEUM', 3, .7, '#6a1a1a', '#ffd23f', 110, 'PUNCH ONLY · last monke standing wins'), cx, 9, cz - R - 1, 0); }
 
+// ---------- BANANA FIGHT: banana plantation ----------
+MAPS.bf = { name: 'BANANA PLANTATION', x1: 1680, x2: 1790, z1: -40, z2: -150, spawn: [1735, -50], hz: null, extract: [[1688, -48], [1782, -48], [1688, -142], [1782, -142]], nodes: [] };
+{ const m = MAPS.bf, cx = 1735, cz = -95; addBox(m.x1, -1, m.z1, m.x2, 0, m.z2, M.brGrass, { unit: 6 });
+  { const dirtM = toon(0x8a6a3a); for(let x = m.x1 + 6; x < m.x2 - 4; x += 8) deco(G.box, dirtM, x, .012, cz, 0, 0, 0, 2.2, .02, m.z1 - m.z2 - 8); }
+  for(const [x1, z1, x2, z2] of [[m.x1 - 1, m.z1, m.x1, m.z2], [m.x2, m.z1, m.x2 + 1, m.z2], [m.x1, m.z1 + 1, m.x2, m.z1], [m.x1, m.z2, m.x2, m.z2 - 1]]) addBox(x1, 0, z1, x2, 2, z2, M.wood, { unit: 1.5 });
+  for(const [x1, z1, x2, z2] of [[m.x1 - 3, m.z1 + 3, m.x1 - .5, m.z2 - 3], [m.x2 + .5, m.z1 + 3, m.x2 + 3, m.z2 - 3], [m.x1 - 3, m.z1 + 3, m.x2 + 3, m.z1 + .5], [m.x1 - 3, m.z2 - .5, m.x2 + 3, m.z2 - 3]]) addBox(x1, 2, z1, x2, 40, z2, null);
+  addBox(m.x1 - 3, 39, m.z1 + 3, m.x2 + 3, 40, m.z2 - 3, null);
+  for(let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; m.nodes.push([cx + Math.cos(a) * 36, cz + Math.sin(a) * 36]); }
+  const leafM = [toon(0x3a9a3a), toon(0x2f8a30), toon(0x4aaa44)], nanaM = toon(0xffd23f, { emissive: 0x3a2a00 });
+  const palm = (x, z) => { const h = rnd(5, 7.5); addBox(x - .3, 0, z - .3, x + .3, h, z + .3, M.bark, { unit: 1 });
+    for(let k = 0; k < 6; k++){ const a = k / 6 * Math.PI * 2 + rnd(0, .5); deco(G.sph, leafM[k % 3], x + Math.cos(a) * 1.6, h + .2, z + Math.sin(a) * 1.6, 0, -a, -.35, 2.2, .12, .55); }
+    for(let k = 0; k < 5; k++) deco(G.cyl6, nanaM, x + Math.cos(k * 1.3) * .35, h - .7 - (k % 2) * .2, z + Math.sin(k * 1.3) * .35, .3 * Math.cos(k), 0, .4, .07, .32, .07); };
+  const segD = (px, pz) => { let best = 1e9; for(let i = 0; i < m.nodes.length; i++){ const [ax, az] = m.nodes[i], [bx, bz] = m.nodes[(i + 1) % m.nodes.length]; const dx = bx - ax, dz = bz - az; const u = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz))); best = Math.min(best, Math.hypot(px - ax - u * dx, pz - az - u * dz)); } return best; };
+  const used = []; let guard = 0;
+  while(used.length < 40 && guard++ < 2000){ const x = rnd(m.x1 + 4, m.x2 - 4), z = rnd(m.z2 + 4, m.z1 - 4); if(segD(x, z) < 3 || used.some(([a, b]) => Math.hypot(a - x, b - z) < 6) || m.extract.some(([a, b]) => Math.hypot(a - x, b - z) < 5) || Math.hypot(x - m.spawn[0], z - m.spawn[1]) < 6) continue; used.push([x, z]);
+    const t = used.length % 4; if(t === 0 || t === 1) palm(x, z); else if(t === 2){ addBox(x - .8, 0, z - .8, x + .8, 1.4, z + .8, M.crate, { unit: 1 }); if(used.length % 3) addBox(x - .6, 1.4, z - .6, x + .6, 2.6, z + .6, M.crate, { unit: 1 }); }
+    else { const L = rnd(3, 5), ax = used.length % 2; addBox(x - (ax ? L / 2 : .3), 0, z - (ax ? .3 : L / 2), x + (ax ? L / 2 : .3), 1.3, z + (ax ? .3 : L / 2), M.wood, { unit: 1 }); } }
+  // big banana piles + a lookout hut in the middle
+  for(const [x, z] of [[cx - 20, cz + 18], [cx + 22, cz - 16], [cx + 18, cz + 24], [cx - 24, cz - 22]]) for(let k = 0; k < 14; k++) deco(G.cyl6, nanaM, x + rnd(-1, 1), .15 + (k % 4) * .14, z + rnd(-1, 1), rnd(0, 3), rnd(0, 3), Math.PI / 2, .09, .4, .09);
+  addBox(cx - 4, 2.6, cz - 4, cx + 4, 3, cz + 4, M.wood, { unit: 1.2 }); for(const [x, z] of [[cx - 3.6, cz - 3.6], [cx + 3.6, cz - 3.6], [cx - 3.6, cz + 3.6], [cx + 3.6, cz + 3.6]]) addBox(x - .2, 0, z - .2, x + .2, 2.6, z + .2, M.bark);
+  for(let k = 0; k < 7; k++) addBox(cx + 4 + (k % 2) * .8, k * .4, cz - 2 + k * .4, cx + 5.2 + (k % 2) * .8, k * .4 + .3, cz - 1 + k * .4, M.wood, { unit: 1 });
+  { const rf = new THREE.Mesh(new THREE.ConeGeometry(6, 2.2, 4), toon(0xd8b860)); rf.rotation.y = Math.PI / 4; rf.position.set(cx, 5.2, cz); rf.updateMatrix(); decoList.push(rf); for(const [x, z] of [[cx - 3.6, cz - 3.6], [cx + 3.6, cz - 3.6], [cx - 3.6, cz + 3.6], [cx + 3.6, cz + 3.6]]) deco(G.box, M.bark, x, 3.6, z, 0, 0, 0, .3, 1.6, .3); }
+  place(sign('BANANA FIGHT', 2.8, .7, '#8a6a00', '#fff6a0', 110, 'grab bananas · THROW them · last monke wins'), m.spawn[0], 3.4, m.z1 - .3, Math.PI); }
+
 const MEGA_POOLS = [{ x1: 1375, x2: 1405, z1: -62, z2: -100 }, { x1: 1420, x2: 1448, z1: -60, z2: -88 }, { x1: 1392, x2: 1442, z1: -118, z2: -148 }];
 const SLIDES = [];
 { const m = MAPS.mpool; for(const [x1, z1, x2, z2] of [[m.x1 - 1, m.z1, m.x1, m.z2], [m.x2, m.z1, m.x2 + 1, m.z2], [m.x1 - 1, m.z1 + 1, m.x2 + 1, m.z1], [m.x1 - 1, m.z2, m.x2 + 1, m.z2 - 1]]) addBox(x1, 0, z1, x2, 16, z2, M.poolTile, { unit: .8 });
@@ -1218,49 +1285,6 @@ const SLIDES = [];
   for(const [x, z] of [[1362, -60], [1362, -140], [1458, -60], [1458, -140]]){ deco(G.cyl, M.pot, x, .4, z, 0, 0, 0, .5, .8, .5); deco(G.cone, M.leaf, x, 2, z, 0, 0, 0, 1.2, 2.4, 1.2); }
   m.nodes = [[1366, -50], [1390, -52], [1412, -52], [1440, -50], [1454, -56], [1454, -96], [1452, -110], [1446, -154], [1420, -156], [1390, -156], [1370, -150], [1368, -128], [1386, -110], [1410, -108], [1416, -100], [1412, -66]];
   place(sign('MEGA POOL', 2.4, .6, '#1f5a7a', '#dff6ff', 110, 'climb the towers + ride the slides!'), m.spawn[0], 4.6, m.z1 - .3, Math.PI); }
-
-// ===================== v1.9 BATTLE ROYALE ISLAND =====================
-const BRM = { x1: 600, x2: 800, z1: -40, z2: -240, cx: 700, cz: -140 };
-function inBR(p){ return p.x > BRM.x1 - 2 && p.x < BRM.x2 + 2 && p.z < BRM.z1 + 2 && p.z > BRM.z2 - 2; }
-M.brGrass = lam(canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#5f9e4a'; g.fillRect(0, 0, w, h); for(let i = 0; i < 16000; i++){ const x = rnd(0, w), y = rnd(0, h); g.strokeStyle = ['#4f8c3c', '#76b35c', '#5a9645', '#88c26a', '#466f34'][i % 5]; g.lineWidth = rnd(.8, 1.6); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-3, 3), y - rnd(5, 12)); g.stroke(); } for(let i = 0; i < 8; i++){ const gr = g.createRadialGradient(rnd(0, w), rnd(0, h), 0, rnd(0, w), rnd(0, h), 80); gr.addColorStop(0, 'rgba(120,90,40,.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } }));
-M.brRock = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#7d7a72'; g.fillRect(0, 0, w, h); speckle(g, w, h, 6000, ['#6a675f', '#8f8b82', '#5c5952', '#9a968c'], 4); g.strokeStyle = 'rgba(0,0,0,.35)'; for(let i = 0; i < 14; i++){ g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for(let k = 0; k < 6; k++){ x += rnd(-20, 20); y += rnd(-20, 20); g.lineTo(x, y); } g.stroke(); } }));
-M.brDirt = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#8a6e4a'; g.fillRect(0, 0, w, h); speckle(g, w, h, 7000, ['#7a5f3e', '#9c8058', '#6c5335', '#a68a62'], 3); }));
-M.brConcrete = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#a3a39c'; g.fillRect(0, 0, w, h); speckle(g, w, h, 6000, ['#8f8f88', '#b4b4ac', '#7c7c76'], 3); g.strokeStyle = 'rgba(0,0,0,.3)'; for(let i = 0; i < 10; i++){ g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for(let k = 0; k < 6; k++){ x += rnd(-15, 15); y += rnd(-15, 15); g.lineTo(x, y); } g.stroke(); } }));
-addBox(BRM.x1, -1, BRM.z1, BRM.x2, 0, BRM.z2, M.brGrass, { unit: 6 });
-for(const [x1, z1, x2, z2] of [[BRM.x1 - 1, BRM.z1, BRM.x1, BRM.z2], [BRM.x2, BRM.z1, BRM.x2 + 1, BRM.z2], [BRM.x1, BRM.z1 + 1, BRM.x2, BRM.z1], [BRM.x1, BRM.z2, BRM.x2, BRM.z2 - 1]]) addBox(x1, 0, z1, x2, 10, z2, M.brRock, { unit: 5 });
-addBox(BRM.x1 - 5, 90, BRM.z1 + 5, BRM.x2 + 5, 95, BRM.z2 - 5, null); addBox(BRM.x1 - 5, -4, BRM.z1 + 5, BRM.x2 + 5, -1, BRM.z2 - 5, null);
-for(const [x1, z1, x2, z2] of [[BRM.x1 - 5, BRM.z1 + 5, BRM.x1 - .5, BRM.z2 - 5], [BRM.x2 + .5, BRM.z1 + 5, BRM.x2 + 5, BRM.z2 - 5], [BRM.x1 - 5, BRM.z1 + 5, BRM.x2 + 5, BRM.z1 + .5], [BRM.x1 - 5, BRM.z2 - .5, BRM.x2 + 5, BRM.z2 - 5]]) addBox(x1, -1, z1, x2, 95, z2, null);
-const BR_POIS = [['BANANA FARM', 640, -80], ['MONKE TOWN', 745, -85], ['PEEL PEAK', 700, -140], ['LAB RUINS', 645, -200], ['JUNGLE TEMPLE', 765, -200]];
-const BR_EXTRACT = [[618, -58], [782, -58], [618, -222], [782, -222], [700, -232]];
-{ const tm = toon(0x2f6b2a), tm2 = toon(0x3f8a36), wood = M.wood, red = sidingMat(0xb3412f), hay = toon(0xd9b84a);
-  // dirt roads
-  deco(G.box, M.brDirt, 700, .012, -140, 0, 0, 0, 4, .02, 190); deco(G.box, M.brDirt, 700, .012, -140, 0, 0, 0, 190, .02, 4);
-  // BANANA FARM: barn, silo, crops, fence
-  addBox(633, 0, -74, 645, 6, -84, red, { unit: 3 }); { const rf = new THREE.Mesh(new THREE.ConeGeometry(8.6, 3.4, 4), shingleMat(0x5a3a2a)); rf.rotation.y = Math.PI / 4; rf.scale.z = .85; rf.position.set(639, 7.7, -79); rf.updateMatrix(); decoList.push(rf); }
-  deco(G.cyl, toon(0xc8ccd0), 650, 4.5, -86, 0, 0, 0, 2.2, 9, 2.2); addBox(648, 0, -88, 652, 9, -84, null);
-  for(let r = 0; r < 6; r++) for(let c = 0; c < 10; c++) deco(G.cone, hay, 625 + c * 1.6, .5, -92 - r * 2, 0, 0, 0, .35, 1, .35);
-  for(let x = 622; x < 660; x += 2.5) deco(G.box, wood, x, .5, -70, 0, 0, 0, .12, 1, .12); deco(G.box, wood, 641, .8, -70, 0, 0, 0, 38, .1, .08);
-  // MONKE TOWN: houses
-  [[732, -75], [746, -72], [760, -76], [735, -96], [757, -98]].forEach(([x, z], i) => { addBox(x - 3.5, 0, z - 3, x + 3.5, 4, z + 3, sidingMat([0xd8c8a8, 0xa8c4d8, 0xd8a8a8, 0xc8d8a8, 0xd0c0e0][i]), { unit: 3 }); const rf = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.4, 4), shingleMat([0x6a4a3a, 0x3a4a6a, 0x6a3a3a, 0x4a6a3a, 0x5a4a6a][i])); rf.rotation.y = Math.PI / 4; rf.scale.z = .86; rf.position.set(x, 5.2, z); rf.updateMatrix(); decoList.push(rf); deco(G.plane, basic(0x4a2f1f), x, 1.1, z + 3.02, 0, 0, 0, 1.1, 2.2, 1); for(const dx of [-2, 2]) deco(G.plane, basic(0x9fc8e8), x + dx, 2.4, z + 3.02, 0, 0, 0, 1, .9, 1); });
-  // PEEL PEAK: stepped hill + lookout tower
-  for(let k = 0; k < 5; k++){ const r = 16 - k * 3; addBox(700 - r, k * 1.2, -140 - r, 700 + r, (k + 1) * 1.2, -140 + r, k % 2 ? M.brDirt : M.brGrass, { unit: 4 }); }
-  for(const [x, z] of [[698, -142], [702, -142], [698, -138], [702, -138]]) addBox(x - .15, 6, z - .15, x + .15, 13, z + .15, wood); addBox(697.5, 12.8, -142.5, 702.5, 13.1, -137.5, wood);
-  // LAB RUINS: broken concrete walls + pillars
-  for(const [x1, z1, x2, z2, h] of [[632, -190, 650, -190.5, 3.2], [632, -190, 632.5, -205, 2.4], [650, -196, 650.5, -210, 3.6], [638, -210, 646, -210.5, 1.6], [655, -200, 660, -200.5, 2.2]]) addBox(x1, 0, z1, x2, h, z2, M.brConcrete, { unit: 2 });
-  for(const [x, z] of [[640, -198], [646, -203], [636, -206]]) addBox(x - .4, 0, z - .4, x + .4, rnd(2, 4.5), z + .4, M.brConcrete);
-  // JUNGLE TEMPLE: stone pyramid
-  for(let k = 0; k < 5; k++){ const r = 9 - k * 1.8; addBox(765 - r, k * 1.4, -200 - r, 765 + r, (k + 1) * 1.4, -200 + r, M.brRock, { unit: 3 }); }
-  // trees
-  let n = 0; for(let tries = 0; tries < 400 && n < 70; tries++){ const x = rnd(BRM.x1 + 6, BRM.x2 - 6), z = rnd(BRM.z2 + 6, BRM.z1 - 6); if(BR_POIS.some(([, px, pz]) => Math.hypot(x - px, z - pz) < 20) || BR_EXTRACT.some(([ex, ez]) => Math.hypot(x - ex, z - ez) < 8) || Math.abs(x - 700) < 4 || Math.abs(z + 140) < 4) continue;
-    n++; const big = Math.random() < .5; deco(G.cyl, wood, x, 1.2, z, 0, 0, 0, .25, 2.4, .25); if(big){ [[2.2, 2.2, 2.4], [1.7, 2, 3.8], [1.1, 1.8, 5]].forEach(([r, h, y]) => deco(G.cone, tm, x, y, z, 0, 0, 0, r, h, r)); } else deco(G.sph, tm2, x, 3.4, z, 0, 0, 0, 2, 1.8, 2); addBox(x - .3, 0, z - .3, x + .3, 4, z + .3, null); }
-  // rocks
-  for(let i = 0; i < 25; i++){ const x = rnd(BRM.x1 + 8, BRM.x2 - 8), z = rnd(BRM.z2 + 8, BRM.z1 - 8); if(BR_POIS.some(([, px, pz]) => Math.hypot(x - px, z - pz) < 18)) continue; const s = rnd(.6, 1.6); addBox(x - s, 0, z - s * .8, x + s, s * 1.1, z + s * .8, M.brRock); }
-  // extraction pads
-  for(const [x, z] of BR_EXTRACT){ deco(G.cyl, toon(0x2a2f39), x, .05, z, 0, 0, 0, 2.6, .1, 2.6); deco(G.cyl, basic(0x4ddc6b), x, .11, z, 0, 0, 0, 2.2, .02, 2.2); deco(G.cyl, toon(0x2a2f39), x, .12, z, 0, 0, 0, 1.9, .02, 1.9); }
-}
-BR_POIS.forEach(([n, x, z]) => place(sign(n, 3, .7, '#15181e', '#ffd23f', 110), x, 8.5, z + (n === 'PEEL PEAK' ? 0 : 6)));
-const brBeams = BR_EXTRACT.map(([x, z]) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 40, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x4ddc6b, transparent: true, opacity: .25, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); b.position.set(x, 20, z); b.visible = false; scene.add(b); return b; });
-const brStorm = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 120, 48, 1, true), new THREE.MeshBasicMaterial({ color: 0x9a3cff, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide })); brStorm.position.set(BRM.cx, 40, BRM.cz); brStorm.visible = false; scene.add(brStorm);
 
 bakeDeco();
 
@@ -1393,7 +1417,7 @@ function drawHome(confirm){ const g = homeCanvas.getContext('2d'); g.clearRect(0
 drawHome(false);
 const homeBtn = new THREE.Mesh(new THREE.PlaneGeometry(.085, .032), new THREE.MeshBasicMaterial({ map: homeTex, transparent: true, depthTest: false, depthWrite: false })); homeBtn.renderOrder = 21; homeBtn.position.set(0, -.08, .002); wrist.add(homeBtn);
 let homeConfirmT = 0, homeCool = 0;
-function resetPlay(){ if(state.play === 'monster' && !mpRound) endMonsterMode(false); if(state.play === 'sandbox') endSandbox(false); state.scareT = 0; Object.values(SCARES).forEach(x => x.visible = false); state.lives = 3; }
+function resetPlay(){ if((state.play === 'monster' || state.play === 'btmrun') && !mpRound) endMonsterMode(false); if(state.play === 'sandbox') endSandbox(false); state.scareT = 0; Object.values(SCARES).forEach(x => x.visible = false); state.lives = 3; }
 function goHome(){
   resetPlay(); homeConfirmT = 0; drawHome(false);
   const ses = renderer.xr.getSession();
@@ -1431,7 +1455,7 @@ const state = { mode: null, play: 'runner', form: null, carryDiamonds: 0, carryS
   btmTime: 0, btmCaught: 0, abilityT: 0, abilityCool: 0, eggHeld: null, keyHeld: false, slowT: 0, disguised: false, shootCool: 0, screechT: 0, mpOut: false, lives: 3, flashT: 0, carryEmeralds: 0 };
 const vel = new V3();
 const SPAWN = new V3(0, 0, -6);
-const PLAY_AREAS = [[1520, 1620, -.5, 30, -40, -140], [900, 1040, -.5, 46, -40, -180], [1100, 1172, -.5, 6.5, -40, -112], [1220, 1310, -.5, 3.6, -40, -130], [1360, 1460, -3.5, 16.5, -40, -160], [600, 800, -.5, 95, -40, -240], [-280, -230, -.5, 5.5, -18, -82], [-290.5, -279.5, -.5, 3.5, -51.6, -55.4], [-340, -290, -.5, 40.5, -30, -70], [140, 180, -.5, 12, -18, -62], [240, 290, -.5, 12, -18, -82], [-8, 8, -.5, 4.2, -112.3, -135.6], [-25, 25, -.5, 30, -135.3, -200], [-7, 7, -.5, 6.2, .6, -14.4], [-7, 7, -.5, 6.2, -14.2, -42.1], [-7, 7, -.5, 4.2, -41.9, -75.6], [-7, 7, -.5, 3.2, -75.4, -82.6], [-10, 10, -3.5, 5.2, -82.4, -112.1]];
+const PLAY_AREAS = [[1680, 1790, -.5, 40, -40, -150], [1520, 1620, -.5, 30, -40, -140], [900, 1040, -.5, 46, -40, -180], [1100, 1172, -.5, 6.5, -40, -112], [1220, 1310, -.5, 3.6, -40, -130], [1360, 1460, -3.5, 16.5, -40, -160], [600, 800, -.5, 95, -40, -240], [-280, -230, -.5, 5.5, -18, -82], [-290.5, -279.5, -.5, 3.5, -51.6, -55.4], [-340, -290, -.5, 40.5, -30, -70], [140, 180, -.5, 12, -18, -62], [240, 290, -.5, 12, -18, -82], [-8, 8, -.5, 4.2, -112.3, -135.6], [-25, 25, -.5, 30, -135.3, -200], [-7, 7, -.5, 6.2, .6, -14.4], [-7, 7, -.5, 6.2, -14.2, -42.1], [-7, 7, -.5, 4.2, -41.9, -75.6], [-7, 7, -.5, 3.2, -75.4, -82.6], [-10, 10, -3.5, 5.2, -82.4, -112.1]];
 function inPlayArea(p, m = 0){ return PLAY_AREAS.some(([x1, x2, y1, y2, z1, z2]) => p.x > x1 - m && p.x < x2 + m && p.y > y1 - m && p.y < y2 + m && p.z < z1 + m && p.z > z2 - m); }
 let safeRig = null, safeT = 0, outT = 0;
 function voidCheck(dt){
@@ -1450,8 +1474,9 @@ function carryText(){ const p = []; if(state.brCarryPet) p.push('wild ' + PET_RA
 function abilityText(){ if(!state.form) return ''; if(state.form === 'mimic') return state.disguised ? 'Disguised (Q / A to reveal)' : 'Q / A: disguise';
   const nm = state.form === 'banana' ? 'SCREECH' : 'ABILITY';
   if(state.abilityT > 0) return nm + ' ON ' + Math.ceil(state.abilityT) + 's'; if(state.abilityCool > 0) return nm + ' ready in ' + Math.ceil(state.abilityCool) + 's'; return nm + ' ready! (Q / A)'; }
-function modeText(){ if(colRound){ return 'COLISEUM  hearts ' + Math.max(0, state.colHp) + (colRound.solo ? '  alive ' + colAlive() : '') + '  (punch!)'; } if(brRound){ return 'BATTLE ROYALE  hearts ' + Math.max(0, state.brHp) + (brRound.solo ? '  alive ' + brAliveCount() : '') + (brRound.glide ? '  GLIDING' : ''); } if(mpRound && mpRound.monHp !== undefined && mpRound.monHp < 12 && mpRound.monHp > 0){} if(pvpRound){ const t2 = Math.max(0, Math.ceil(pvpRound.time)); return 'PVP!  hearts ' + Math.max(0, state.pvpHp) + '  KOs ' + ((pvpRound.ko || {})[NET.myId] || 0) + '  ' + Math.floor(t2 / 60) + ':' + String(t2 % 60).padStart(2, '0'); } if(infRound){ const left = Math.max(0, (infRound.solo ? bots.length + 1 : NET.players.size) - infRound.tagged.size); return (infMe() ? 'LAVA MONKEY! Tag them all' : 'RUN! You are safe') + ' · ' + left + ' left · ' + timeStr(infRound.time); }
-  if(mpRound){ if(state.play === 'monster') return 'You are the monster! ' + timeStr(state.btmTime) + ' · caught ' + state.btmCaught; if(state.mpOut) return 'Banana pulled! Wait for next round'; return 'RUN from ' + nameOf(mpRound.monster) + '! ' + timeStr(state.btmTime); }
+function modeText(){ if(bfRound){ return 'BANANA FIGHT  hearts ' + Math.max(0, state.bfHp) + (bfRound.solo ? '  alive ' + bfAlive() : '') + '  ' + (prof.holdR === 'banana' || prof.holdL === 'banana' ? 'THROW IT!' : 'grab a banana'); } if(colRound){ return 'COLISEUM  hearts ' + Math.max(0, state.colHp) + (colRound.solo ? '  alive ' + colAlive() : '') + '  (punch!)'; } if(brRound){ return 'BATTLE ROYALE  hearts ' + Math.max(0, state.brHp) + (brRound.solo ? '  alive ' + brAliveCount() : '') + (brRound.glide ? '  GLIDING' : ''); } if(mpRound && mpRound.monHp !== undefined && mpRound.monHp < 12 && mpRound.monHp > 0){} if(pvpRound){ const t2 = Math.max(0, Math.ceil(pvpRound.time)); return 'PVP!  hearts ' + Math.max(0, state.pvpHp) + '  KOs ' + ((pvpRound.ko || {})[NET.myId] || 0) + '  ' + Math.floor(t2 / 60) + ':' + String(t2 % 60).padStart(2, '0'); } if(infRound){ const left = Math.max(0, (infRound.solo ? bots.length + 1 : NET.players.size) - infRound.tagged.size); return (infMe() ? 'LAVA MONKEY! Tag them all' : 'RUN! You are safe') + ' · ' + left + ' left · ' + timeStr(infRound.time); }
+  if(mpRound){ if(state.play === 'monster') return 'You are the monster! ' + timeStr(state.btmTime) + ' · caught ' + state.btmCaught; if(state.mpOut) return 'Banana pulled! Wait for next round'; return 'RUN from ' + monsOf(mpRound).map(nameOf).join(' & ') + '! ' + timeStr(state.btmTime); }
+  if(state.play === 'btmrun') return 'RUN from the monsters! ' + timeStr(state.btmTime) + ' · monkeys caught ' + state.btmCaught + '/' + bots.length;
   if(state.play === 'monster') return 'Be the Monster · ' + timeStr(state.btmTime) + ' · caught ' + state.btmCaught + '/' + bots.length; if(state.play === 'sandbox') return 'Sandbox · ' + MON[state.form].name; return 'Round ' + timeStr(state.round); }
 let hudKey = '';
 function updateHud(){
@@ -1961,10 +1986,13 @@ function startMonsterMode(mapKey){
   chasers.forEach(c => c.mesh.visible = false); shots.forEach(s => { s.life = 0; s.mesh.visible = false; });
   const spots = NODES.slice(2).sort(() => Math.random() - .5);
   bots.forEach((b, i) => { const n = spots[i % spots.length]; b.mesh.position.set(n.x + rnd(-.5, .5), 0, n.y + rnd(-.5, .5)); b.mesh.visible = true; b.alive = true; b.think = 0; });
-  sfx.transform(); showMsg('BE THE ' + MON[state.form].name.toUpperCase() + '! Catch all ' + bots.length + ' monkeys!', 3); refreshLooks();
+  const role = arguments[1] === 'monkey' ? 'monkey' : 'monster', cnt = Math.max(1, Math.min(3, +arguments[2] || 1)); state.btmOut = false;
+  if(role === 'monkey'){ state.play = 'btmrun'; state.form = null; const far = state.btmMap ? mapSpot(state.btmMap) : new V3(0, 0, -36); spawnBotMons(cnt, far); sfx.reveal(); showMsg(cnt + ' bot monster' + (cnt > 1 ? 's are' : ' is') + ' coming! RUN and survive 2 minutes!', 3.5); refreshLooks(); return; }
+  spawnBotMons(cnt - 1, rig.position.clone()); sfx.transform(); showMsg('BE THE ' + MON[state.form].name.toUpperCase() + '! Catch all ' + bots.length + ' monkeys!' + (cnt > 1 ? ' ' + (cnt - 1) + ' bot monster' + (cnt > 2 ? 's help' : ' helps') + ' you!' : ''), 3.5); refreshLooks();
 }
-function endMonsterMode(allCaught){ if(state.btmMap){ state.btmMap = null; restoreNodes(); }
-  if(allCaught){ addBananas(5000); sfx.win(); showMsg('You caught every monke! +5,000 bananas', 3.2); }
+function endMonsterMode(allCaught, why){ if(state.btmMap){ state.btmMap = null; restoreNodes(); } const run = state.play === 'btmrun'; botMons.forEach(m => scene.remove(m.mesh)); botMons.length = 0;
+  if(run){ if(why === 'caught') showMsg('A monster CAUGHT you! The monsters win this time.', 3.2); else { addBananas(5000); sfx.win(); showMsg('You SURVIVED the monsters! +5,000 bananas', 3.2); } }
+  else if(allCaught){ addBananas(5000); sfx.win(); showMsg('You caught every monke! +5,000 bananas', 3.2); }
   else showMsg('Time is up! You caught ' + state.btmCaught + ' monkeys', 3);
   state.play = 'runner'; state.form = null; state.disguised = false; state.abilityT = 0;
   bots.forEach(b => { b.alive = false; b.mesh.visible = false; });
@@ -1974,16 +2002,16 @@ function endMonsterMode(allCaught){ if(state.btmMap){ state.btmMap = null; resto
 function updateBots(dt, head){
   const me = new V2(head.x, head.z); const scary = !(state.form === 'mimic' && state.disguised);
   for(const b of bots){ if(!b.alive) continue; const bp = new V2(b.mesh.position.x, b.mesh.position.z);
-    const d = bp.distanceTo(me); const flee = scary && d < 10;
+    const thr = botThreat(bp, me); const d = bp.distanceTo(thr); const flee = scary && d < 10;
     b.think -= dt;
     if(b.think <= 0){ b.think = flee ? .6 : 2 + Math.random() * 2;
-      if(flee){ const i = nearestNode(bp, true); let best = NODES[i], bd = -1; for(let k = Math.max(0, i - 3); k <= Math.min(NODES.length - 1, i + 3); k++){ const dd = NODES[k].distanceTo(me) - NODES[k].distanceTo(bp) * .15; if(dd > bd){ bd = dd; best = NODES[k]; } } b.goal.copy(best).add(new V2(rnd(-1, 1), rnd(-1, 1))); }
+      if(flee){ const i = nearestNode(bp, true); let best = NODES[i], bd = -1; for(let k = Math.max(0, i - 3); k <= Math.min(NODES.length - 1, i + 3); k++){ const dd = NODES[k].distanceTo(thr) - NODES[k].distanceTo(bp) * .15; if(dd > bd){ bd = dd; best = NODES[k]; } } b.goal.copy(best).add(new V2(rnd(-1, 1), rnd(-1, 1))); }
       else b.goal.copy(NODES[Math.floor(Math.random() * NODES.length)]); }
     if(b.held || b.frozen) continue; if(b.stunT > 0){ b.stunT -= dt; continue; }
     moveWalker(b.mesh, b.goal, (flee ? 3.4 : 1.4) * (inTrap(b.mesh.position.x, b.mesh.position.z) ? .35 : 1), dt);
     animateMonkey(b.mesh, dt, performance.now() / 1000 + b.mesh.id, flee ? 10 : 4);
   }
-  tryCatch(bots);
+  if(state.play === 'monster') tryCatch(bots);
 }
 
 // ---------- PET EGGS ----------
@@ -1996,7 +2024,7 @@ const galaxyTex = canvasTex(256, 256, (g, w, h) => { const gr = g.createLinearGr
 const heartTex = canvasTex(64, 64, (g) => { g.fillStyle = '#ff4d8d'; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(4, 36, 6, 10, 22, 10); g.bezierCurveTo(28, 10, 32, 16, 32, 20); g.bezierCurveTo(32, 16, 36, 10, 42, 10); g.bezierCurveTo(58, 10, 60, 36, 32, 56); g.fill(); }, false);
 const rainbowEggTex = canvasTex(128, 128, (g, w, h) => { const C = ['#ff3b5c', '#ff8a2a', '#ffd23f', '#4caf50', '#3f7fd9', '#8e5cd9']; for(let i = 0; i < 6; i++){ g.fillStyle = C[i]; g.fillRect(0, i * h / 6, w, h / 6 + 1); } }, false);
 const eggTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#fff6e6'; g.fillRect(0, 0, w, h); const C = ['#ff8fb8', '#7fd4ff', '#ffd23f', '#8be38b']; for(let i = 0; i < 22; i++){ g.fillStyle = C[i % 4]; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(5, 10), rnd(4, 8), rnd(0, 3), 0, 7); g.fill(); } }, false);
-const PET_RAR = { w1: ['COMMON', '#7a8a98'], w2: ['RARE', '#3a8aff'], w3: ['EPIC', '#a24bff'], w4: ['LEGENDARY', '#e09a10'], w5: ['MYTHIC', '#ff4fa0'], pvp: ['PVP', '#e03a3a'], tag: ['TAG', '#ff6a1a'], monp: ['MONSTER', '#c0262f'], brrel: ['RELEASE', '#ff4fd8'], brk: ['MONKE', '#ff8a00'], brv: ['VR', '#3a6bff'], brd: ['DIVINE', '#3ab8e0'], brg: ['GODLY', '#e0301a'], brx: ['EXOTIC', '#ff3fa0'], brs: ['SECRET', '#ffb300'], brl: ['LEGENDARY', '#ffc83a'], chest: ['SECRET', '#ffb300'], claude: ['LEGENDARY', '#d97757'], brc: ['COMMON', '#8ac4ff'], brr: ['RARE', '#5aa0ff'], bre: ['EPIC', '#9a5cff'], brm: ['MYTHIC', '#ffd23f'], twisted: ['TWISTED', '#6a0a0a'], gem: ['GEM', '#3fe0d0'], c: ['COMMON', '#c8ccd4'], r: ['RARE', '#5fb8ff'], epic: ['EPIC', '#b05cff'], gold: ['LEGENDARY', '#ffc83a'], rainbow: ['MYTHIC', '#ff5cd6'], dream: ['DREAM', '#3a0a5a'] };
+const PET_RAR = { b1: ['COMMON', '#8a8a70'], b2: ['RARE', '#3a8aff'], b3: ['EPIC', '#a24bff'], b4: ['LEGENDARY', '#e0a010'], b5: ['MYTHIC', '#ff4fa0'], b6: ['SECRET', '#ffb300'], b7: ['EXOTIC', '#ff3fa0'], bgod: ['BANANA GOD', '#d8a800'], w1: ['COMMON', '#7a8a98'], w2: ['RARE', '#3a8aff'], w3: ['EPIC', '#a24bff'], w4: ['LEGENDARY', '#e09a10'], w5: ['MYTHIC', '#ff4fa0'], pvp: ['PVP', '#e03a3a'], tag: ['TAG', '#ff6a1a'], monp: ['MONSTER', '#c0262f'], brrel: ['RELEASE', '#ff4fd8'], brk: ['MONKE', '#ff8a00'], brv: ['VR', '#3a6bff'], brd: ['DIVINE', '#3ab8e0'], brg: ['GODLY', '#e0301a'], brx: ['EXOTIC', '#ff3fa0'], brs: ['SECRET', '#ffb300'], brl: ['LEGENDARY', '#ffc83a'], chest: ['SECRET', '#ffb300'], claude: ['LEGENDARY', '#d97757'], brc: ['COMMON', '#8ac4ff'], brr: ['RARE', '#5aa0ff'], bre: ['EPIC', '#9a5cff'], brm: ['MYTHIC', '#ffd23f'], twisted: ['TWISTED', '#6a0a0a'], gem: ['GEM', '#3fe0d0'], c: ['COMMON', '#c8ccd4'], r: ['RARE', '#5fb8ff'], epic: ['EPIC', '#b05cff'], gold: ['LEGENDARY', '#ffc83a'], rainbow: ['MYTHIC', '#ff5cd6'], dream: ['DREAM', '#3a0a5a'] };
 const PET_MUTS = { toxic: ['TOXIC', '#3f7d22'], banana: ['BANANA', '#d9a520'], concept: ['CONCEPT', '#8a8070'] };
 function petBase(id){ return String(id).split('~')[0]; }
 function petMut(id){ const m = String(id).split('~')[1]; return PET_MUTS[m] ? m : null; }
@@ -2145,7 +2173,8 @@ function secretTeleport(){
   if(state.mode !== 'vr' && state.mode !== 'desk') return;
   if(brRound){ showMsg('You left the Battle Royale', 2); brEnd(false); return; }
   if(colRound && colRound.solo){ showMsg('You left the Coliseum', 2); colEnd(); return; }
-  if(state.scareT > 0 || state.play === 'monster' || infRound || mpRound){ sfx.nope(); showMsg('You can\'t teleport right now!', 1.6); return; }
+  if(bfRound && bfRound.solo){ showMsg('You left the Banana Fight', 2); bfEnd(); return; }
+  if(state.scareT > 0 || state.play === 'monster' || state.play === 'btmrun' || infRound || mpRound){ sfx.nope(); showMsg('You can\'t teleport right now!', 1.6); return; }
   const h = getHead(); if(inXmas(h) || inPlay(h) || inDark(h) || inObby(h)){ tpTo(spawnPos()); sfx.transform(); showMsg('Back to the lobby!', 1.6); return; }
   if(!prof.escaped){ sfx.nope(); showMsg('Beat MONKE first (escape the Dreamcore) to unlock the secret PLAYGROUND!', 3); return; }
   tpTo(PG_SPAWN.clone().add(new V3(rnd(-1, 1), 0, 0))); sfx.reveal(); hands.forEach(k => buzz(k, .8, 200));
@@ -2330,7 +2359,7 @@ function pvpLocal(m){ if(m.on){ pvpRound = { time: m.time, ko: {} }; state.pvpHp
 function pvpHitAvatars(p, r){ for(const a of avatars.values()){ if(!a.head || a.alive === false) continue; const body = a.head.clone(); body.y -= .55; if(p.distanceTo(a.head) < r || p.distanceTo(body) < r + .1){ return a; } } return null; }
 function pvpShot(s, p){ const a = pvpHitAvatars(p, .3); if(a){ s.life = 0; sendHost({ t: 'pvpHit', to: a.id, d: s.dmg && s.dmg > 3 ? 2 : 1 }); bananaBurst(p.clone(), false); } }
 function pvpMelee(p, h){ if((h.pvpCool || 0) > performance.now()) return; const a = pvpHitAvatars(p, .45); if(a){ h.pvpCool = performance.now() + 500; sendHost({ t: 'pvpHit', to: a.id, d: 1 }); sfx.slash(); bananaBurst(p.clone(), false); buzz(h, .8, 80); } }
-function pvpHurt(by, d){ if(colRound){ colHurt(d, by); return; } if(brRound && !brRound.solo){ brHurt(d, by); return; } if(!pvpRound || state.invuln > 0 || state.scareT > 0) return; if(petShieldBlock(by)){ state.invuln = 1.5; return; } state.pvpHp -= d; state.flashT = .35; hands.forEach(h => buzz(h, .7, 120)); sfx.ouch(); hudKey = '';
+function pvpHurt(by, d){ if(bfRound){ bfHurt(d, by); return; } if(colRound){ colHurt(d, by); return; } if(brRound && !brRound.solo){ brHurt(d, by); return; } if(!pvpRound || state.invuln > 0 || state.scareT > 0) return; if(petShieldBlock(by)){ state.invuln = 1.5; return; } state.pvpHp -= d; state.flashT = .35; hands.forEach(h => buzz(h, .7, 120)); sfx.ouch(); hudKey = '';
   if(state.pvpHp <= 0){ bananaBurst(getHead().clone(), true); showMsg('KO! ' + nameOf(by) + ' got you!', 2.2); sendHost({ t: 'pvpKO', by }); setTimeout(() => { tpTo(spawnPos()); state.pvpHp = 3; state.invuln = 3; hudKey = ''; }, 700); } else showMsg('Hit by ' + nameOf(by) + '! ' + state.pvpHp + ' hearts left', 1.2); }
 function pvpTick(dt){ if(!pvpRound) return; pvpRound.time -= dt; if(NET.role === 'host' && pvpRound.time <= 0) pvpStop(); }
 // ----- Be the Monster rounds: grab a player (no escape), rip off arms, then the head (cartoon) -----
@@ -2494,8 +2523,9 @@ function unlockBRFur(id){ const k = id.slice(3); if(!['water', 'fire', 'earth', 
 // ----- one place for "the player attacks this spot" (thrown weapons, swords, guns, pet beam) -----
 function playerAttackAt(p, r, dmg, opts = {}){ let hit = false;
   if(opts.chasers !== false) for(const c of chasers){ if(c.dead || !chaserActive(c) || !c.mesh.visible || c.mesh.position.y < -5 || mpRound) continue; const q = c.mesh.position, s = c.mesh.scale.x; if(Math.hypot(p.x - q.x, p.z - q.z) < r + .45 * s && p.y > q.y - .3 && p.y < q.y + 2.6 * s){ c.hitCool = 0; hitMonster(c, p.x - q.x, p.z - q.z, false, dmg); hit = true; } }
-  if(pvpRound || (brRound && !brRound.solo)){ const a = pvpHitAvatars(p, r * .7); if(a){ sendHost({ t: 'pvpHit', to: a.id, d: Math.min(2, dmg) }); hit = true; } }
-  if(mpRound && mpRound.monster !== NET.myId && !state.mpOut){ const a = avatars.get(mpRound.monster); if(a && a.head){ const b = a.head.clone(); b.y -= .7; if(p.distanceTo(a.head) < r + .3 || p.distanceTo(b) < r + .5){ sendHost({ t: 'monHit', d: Math.min(3, dmg) }); hit = true; } } }
+  if(pvpRound || (brRound && !brRound.solo) || (bfRound && !bfRound.solo)){ const a = pvpHitAvatars(p, r * .7); if(a && !isTeammate(a.id)){ sendHost({ t: 'pvpHit', to: a.id, d: bfRound ? 1 : Math.min(2, dmg) }); hit = true; } }
+  if(bfRound && bfRound.solo) for(const b of bfBots){ if(!b.alive) continue; const q = b.mesh.position; if(Math.hypot(p.x - q.x, p.z - q.z) < r + .4 && p.y < q.y + 2 && p.y > q.y - .3){ bfBotHurt(b, 1); hit = true; } }
+  if(mpRound && !isMonId(NET.myId) && !state.mpOut) for(const mid of monsOf(mpRound)){ const a = avatars.get(mid); if(a && a.head){ const b = a.head.clone(); b.y -= .7; if(p.distanceTo(a.head) < r + .3 || p.distanceTo(b) < r + .5){ sendHost({ t: 'monHit', d: Math.min(3, dmg) }); hit = true; break; } } }
   if(brRound && brRound.solo) for(const b of brBots){ if(!b.alive) continue; const q = b.mesh.position; if(Math.hypot(p.x - q.x, p.z - q.z) < r + .4 && p.y < q.y + 2 && p.y > q.y - .3){ brBotHurt(b, dmg, true); hit = true; } }
   return hit; }
 function meleeAttack(p, h){ if((h.meleeCool || 0) > performance.now()) return; if(playerAttackAt(p, .45, 1, { chasers: false })){ h.meleeCool = performance.now() + 500; sfx.slash(); bananaBurst(p.clone(), false); buzz(h, .8, 80); } }
@@ -2545,7 +2575,7 @@ function petAbilityTick(dt, t){ beamCool = Math.max(0, beamCool - dt); if(beamSh
   for(const c of chasers){ if(c.dead && !c.xpSeen){ c.xpSeen = true; if(petKey && c.mesh.position.distanceTo(getHead()) < 30) petXP(1); } if(!c.dead) c.xpSeen = false; }
 }
 // ----- Be the Monster: monster HP so monkeys can fight back -----
-function monHpLocal(hp){ if(!mpRound) return; mpRound.monHp = hp; hudKey = ''; if(mpRound.monster === NET.myId){ state.flashT = .3; hands.forEach(h => buzz(h, .6, 80)); showMsg('OUCH! The monkeys hit you! ' + Math.max(0, hp) + ' hearts left', 1.2); } }
+function monHpLocal(hp){ if(!mpRound) return; mpRound.monHp = hp; hudKey = ''; if(isMonId(NET.myId)){ state.flashT = .3; hands.forEach(h => buzz(h, .6, 80)); showMsg('OUCH! The monkeys hit you! ' + Math.max(0, hp) + ' hearts left', 1.2); } }
 // ===================== BATTLE ROYALE =====================
 let brRound = null; const brBots = [], brChests = [], brWild = []; const BR_LOOT = ['sword', 'bomb', 'pistol', 'rifle', 'minigun', 'tpistol', 'ggun', 'banana'];
 window.addEventListener('keydown', e => { if(e.code === 'KeyV') deskBeamKey = true; if(e.code === 'KeyT' && state.mode === 'desk' && !state.form && prof.holdR){ const w = prof.holdR; prof.holdR = null; refreshLooks(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); throwWeapon(w, getHead().clone().addScaledVector(f, .5), f.multiplyScalar(16).add(new V3(0, 2.5, 0))); } });
@@ -2589,7 +2619,7 @@ function brWin(){ if(!brRound || brRound.won) return; brRound.won = true; prof.c
 function brEnd(won){ if(!brRound) return; const held = hands.filter(h => h.held && h.held.k === 'pet'); held.forEach(h => { h.held = null; heldMesh(h, null); });
   brRound = null; brStorm.visible = false; brBeams.forEach(b => b.visible = false); brGlider.visible = false; brBots.forEach(b => { scene.remove(b.mesh); if(b.petM) scene.remove(b.petM); }); brBots.length = 0;
   for(let i = loose.length - 1; i >= 0; i--) if(inBR(loose[i].g.position)) removeLoose(loose[i], false); state.brHp = 5; tpTo(spawnPos()); refreshLooks(); hudKey = ''; }
-function brNet(m){ if(m.t === 'br'){ if(m.on) brLocalStart({ solo: false }); else { if(brRound){ if(m.winner === NET.myId) brWin(); else { showMsg(m.winner ? nameOf(m.winner) + ' won BANANA ROYALE!' : 'Battle Royale is over!', 3.5); setTimeout(() => brEnd(false), 3000); } } } } }
+function brNet(m){ if(m.t === 'br'){ if(m.on) brLocalStart({ solo: false }); else { if(brRound){ if(iWon(m)) brWin(); else { showMsg(m.winner ? nameOf(m.winner) + ' won BANANA ROYALE!' : 'Battle Royale is over!', 3.5); setTimeout(() => brEnd(false), 3000); } } } } }
 function brTick(dt, t){ if(!brRound) return; const head = getHead(); brRound.time += dt;
   // storm shrinks after 30 s
   const Z = brRound.zone; if(brRound.time > 30) Z.r = Math.max(10, Z.r0 - (brRound.time - 30) * .55); brStorm.scale.set(Z.r, 1, Z.r);
@@ -2666,7 +2696,7 @@ function petShieldBlock(by){ if(!hasPow('shield') || shieldCd > 0 || by === 'sto
 function zapTargets(){ const out = [];
   for(const c of chasers){ if(c.dead || !chaserActive(c) || !c.mesh.visible || c.mesh.position.y < -5 || mpRound) continue; out.push(c.mesh.position.clone().add(new V3(0, 1 * c.mesh.scale.x, 0))); }
   if(brRound && brRound.solo) for(const b of brBots){ if(b.alive) out.push(b.mesh.position.clone().add(new V3(0, 1, 0))); }
-  if(mpRound && mpRound.monster !== NET.myId && !state.mpOut){ const a = avatars.get(mpRound.monster); if(a && a.head) out.push(a.head.clone().add(new V3(0, -.4, 0))); }
+  if(mpRound && !isMonId(NET.myId) && !state.mpOut) for(const mid of monsOf(mpRound)){ const a = avatars.get(mid); if(a && a.head) out.push(a.head.clone().add(new V3(0, -.4, 0))); }
   return out; }
 function powTick(dt){ shieldCd = Math.max(0, shieldCd - dt); unlockWpnTick(); rarBeamTick();
   if(shieldMesh.visible){ shieldMesh.position.copy(getHead()); shieldMesh.position.y -= .35; shieldMesh.material.opacity -= dt * .45; if(shieldMesh.material.opacity <= 0) shieldMesh.visible = false; }
@@ -2720,7 +2750,7 @@ function makeMonsterPet(id){ const k = id.slice(3); const w = new THREE.Group();
 // ---------- pet hunts (tag forest + Be the Monster maps): wild pets + extraction beams ----------
 let hunt = null; // { map, wild: [], beams: [], kind: 'tag' | 'mon', spawnT }
 function huntSpot(m){ for(let i = 0; i < 40; i++){ const p = new V3(rnd(m.x1 + 3, m.x2 - 3), 1, rnd(m.z2 + 3, m.z1 - 3)); if(!inside(p, .5) && !inside(new V3(p.x, .3, p.z), .5) && !(MEGA_POOLS.some(q => p.x > q.x1 - 1 && p.x < q.x2 + 1 && p.z < q.z1 + 1 && p.z > q.z2 - 1))) return p.setY(.5); } const n = m.nodes[Math.floor(Math.random() * m.nodes.length)]; return new V3(n[0], .5, n[1]); }
-function huntRoll(kind){ if(kind === 'tag') return 'tg:' + pick1(Object.keys(TAG_PETS)); if(kind === 'pvp') return pick1(genPetsOf('pv:')); return Math.random() < .5 ? pick1(genPetsOf('bm:')) : 'mn:' + pick1(MON_PET_KEYS); }
+function huntRoll(kind){ if(kind === 'bf') return rollBFPet(); if(kind === 'tag') return 'tg:' + pick1(Object.keys(TAG_PETS)); if(kind === 'pvp') return pick1(genPetsOf('pv:')); return Math.random() < .5 ? pick1(genPetsOf('bm:')) : 'mn:' + pick1(MON_PET_KEYS); }
 function huntStart(mapKey, kind){ huntStop(); const m = MAPS[mapKey]; hunt = { map: m, key: mapKey, kind, wild: [], beams: [], spawnT: 0 };
   for(const [x, z] of m.extract){ const b = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 30, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x4dff7a, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); b.position.set(x, 15, z); scene.add(b); const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, .06, 24), basic(0x4dff7a)); pad.position.set(x, .04, z); scene.add(pad); hunt.beams.push(b, pad); }
   for(let i = 0; i < 6; i++) huntAddWild(); }
@@ -2749,15 +2779,19 @@ function mapSpawn(k){ const m = MAPS[k]; return new V3(m.spawn[0] + rnd(-1, 1), 
 const VOTE_MAPS = [['mlab', 'MEGA LAB', '#1f6a4a'], ['mback', 'MEGA BACKROOMS', '#8a7a2a'], ['mpool', 'MEGA POOL', '#1f6fa0']];
 let voteOpen = false, voteT = 0, voteSolo = false, myVote = null, voteCounts = {}; const voteGroup = new THREE.Group(); voteGroup.visible = false; scene.add(voteGroup);
 const vbtn = (x, y, w, h, label, press, vis) => { const b = addUIButton(0, 0, 0, 0, w, h, label, press, () => voteOpen && (!vis || vis())); scene.remove(b.mesh); voteGroup.add(b.mesh); b.mesh.position.set(x, y, 0); return b; };
-vbtn(0, .42, 1.1, .16, () => ['VOTE FOR A MAP', voteSolo ? 'pick where you want to be the monster' : 'voting ends in ' + Math.ceil(voteT) + 's', '#a24bff', '#ffffff'], () => {});
-VOTE_MAPS.forEach(([k, l, c], i) => vbtn(-.38 + i * .38, .18, .35, .26, () => [l, (myVote === k ? 'YOUR VOTE' : 'tap to vote') + (voteSolo ? '' : ' · ' + (voteCounts[k] || 0)), myVote === k ? '#2e7d4f' : c, '#ffffff'], () => castVote(k)));
-vbtn(0, -.05, .5, .12, () => ['CANCEL', '', '#5a2a2a', '#ffffff'], () => { if(voteSolo) closeVote(); }, () => voteSolo);
+vbtn(0, .46, 1.1, .14, () => ['VOTE FOR A MAP', voteSolo ? 'pick monsters + who you are, then a map' : 'voting ends in ' + Math.ceil(voteT) + 's', '#a24bff', '#ffffff'], () => {});
+VOTE_MAPS.forEach(([k, l, c], i) => vbtn(-.38 + i * .38, .24, .35, .24, () => [l, (myVote === k ? 'YOUR VOTE' : voteSolo ? 'tap to play' : 'tap to vote') + (voteSolo ? '' : ' · ' + (voteCounts[k] || 0)), myVote === k ? '#2e7d4f' : c, '#ffffff'], () => castVote(k)));
+vbtn(-.42, .02, .3, .13, () => ['MONSTERS', voteSolo ? 'bot monsters too' : 'how many', '#3a2a4a', '#ffffff'], () => {});
+[1, 2, 3].forEach((n, i) => vbtn(-.16 + i * .22, .02, .2, .13, () => [String(n), n === 1 ? 'monster' : 'monsters', voteMons === n ? '#2e7d4f' : '#5a2a8a', '#ffffff'], () => { voteMons = n; sfx.click(); if(!voteSolo && myVote) sendHost({ t: 'vote', map: myVote, mons: voteMons }); refreshButtons(); }));
+vbtn(-.42, -.14, .3, .13, () => ['YOU ARE', 'solo only', '#3a2a4a', '#ffffff'], () => {}, () => voteSolo);
+[['monster', 'MONSTER', 'catch the monkeys'], ['monkey', 'MONKEY', 'run from bot monsters']].forEach(([k, l, d], i) => vbtn(-.11 + i * .33, -.14, .31, .13, () => [l, d, voteRole === k ? '#2e7d4f' : '#5a2a8a', '#ffffff'], () => { voteRole = k; sfx.click(); refreshButtons(); }, () => voteSolo));
+vbtn(0, -.3, .5, .11, () => ['CANCEL', '', '#5a2a2a', '#ffffff'], () => { if(voteSolo) closeVote(); }, () => voteSolo);
 let voteEnd = 0; function openVote(solo, secs){ voteSolo = solo; voteT = secs || 10; voteEnd = performance.now() + voteT * 1000; myVote = null; voteCounts = {}; const head = getHead(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize(); voteGroup.position.copy(head).addScaledVector(f, state.mode === 'desk' ? 1.5 : .8); voteGroup.position.y = head.y - .2; voteGroup.lookAt(head.x, voteGroup.position.y, head.z); voteOpen = true; voteGroup.visible = true; refreshButtons(); sfx.reveal(); }
 function closeVote(){ voteOpen = false; voteGroup.visible = false; refreshButtons(); }
-function castVote(k){ myVote = k; sfx.click(); if(voteSolo){ closeVote(); startMonsterMode(k); return; } sendHost({ t: 'vote', map: k }); refreshButtons(); }
+function castVote(k){ myVote = k; sfx.click(); if(voteSolo){ closeVote(); startMonsterMode(k, voteRole, voteMons); return; } sendHost({ t: 'vote', map: k, mons: voteMons }); refreshButtons(); }
 function voteTick(dt){ if(!voteOpen) return; if(!voteSolo){ voteT = (voteEnd - performance.now()) / 1000; if(voteT <= -1) closeVote(); } if(Math.floor(voteT * 2) !== voteTick.last){ voteTick.last = Math.floor(voteT * 2); refreshButtons(); } }
-function hostVoteTick(dt){ const V = NET.vote; if(!V || NET.role !== 'host') return; if(performance.now() < V.until) return; NET.vote = null; const tally = {}; Object.values(V.votes).forEach(k => tally[k] = (tally[k] || 0) + 1); let best = pick1(VOTE_MAPS.map(v => v[0])), bc = -1; for(const [k, c] of Object.entries(tally)) if(c > bc || (c === bc && Math.random() < .5)){ bc = c; best = k; }
-  if(NET.players.size >= 2 && (!NET.round || !NET.round.active)){ const ids = [...NET.players.keys()]; startRound(ids[Math.floor(Math.random() * ids.length)], 'self', best); } }
+function hostVoteTick(dt){ const V = NET.vote; if(!V || NET.role !== 'host') return; if(performance.now() < V.until) return; NET.vote = null; const tally = {}, mt = {}; Object.values(V.votes).forEach(v => { tally[v.map] = (tally[v.map] || 0) + 1; mt[v.mons] = (mt[v.mons] || 0) + 1; }); let mons = 1, mb = 0; for(const [n, c] of Object.entries(mt)) if(c > mb){ mb = c; mons = +n; } let best = pick1(VOTE_MAPS.map(v => v[0])), bc = -1; for(const [k, c] of Object.entries(tally)) if(c > bc || (c === bc && Math.random() < .5)){ bc = c; best = k; }
+  if(NET.players.size >= 2 && (!NET.round || !NET.round.active)){ const ids = [...NET.players.keys()]; startRound(ids[Math.floor(Math.random() * ids.length)], 'self', best, mons); } }
 
 // ---------- slides (Mega Pool) ----------
 let slideRide = null;
@@ -2772,7 +2806,7 @@ function bananaToken(by){ prof.bananaToken = true; saveProf(); drawBadgeBoard &&
 // ---------- per-frame ----------
 function part4Tick(dt, t){ huntTick(dt, t); voteTick(dt); hostVoteTick(dt); slideTick(dt);
   // pets hunts follow the rounds
-  const want = colRound && mapAt(rig.position) === 'col' ? ['col', 'pvp'] : infRound && mapAt(rig.position) === 'forest' ? ['forest', 'tag'] : ((state.play === 'monster' && state.btmMap) || (mpRound && mpRound.map)) ? [state.btmMap || mpRound.map, 'mon'] : null;
+  const want = bfRound && mapAt(rig.position) === 'bf' ? ['bf', 'bf'] : colRound && mapAt(rig.position) === 'col' ? ['col', 'pvp'] : infRound && mapAt(rig.position) === 'forest' ? ['forest', 'tag'] : (((state.play === 'monster' || state.play === 'btmrun') && state.btmMap) || (mpRound && mpRound.map)) ? [state.btmMap || mpRound.map, 'mon'] : null;
   if(want && (!hunt || hunt.key !== want[0])) huntStart(want[0], want[1]); else if(!want && hunt) huntStop(); }
 
 // ===================== v1.13: 70 NEW PETS (built from a feature kit) =====================
@@ -2858,6 +2892,9 @@ function makeGenPet(id){ const [name, col, c2, feats] = GEN_PETS[id]; const F = 
   if(F.has('pumpkin')){ for(let i = 0; i < 4; i++) T(toon(0xe06a10), .122, .01, [0, 0, 0], [0, i * Math.PI / 4, 0]); const st = new THREE.Mesh(G.cyl6, acc); st.scale.set(.015, .04, .015); st.position.y = .14; g.add(st); }
   if(F.has('gloves')) for(const sx of [-1, 1]) S(acc, [.045, .045, .05], [sx * .17, -.08, .06]);
   if(F.has('chains')) for(let i = 0; i < 6; i++) T(toon(0x6a6a74), .025, .007, [Math.cos(i * 1.05) * .13, -.09, Math.sin(i * 1.05) * .12], [0, i * .5 + (i % 2) * 1.5, 0]);
+  if(F.has('nana')){ T(toon(0xffd23f, { emissive: 0x3a2a00 }), .06, .02, [0, .15, 0], [0, 0, .6], Math.PI * .8); S(toon(0x5a3a1e), [.012, .012, .012], [.055, .19, 0]); }
+  if(F.has('leafy')) S(toon(0x4aaa44), [.05, .012, .025], [-.04, .16, 0], [0, 0, -.4]);
+  if(F.has('tophat')){ const th = new THREE.Mesh(G.cyl, toon(0x1c1c22)); th.scale.set(.07, .1, .07); th.position.y = .17; g.add(th); const tb = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .01, 18), toon(0x1c1c22)); tb.position.y = .12; g.add(tb); }
   if(F.has('glow')) petHalo(g, c2, .6, .5);
   g.userData.furMat = fm; return g; }
 
@@ -2903,7 +2940,7 @@ function colLocal(msg){ if(msg.on){ colRound = { solo: !!msg.solo, out: false };
     tpTo(colSpot(24)); vel.set(0, 0, 0); state.invuln = 2; if(colRound.solo){ colBots.forEach(b => scene.remove(b.mesh)); colBots.length = 0; for(let i = 0; i < 7; i++){ const mesh = makeMonkey({ fur: BOT_FURS[(i + 2) % BOT_FURS.length], face: 0xe8c9a0, scale: 1 }); mesh.position.copy(colSpot(26)); scene.add(mesh); colBots.push({ mesh, name: COL_NAMES[i], hp: 5, alive: true, cool: rnd(1, 2), target: null, think: 0, lunge: 0 }); } }
     sfx.reveal(); showMsg('THE COLISEUM! Punch only - swing your fists (or click). 5 hearts. Last monke standing WINS!', 4); hudKey = ''; return; }
   // match over
-  const won = msg.winner === NET.myId || msg.winner === 'me'; if(won) colWin(); else if(colRound && !colRound.out) showMsg((msg.winner ? nameOf(msg.winner) : 'Nobody') + ' won the Coliseum!', 3.5); colEnd(); }
+  const won = iWon(msg) || msg.winner === 'me'; if(won) colWin(); else if(colRound && !colRound.out) showMsg((msg.winner ? nameOf(msg.winner) : 'Nobody') + ' won the Coliseum!', 3.5); colEnd(); }
 function colEnd(){ if(!colRound) return; colRound = null; colBots.forEach(b => scene.remove(b.mesh)); colBots.length = 0; if(state.colStash){ prof.holdL = state.colStash[0]; prof.holdR = state.colStash[1]; state.colStash = null; refreshLooks(); sendLook && sendLook(); } setTimeout(() => tpTo(spawnPos()), 2500); hudKey = ''; }
 function colWin(){ prof.colWins = (prof.colWins || 0) + 1; addBananas(1e6); saveProf(); drawBadgeBoard && drawBadgeBoard(); showTokenBanner('COLISEUM CHAMPION', 'last monke standing  ·  +1,000,000 bananas  ·  CHAMPION badge', 'YOU ARE THE'); sfx.win(); }
 function colAlive(){ return colBots.filter(b => b.alive).length + (colRound && !colRound.out ? 1 : 0); }
@@ -2914,7 +2951,7 @@ function colBotHurt(b, d){ if(!b.alive) return; b.hp -= d; b.lunge = -.6; const 
   if(b.hp <= 0){ b.alive = false; const p = b.mesh.position.clone(); p.y += 1; bananaBurst(p, true); b.mesh.visible = false; showMsg('You knocked out ' + b.name + '! ' + colAlive() + ' left', 1.8); if(colAlive() <= 1 && colRound && !colRound.out) { colLocal({ on: 0, winner: 'me' }); } } }
 // your punches
 function colPunchAt(p, h){ if(!colRound) return false; let hit = false; for(const b of colBots){ if(!b.alive) continue; const bp = b.mesh.position; if(Math.hypot(p.x - bp.x, p.z - bp.z) < .7 && p.y > bp.y + .3 && p.y < bp.y + 2){ colBotHurt(b, 1); hit = true; break; } }
-  if(!hit && !colRound.solo){ const a = pvpHitAvatars(p, .5); if(a){ sendHost({ t: 'pvpHit', to: a.id, d: 1 }); hit = true; } }
+  if(!hit && !colRound.solo){ const a = pvpHitAvatars(p, .5); if(a && !isTeammate(a.id)){ sendHost({ t: 'pvpHit', to: a.id, d: 1 }); hit = true; } }
   if(hit){ sfx.slash(); bananaBurst(p.clone(), false); if(h) buzz(h, .9, 90); } return hit; }
 function colPunchDesk(){ if(!colRound || colRound.out) return; if((state.punchCool || 0) > performance.now()) return; state.punchCool = performance.now() + 420; const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); const head = getHead();
   for(let d = .4; d <= 1.7; d += .3){ if(colPunchAt(head.clone().addScaledVector(f, d).add(new V3(0, -.35, 0)), null)) return; } sfx.click(); }
@@ -2937,6 +2974,118 @@ function colTick(dt, t){ if(!colRound) return; const head = getHead(); if(!colRo
 function tokenLuckStart(){ if(!hasPow('tluck')) return; const id = prof.petOn; prof.petAb[id] = (prof.petAb[id] || []).filter(a => a !== 'tluck'); saveProf(); sendLook && sendLook();
   if(Math.random() < .1 || window.__forceTokenLuck){ window.__forceTokenLuck = false; brRound.tokenLuck = true; setTimeout(() => showMsg('TOKEN LUCK WORKED! Your next chest has a TOKEN in it!', 4), 3500); } else setTimeout(() => showMsg('TOKEN LUCK used... no token this match. Buy it again to try again!', 3.5), 3500); }
 function tokenLuckChest(p){ if(!brRound || !brRound.tokenLuck) return false; brRound.tokenLuck = false; const opts = []; if(!prof.monkeToken) opts.push('monke'); if(!prof.bananaToken) opts.push('banana'); const k = opts.length ? pick1(opts) : pick1(['monke', 'banana']); if(k === 'monke') monkeToken(p); else bananaToken(false); return true; }
+
+// ===================== v1.14: BANANA FIGHT, 100 BANANA PETS, TEAMS, MULTI-MONSTER, VOICE CHANGER =====================
+// ---------- 100 banana-fight pets ----------
+const BF_RAR = { b1: ['COMMON', '#8a8a70', 45], b2: ['RARE', '#3a8aff', 28], b3: ['EPIC', '#a24bff', 14], b4: ['LEGENDARY', '#e0a010', 7.5], b5: ['MYTHIC', '#ff4fa0', 4], b6: ['SECRET', '#ffb300', 1], b7: ['EXOTIC', '#ff3fa0', .45], bgod: ['BANANA GOD', '#ffe14d', .05] };
+const BF_NAMES = { b1: ['Peel', 'Bunch', 'Split', 'Smoothie', 'Chip', 'Bread', 'Pudding', 'Muffin', 'Pancake', 'Cream', 'Mango', 'Kiwi', 'Papaya', 'Coconut', 'Pineapple', 'Lime', 'Lemon', 'Orange', 'Grape', 'Cherry', 'Plum', 'Peach', 'Pear', 'Apple', 'Melon', 'Berry', 'Fig', 'Date', 'Guava', 'Lychee'],
+  b2: ['Plantain', 'Banana Boat', 'Sundae', 'Milkshake', 'Taffy', 'Caramel', 'Toffee', 'Fudge', 'Sprinkle', 'Waffle', 'Churro', 'Donut', 'Cupcake', 'Cookie', 'Popsicle', 'Jelly Bean', 'Gumdrop', 'Marshmallow', 'Cocoa', 'Honey', 'Maple', 'Cinnamon', 'Vanilla', 'Nutmeg', 'Peppermint'],
+  b3: ['Banana Ninja', 'Peel Pirate', 'Split Knight', 'Bunch Wizard', 'Jungle Chief', 'Vine Swinger', 'Monkey Mage', 'Fruit Bat', 'Toucan', 'Leaf Lord', 'Coco Captain', 'Palm Prince', 'Bongo', 'Tiki', 'Hula', 'Luau', 'Volcano Fruit', 'Lava Mango'],
+  b4: ['Golden Peel', 'Silver Bunch', 'Bronze Split', 'Diamond Banana', 'Ruby Mango', 'Emerald Kiwi', 'Sapphire Berry', 'Topaz Lemon', 'Amethyst Grape', 'Pearl Coconut', 'Jade Lime', 'Opal Peach'],
+  b5: ['Banana Dragon', 'Peel Phoenix', 'Fruit Unicorn', 'Jungle Titan', 'Storm Bunch', 'Cosmic Split', 'Star Fruit', 'Moon Melon'], b6: ['Shadow Peel', 'Ghost Bunch', 'Void Banana', 'Glitch Fruit'], b7: ['Rainbow Banana', 'Crystal Peel'], bgod: ['Banana God'] };
+const BF_COL = [['banana|peel|bunch|split|plantain|honey|golden|topaz|lemon|god', 0xffd23f], ['mango|orange|papaya|peach|volcano|lava|phoenix|caramel|toffee|churro', 0xff9a2a], ['kiwi|lime|leaf|palm|jungle|vine|emerald|jade|guava|pear|melon', 0x5cbf4a], ['grape|plum|amethyst|fig|wizard|mage|cosmic|void', 0x8a5cd8],
+  ['cherry|apple|ruby|berry|strawberry|peppermint', 0xd8263a], ['coconut|cocoa|fudge|cookie|date|cinnamon|nutmeg|bread|muffin|chip|bongo|tiki|maple|bronze', 0x8a5a2b], ['cream|vanilla|marshmallow|pearl|silver|ghost|moon|crystal|opal|diamond', 0xeef2f8], ['sapphire|storm|boat|toucan|popsicle|ninja', 0x3a7bff],
+  ['sundae|milkshake|sprinkle|cupcake|donut|taffy|gumdrop|jelly|unicorn|hula|luau|rainbow|smoothie|pudding|pancake|waffle|lychee', 0xff8ad8], ['shadow|glitch|pirate|knight|bat|titan|dragon|chief|captain|prince|star', 0x3a3f4a]];
+const BF_FEATS = ['cat', 'horns', 'antenna', 'band', 'mask', 'cap', 'bow', 'glasses', 'spots', 'stripes', 'teeth', 'beak', 'crest', 'leafy', 'gloves', 'tusks', 'flat', 'gem'];
+{ let n = 0; for(const [r, names] of Object.entries(BF_NAMES)) names.forEach((name, i) => { n++; const low = name.toLowerCase(); let col = null; for(const [re, c] of BF_COL) if(new RegExp(re).test(low)){ col = c; break; } if(col === null) col = [0xffd23f, 0x5cbf4a, 0xff8ad8, 0x3a7bff][n % 4];
+  const f = ['nana'], h = (n * 7919) % 97; f.push(BF_FEATS[h % BF_FEATS.length]); if(h % 3 === 0) f.push(BF_FEATS[(h * 3 + 5) % BF_FEATS.length]);
+  if(/knight|titan|captain/.test(low)) f.push('helmet'); if(/pirate/.test(low)) f.push('tophat'); if(/wizard|mage/.test(low)) f.push('witch'); if(/ninja/.test(low)) f.push('mask'); if(/dragon/.test(low)) f.push('horns', 'spikes'); if(/bat|phoenix|unicorn|toucan/.test(low)) f.push('wings'); if(/unicorn/.test(low)) f.push('gem');
+  if(/diamond|ruby|emerald|sapphire|topaz|amethyst|pearl|jade|opal|crystal/.test(low)) f.push('metal', 'gem'); if(/golden|silver|bronze/.test(low)) f.push('metal', 'crown'); if(/ghost|shadow|void|glitch|crystal/.test(low)) f.push('trans');
+  if(r === 'b3') f.push(h % 2 ? 'stars' : 'glow'); if(r === 'b4') f.push('glow'); if(r === 'b5') f.push('glow', 'stars', 'halo'); if(r === 'b6') f.push('glow', 'trans'); if(r === 'b7') f.push('glow', 'stars', 'trans', 'crown'); if(r === 'bgod') f.push('crown', 'halo', 'glow', 'stars', 'wings');
+  const c2 = r === 'bgod' || r === 'b4' ? 0xffd23f : r === 'b5' ? 0xff9af0 : r === 'b6' ? 0x9a5cff : r === 'b7' ? 0x9ff0ff : [0xffd23f, 0xff4a4a, 0x3a7bff, 0xffffff, 0x1c1c22][h % 5];
+  GEN_PETS['bf:' + low.replace(/[^a-z]+/g, '')] = [name.toUpperCase(), r === 'bgod' ? 0xffe14d : col, c2, [...new Set(f)].join(' '), r]; }); }
+function rollBFPet(){ let r = Math.random() * 100; for(const [k, v] of Object.entries(BF_RAR)){ r -= v[2]; if(r <= 0) return pick1(genPetsOf('bf:', k)); } return pick1(genPetsOf('bf:', 'b1')); }
+
+// ---------- teams (multiplayer) ----------
+const TEAMS = [null, 'red', 'blue', 'green', 'yellow'], TEAM_COL = { red: '#e03a3a', blue: '#3a7bff', green: '#3acf4a', yellow: '#e0b020' };
+state.team = null;
+function teamOf(id){ if(id === NET.myId) return state.team; const a = avatars.get(id); return a && a.look ? a.look.team || null : null; }
+function isTeammate(id){ return !!state.team && teamOf(id) === state.team; }
+function teamsLeft(ids){ const keys = new Set([...ids].map(id => teamOf(id) || 'solo:' + id)); return keys.size; }
+function teamMark(ud, team){ if(!ud.crown) return; if(!ud.teamRing){ const r = new THREE.Mesh(new THREE.TorusGeometry(.32, .035, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffffff })); r.rotation.x = Math.PI / 2; r.position.y = .85; ud.crown.parent.add(r); ud.teamRing = r; } ud.teamRing.visible = !!team; if(team) ud.teamRing.material.color.set(TEAM_COL[team]); }
+// host: end a team match when one team (or one player) is left
+function hostTeamOut(setName, from, endMsg){ const S = NET[setName]; if(!S) return; S.delete(from); if(teamsLeft(S) <= 1){ const w = [...S]; NET[setName] = null; broadcast(Object.assign(endMsg, { winner: w[0] || null, winners: w })); } }
+function iWon(msg){ return (msg.winners || [msg.winner]).includes(NET.myId); }
+
+// ---------- BANANA FIGHT ----------
+let bfRound = null; const bfBots = [], bfShots = []; const BF_NAMES_BOT = ['Nana', 'Chunky', 'Slip', 'Bunchy', 'Peelz', 'Mushy', 'Yello'];
+const bfNanaMat = toon(0xffd23f, { emissive: 0x3a2a00 });
+function bfSpot(r){ const m = MAPS.bf; for(let i = 0; i < 30; i++){ const p = new V3(rnd(m.x1 + 4, m.x2 - 4), 0, rnd(m.z2 + 4, m.z1 - 4)); if(r && Math.hypot(p.x - 1735, p.z + 95) > r) continue; if(!inside(new V3(p.x, .6, p.z), .5)) return p; } return new V3(1735, 0, -60); }
+function bfStart(){ if(bfRound || colRound || brRound || infRound || mpRound || (NET.round && NET.round.active)){ sfx.nope(); showMsg('Finish the other round first!', 2); return; }
+  if(inRoom()){ if(NET.role !== 'host'){ sfx.nope(); showMsg('Only the host can start Banana Fight', 2); return; } if(playerCount() < 2){ sfx.nope(); showMsg('You need 2 players in the room (or play solo with no room)', 2.5); return; } NET.bfAlive = new Set(NET.players.keys()); broadcast({ t: 'bf', on: 1 }); return; }
+  bfLocal({ on: 1, solo: true }); }
+function bfLocal(msg){ if(msg.on){ bfRound = { solo: !!msg.solo, out: false, nanaT: 0 }; state.bfHp = 5; state.bfStash = [prof.holdL, prof.holdR]; prof.holdL = null; prof.holdR = null; refreshLooks(); sendLook && sendLook();
+    tpTo(bfSpot()); vel.set(0, 0, 0); state.invuln = 2; for(let i = 0; i < 30; i++) bfDropNana(); bfBots.forEach(b => scene.remove(b.mesh)); bfBots.length = 0;
+    if(bfRound.solo) for(let i = 0; i < 7; i++){ const mesh = makeMonkey({ fur: BOT_FURS[(i + 4) % BOT_FURS.length], face: 0xe8c9a0, scale: 1 }); mesh.position.copy(bfSpot()); scene.add(mesh); bfBots.push({ mesh, name: BF_NAMES_BOT[i], hp: 5, alive: true, cool: rnd(2, 4), target: null, think: 0, strafe: Math.random() < .5 ? 1 : -1 }); }
+    sfx.reveal(); showMsg('BANANA FIGHT! Grab bananas off the ground and THROW them (click / F on a computer). 5 hearts. Last monke standing WINS!', 4.5); hudKey = ''; return; }
+  if(iWon(msg) || msg.winner === 'me') bfWin(); else if(bfRound && !bfRound.out) showMsg((msg.winner ? nameOf(msg.winner) + (msg.winners && msg.winners.length > 1 ? "'s team" : '') : 'Nobody') + ' won the Banana Fight!', 3.5); bfEnd(); }
+function bfDropNana(){ const p = bfSpot(); p.y = .3; const it = spawnLoose('weapon', 'banana', p, new V3(0, 0, 0), null, false); if(it) it.bf = true; }
+function bfEnd(){ if(!bfRound) return; bfRound = null; bfBots.forEach(b => scene.remove(b.mesh)); bfBots.length = 0; bfShots.forEach(s => scene.remove(s.mesh)); bfShots.length = 0; for(const it of [...loose]) if(it.bf) removeLoose(it);
+  if(state.bfStash){ prof.holdL = state.bfStash[0]; prof.holdR = state.bfStash[1]; state.bfStash = null; refreshLooks(); sendLook && sendLook(); } setTimeout(() => tpTo(spawnPos()), 2500); hudKey = ''; }
+function bfWin(){ prof.bfWins = (prof.bfWins || 0) + 1; addBananas(1e6); saveProf(); drawBadgeBoard && drawBadgeBoard(); showTokenBanner('BANANA FIGHT CHAMPION', 'last monke standing  ·  +1,000,000 bananas  ·  BANANA BRAWLER badge', 'YOU ARE THE'); sfx.win(); }
+function bfAlive(){ return bfBots.filter(b => b.alive).length + (bfRound && !bfRound.out ? 1 : 0); }
+function bfHurt(d, by){ if(!bfRound || bfRound.out || state.invuln > 0) return; if(petShieldBlock(by)){ state.invuln = 1.2; return; } state.bfHp -= d; state.invuln = .6; state.flashT = .3; sfx.ouch(); hands.forEach(h => buzz(h, .8, 120)); hudKey = '';
+  if(state.bfHp <= 0){ bfRound.out = true; bananaBurst(getHead().clone(), true); showMsg('SPLAT! You got knocked out by ' + (typeof by === 'string' && by.startsWith('bb') ? BF_NAMES_BOT[+by.slice(2)] : nameOf(by)) + '! You got #' + (bfAlive() + 1), 3.5);
+    if(bfRound.solo) setTimeout(() => bfEnd(), 1500); else sendHost({ t: 'bfOut' }); } else showMsg('SPLAT! ' + state.bfHp + ' hearts left', 1); }
+function bfBotHurt(b, d){ if(!b.alive) return; b.hp -= d; const fm = b.mesh.userData.furM; if(fm && fm.emissive) fm.emissive.setScalar(.5); setTimeout(() => { if(fm && fm.emissive) fm.emissive.setScalar(0); }, 150);
+  if(b.hp <= 0){ b.alive = false; b.mesh.visible = false; const p = b.mesh.position.clone(); p.y += 1; bananaBurst(p, true); showMsg('You knocked out ' + b.name + '! ' + bfAlive() + ' left', 1.8); if(bfAlive() <= 1 && bfRound && !bfRound.out) bfLocal({ on: 0, winner: 'me' }); } }
+function bfThrowDesk(){ if(!bfRound || bfRound.out) return; const side = prof.holdR === 'banana' ? 'holdR' : prof.holdL === 'banana' ? 'holdL' : null; if(!side){ showMsg('Grab a banana off the ground first!', 1.2); return; }
+  prof[side] = null; refreshLooks(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); const p = getHead().clone().addScaledVector(f, .6); p.y -= .15; throwWeapon('banana', p, f.multiplyScalar(17).add(new V3(0, 2.2, 0)).add(vel)); }
+addEventListener('mousedown', e => { if(e.button === 0 && state.mode === 'desk' && bfRound && document.pointerLockElement) bfThrowDesk(); });
+addEventListener('keydown', e => { if(e.code === 'KeyF' && !e.repeat && state.mode === 'desk' && bfRound) bfThrowDesk(); });
+function bfBotThrow(b, tp){ const from = b.mesh.position.clone(); from.y += 1.5; const dist = Math.hypot(tp.x - from.x, tp.z - from.z); const sp = 14, t = Math.max(.2, dist / sp);
+  const v = new V3((tp.x - from.x) / t + rnd(-1.2, 1.2), (tp.y - from.y + 4.9 * t * t) / t + rnd(-.8, .8), (tp.z - from.z) / t + rnd(-1.2, 1.2)); const mesh = new THREE.Mesh(G.cyl6, bfNanaMat); mesh.scale.set(.06, .2, .06); mesh.position.copy(from); scene.add(mesh); bfShots.push({ mesh, v, owner: b, life: 3 }); sfx.slash(); }
+function bfTick(dt, t){ if(!bfRound) return; const head = getHead();
+  if(!bfRound.out && ((prof.holdL && prof.holdL !== 'banana') || (prof.holdR && prof.holdR !== 'banana'))){ if(prof.holdL !== 'banana') prof.holdL = null; if(prof.holdR !== 'banana') prof.holdR = null; refreshLooks(); showMsg('BANANAS ONLY in Banana Fight!', 1.5); }
+  // keep bananas on the ground
+  bfRound.nanaT -= dt; if(bfRound.nanaT <= 0){ bfRound.nanaT = 2; if(loose.filter(it => it.bf).length < 26) bfDropNana(); }
+  // computer: walk over a banana to pick it up
+  if(state.mode === 'desk' && !bfRound.out && prof.holdR !== 'banana'){ for(const it of loose){ if(!it.bf || it.thrown) continue; if(Math.hypot(it.g.position.x - head.x, it.g.position.z - head.z) < 1.2){ removeLoose(it); prof.holdR = 'banana'; refreshLooks(); sfx.click(); break; } } }
+  // bot bananas in the air
+  for(const s of [...bfShots]){ s.life -= dt; s.v.y -= 9.8 * dt; s.mesh.position.addScaledVector(s.v, dt); s.mesh.rotation.x += dt * 12; const p = s.mesh.position; let done = s.life <= 0 || p.y < .05 || inside(p, .05);
+    if(!done && !bfRound.out){ const body = head.clone(); body.y -= .6; if(p.distanceTo(head) < .45 || p.distanceTo(body) < .5){ bfHurt(1, 'bb' + bfBots.indexOf(s.owner)); done = true; } }
+    if(!done) for(const b of bfBots){ if(!b.alive || b === s.owner) continue; const q = b.mesh.position; if(Math.hypot(p.x - q.x, p.z - q.z) < .5 && p.y > q.y + .2 && p.y < q.y + 2){ b.hp -= 1; if(b.hp <= 0){ b.alive = false; b.mesh.visible = false; const bp = q.clone(); bp.y += 1; bananaBurst(bp, true); showMsg(s.owner.name + ' knocked out ' + b.name + '! ' + bfAlive() + ' left', 1.5); } done = true; break; } }
+    if(done){ bananaBurst(p.clone(), false); scene.remove(s.mesh); bfShots.splice(bfShots.indexOf(s), 1); } }
+  // bots
+  for(const b of bfBots){ if(!b.alive) continue; b.cool -= dt; b.think -= dt; const bp = b.mesh.position;
+    if(b.think <= 0){ b.think = rnd(.8, 1.6); const opts = bfBots.filter(o => o !== b && o.alive).map(o => ({ p: o.mesh.position, o })); if(!bfRound.out) opts.push({ p: new V3(head.x, 0, head.z), me: true }); let best = null, bd = 1e9; for(const o of opts){ const d = o.p.distanceTo(bp) * (o.me ? .75 : 1); if(d < bd){ bd = d; best = o; } } b.target = best; if(Math.random() < .3) b.strafe *= -1; }
+    if(!b.target) continue; const tp = b.target.me ? head.clone() : b.target.o.alive ? b.target.o.mesh.position.clone().add(new V3(0, 1.3, 0)) : null; if(!tp){ b.think = 0; continue; }
+    const dir = new V3(tp.x - bp.x, 0, tp.z - bp.z); const dist = dir.length(); dir.normalize(); b.mesh.rotation.y = Math.atan2(dir.x, dir.z);
+    const want = dist > 11 ? dir : dist < 5 ? dir.clone().negate() : new V3(-dir.z * b.strafe, 0, dir.x * b.strafe); const np = bp.clone().addScaledVector(want, 2.6 * dt); if(!inside(new V3(np.x, .6, np.z), .35)) bp.copy(np); else b.strafe *= -1;
+    if(b.cool <= 0 && dist < 17){ b.cool = rnd(1.4, 2.6); bfBotThrow(b, tp); } }
+  if(bfRound && bfRound.solo && !bfRound.out && bfAlive() <= 1) bfLocal({ on: 0, winner: 'me' }); }
+
+// ---------- Be the Monster: 1-3 monsters, solo bot monsters, play as a monkey ----------
+let voteMons = 1, voteRole = 'monster'; const botMons = [];
+function monsOf(r){ return r ? (r.monsters || [r.monster]) : []; }
+function isMonId(id){ return !!mpRound && monsOf(mpRound).includes(id); }
+function spawnBotMons(n, near){ botMons.forEach(m => scene.remove(m.mesh)); botMons.length = 0; for(let i = 0; i < n; i++){ const k = pick1(MON_PET_KEYS.filter(k => !['tall', 'twisted', 'block', 'blade'].includes(k))); let mesh = null; try { mesh = MON[k].make(false, false); } catch(e){ mesh = null; } if(!mesh) mesh = makeMonkey({ fur: 0x8a1a1a }); mesh.position.copy(near).add(new V3(rnd(-2, 2), 0, rnd(-2, 2))); scene.add(mesh); botMons.push({ mesh, kind: k, think: 0, target: null }); } }
+function nearestBotMon(bp){ let best = null, bd = 1e9; for(const m of botMons){ const d = Math.hypot(m.mesh.position.x - bp.x, m.mesh.position.z - bp.y); if(d < bd){ bd = d; best = m; } } return best ? new V2(best.mesh.position.x, best.mesh.position.z) : null; }
+function botThreat(bp, me){ if(state.play === 'btmrun'){ return nearestBotMon(bp) || new V2(9999, 9999); } return me; }
+function botMonTick(dt, t){ if(!botMons.length || (state.play !== 'monster' && state.play !== 'btmrun') || mpRound) return; const head = getHead();
+  for(const m of botMons){ m.think -= dt; if(m.think <= 0){ m.think = .7; let best = null, bd = 1e9; for(const b of bots){ if(!b.alive) continue; const d = b.mesh.position.distanceTo(m.mesh.position); if(d < bd){ bd = d; best = b; } } if(state.play === 'btmrun' && !state.btmOut){ const d = Math.hypot(head.x - m.mesh.position.x, head.z - m.mesh.position.z) * .8; if(d < bd){ bd = d; best = 'me'; } } m.target = best; }
+    if(!m.target) continue; const goal = m.target === 'me' ? new V2(head.x, head.z) : new V2(m.target.mesh.position.x, m.target.mesh.position.z); moveWalker(m.mesh, goal, 3.7, dt); try { animateMonkey(m.mesh, dt, t + m.mesh.id, 10); } catch(e){}
+    const mp = new V2(m.mesh.position.x, m.mesh.position.z); if(mp.distanceTo(goal) < 1.1){
+      if(m.target === 'me'){ state.btmOut = true; sfx.ouch(); bananaBurst(head.clone(), true); endMonsterMode(false, 'caught'); return; }
+      const b = m.target; if(b.alive){ b.alive = false; b.mesh.visible = false; const p = b.mesh.position.clone(); p.y += .9; bananaBurst(p); state.btmCaught++; m.think = 0; showMsg((state.play === 'monster' ? 'Your monster buddy caught ' : 'A monster caught ') + 'a monke! ' + bots.filter(x => x.alive).length + ' left', 1.4); if(state.play === 'monster' && state.btmCaught >= bots.length){ endMonsterMode(true); return; } } } } }
+
+// ---------- voice changer in Be the Monster: monsters = deep voice, monkeys = tiny kid voice ----------
+function makePitchShifter(ctx){ const sr = ctx.sampleRate, delayTime = .1, fadeTime = .05, bufferTime = .1;
+  const mk = (fn) => { const l1 = bufferTime * sr, l2 = (bufferTime - 2 * fadeTime) * sr, len = Math.floor(l1 + l2); const b = ctx.createBuffer(1, len, sr); const p = b.getChannelData(0); for(let i = 0; i < len; i++) p[i] = i < l1 ? fn(i, l1, len) : 0; return b; };
+  const fadeLen = fadeTime * sr; const fadeBuf = mk((i, l1) => i < fadeLen ? Math.sqrt(i / fadeLen) : i >= l1 - fadeLen ? Math.sqrt(1 - (i - (l1 - fadeLen)) / fadeLen) : 1);
+  const downBuf = mk((i, l1) => i / l1), upBuf = mk((i, l1, len) => (l1 - i) / len);
+  const input = ctx.createGain(), output = ctx.createGain(); const src = b => { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; return s; };
+  const mod1 = src(downBuf), mod2 = src(downBuf), mod3 = src(upBuf), mod4 = src(upBuf), g1 = ctx.createGain(), g2 = ctx.createGain(), g3 = ctx.createGain(), g4 = ctx.createGain(); g3.gain.value = 0; g4.gain.value = 0;
+  const mg1 = ctx.createGain(), mg2 = ctx.createGain(), d1 = ctx.createDelay(), d2 = ctx.createDelay(); mod1.connect(g1); mod2.connect(g2); mod3.connect(g3); mod4.connect(g4); g1.connect(mg1); g3.connect(mg1); g2.connect(mg2); g4.connect(mg2); mg1.connect(d1.delayTime); mg2.connect(d2.delayTime);
+  const f1 = src(fadeBuf), f2 = src(fadeBuf), mix1 = ctx.createGain(), mix2 = ctx.createGain(); mix1.gain.value = 0; mix2.gain.value = 0; f1.connect(mix1.gain); f2.connect(mix2.gain);
+  input.connect(d1); input.connect(d2); d1.connect(mix1); d2.connect(mix2); mix1.connect(output); mix2.connect(output);
+  const t0 = ctx.currentTime + .05, t2 = t0 + bufferTime - fadeTime; mod1.start(t0); mod2.start(t2); mod3.start(t0); mod4.start(t2); f1.start(t0); f2.start(t2);
+  return { input, output, set(mult){ const up = mult > 0; g1.gain.value = up ? 0 : 1; g2.gain.value = up ? 0 : 1; g3.gain.value = up ? 1 : 0; g4.gain.value = up ? 1 : 0; const dt = .5 * delayTime * Math.abs(mult); mg1.gain.setTargetAtTime(dt, 0, .01); mg2.gain.setTargetAtTime(dt, 0, .01); } }; }
+function voiceFxTick(){ if(!ac) return; for(const a of avatars.values()){ const v = a.voice; if(!v || !v.ps) continue; const want = mpRound ? (isMonId(a.id) ? 'deep' : 'kid') : 'none'; if(v.fx === want) continue; v.fx = want;
+  if(want === 'none'){ v.dry.gain.value = 1; v.wet.gain.value = 0; } else { v.ps.set(want === 'deep' ? -.75 : .7); v.dry.gain.value = 0; v.wet.gain.value = want === 'deep' ? 1.5 : 1.1; } } }
+
+// ---------- per-frame ----------
+function part5Tick(dt, t){ bfTick(dt, t); botMonTick(dt, t); voiceFxTick(); }
 
 // ---------- toxic waste traps ----------
 const traps = [];
@@ -2979,7 +3128,7 @@ function updateShots(dt, head){
     const p = s.mesh.position;
     if(inside(p, .02)){ s.life = 0; }
     else if(s.enemy){ if(state.invuln <= 0 && state.scareT <= 0 && p.distanceTo(head) < .5){ s.life = 0; playerHit(s.from || 'banana', p.clone().addScaledVector(s.vel, -.2)); } }
-    else if(s.gun && !s.relayed){ if(pvpRound) pvpShot(s, p); if((mpRound && mpRound.monster !== NET.myId) || brRound){ if(playerAttackAt(p, .3, s.dmg && s.dmg > 3 ? 2 : 1, { chasers: false })) s.life = 0; } for(const c of chasers){ if(!c.mesh.visible || c.dead) continue; const sc = c.mesh.scale.x; const q = c.mesh.position;
+    else if(s.gun && !s.relayed){ if(pvpRound) pvpShot(s, p); if((mpRound && !isMonId(NET.myId)) || brRound){ if(playerAttackAt(p, .3, s.dmg && s.dmg > 3 ? 2 : 1, { chasers: false })) s.life = 0; } for(const c of chasers){ if(!c.mesh.visible || c.dead) continue; const sc = c.mesh.scale.x; const q = c.mesh.position;
         if(Math.hypot(p.x - q.x, p.z - q.z) < .55 * sc + .1 && p.y > q.y && p.y < q.y + 2.1 * sc){ const d = new V2(s.vel.x, s.vel.z).normalize(); hitMonster(c, d.x, d.y, false, s.dmg || 1); s.life = 0; break; } } }
     else if(!s.relayed){ const list = mpRound ? (state.play === 'monster' ? remoteTargets() : []) : state.play === 'monster' ? bots : state.play === 'sandbox' ? practice : [];
       for(const tg of list){ if(!tg.alive) continue; const sc = tg.mesh.scale.x; const q = tg.mesh.position; if(Math.hypot(p.x - q.x, p.z - q.z) < .5 * sc + .3 && p.y > q.y - .1 && p.y < q.y + 2 * sc + .15){ s.life = 0; bananaBurst(p.clone(), false); if(s.block){ tg.stunT = 2.5; showMsg('BONK! Now grab it and PULL!', 1.2); } break; } } }
@@ -3127,7 +3276,7 @@ function holdingLegacySword(){ return (itemUnlocked('lsword') && (prof.holdL ===
 function legacyDmg(c){ return Math.ceil((c.maxHp || 3) / 2); }
 function holdingBan(){ return hasBan() && (prof.holdL === 'banhammer' || prof.holdR === 'banhammer'); }
 function swordCheck(dt){
-  if(!holdingSword() || state.form || (mpRound && mpRound.monster === NET.myId)) return;
+  if(!holdingSword() || state.form || isMonId(NET.myId)) return;
   if(state.mode === 'vr'){
     for(const h of hands){ if(!h.side) continue; const item = h.side === 'left' ? prof.holdL : prof.holdR; const base = h.aim.getWorldPosition(new V3());
       const sp = h.prevAim ? base.distanceTo(h.prevAim) / Math.max(dt, 1e-3) : 0; h.prevAim = base.clone(); if((item !== 'sword' && item !== 'banhammer' && item !== 'lsword' && item !== 'dsword') || sp < 1.3) continue; if(pvpRound) pvpMelee(base, h); else if(brRound || mpRound) meleeAttack(base, h); const ban = item === 'banhammer', angel = item === 'lsword' || item === 'dsword';
@@ -3150,7 +3299,7 @@ function deskSwing(){
 let deskSwingT = 0;
 const SCARES = { twisted: scareTwisted, blade: scareBlade, santa: scareSanta, tall: scareTall, devil: scareDevil, dream: scareDream, toxicm: scareToxicm, golden: scareGolden, water: scareWater, hacker: scareHacker, lava: scareLava, biter: scareBiter, mimic: scareMimic, banana: scareBanana, kebab: scareKebab, smasher: scareSmasher };
 function infHeartsOn(){ return !!(prof.owner && prof.infHearts); }
-function playerHit(kind, from){ if(colRound){ if(!colRound.out) colHurt(1, kind); return; } if(state.play === 'runner' && !brRound) roamDrop(); if(brRound){ if(!brRound.out) brHurt(1, kind); return; }
+function playerHit(kind, from){ if(bfRound){ if(!bfRound.out) bfHurt(1, kind); return; } if(colRound){ if(!colRound.out) colHurt(1, kind); return; } if(state.play === 'runner' && !brRound) roamDrop(); if(brRound){ if(!brRound.out) brHurt(1, kind); return; }
   if(state.invuln > 0 || state.scareT > 0) return;
   if(petShieldBlock(kind)){ state.invuln = 2.5; return; }
   if(state.lives > 1 || infHeartsOn()){
@@ -3187,7 +3336,7 @@ let mpRound = null;let infRound = null; // { tagged: Set, time } on every client
 function infMe(){ return !!(infRound && infRound.tagged.has(infRound.solo ? 'me' : NET.myId)); }
 // ----- SOLO infection: you + bot monkeys (only when you are not in a room) -----
 const INF_BOT_NAMES = ['Coco', 'Peel', 'Mango', 'Bongo', 'Nana', 'Kiwi'];
-function startSoloInfection(){ if(inRoom() || infRound || state.play === 'monster'){ sfx.nope(); return; } if(state.play === 'sandbox') endSandbox(false); state.form = null; state.disguised = false;
+function startSoloInfection(){ if(inRoom() || infRound || state.play === 'monster' || state.play === 'btmrun'){ sfx.nope(); return; } if(state.play === 'sandbox') endSandbox(false); state.form = null; state.disguised = false;
   const ids = ['me', ...bots.map((b, i) => 'b' + i)]; const first = ids[Math.floor(Math.random() * ids.length)];
   infRound = { solo: true, tagged: new Set([first]), time: 180, pair: {} }; setNodes(MAPS.forest.nodes);
   const spots = NODES.slice(1).sort(() => Math.random() - .5);
@@ -3265,7 +3414,7 @@ function playerCount(){ return NET.players.size; }
 function nameOf(id){ const p = NET.players.get(id); return p ? p.name : 'Monke'; }
 function hasBan(){ return !!(prof.owner || prof.banHammer); }
 function banSkinOn(){ return hasBan() && !!prof.banSkin; }
-function myLook(){ return { bcrown: !!(prof.royalBlue && prof.bcrownOn), crown: !!(prof.crown && prof.crownOn !== false), pab: prof.petOn ? petAbs(prof.petOn) : [], rp: state.ripped && (state.ripped[0] || state.ripped[1]) ? state.ripped : null, bd: myBadges(), bh: banSkinOn(), bn: hasBan(), fur: prof.rainbow ? 'rainbow' : prof.fur, suit: prof.suit, hat: !!prof.hat, bob: !!(prof.mommy && prof.bob), fx: prof.furFx || null, glow: !!prof.glow, pet: prof.petOn && prof.pets[prof.petOn] ? prof.petOn : null, hl: infMe() ? null : prof.holdL, hr: infMe() ? null : prof.holdR, form: infMe() ? 'lava' : state.form, disg: state.disguised, tox: isToxic(state.form || 'monke'), sk: skinOf(state.form || 'monke') }; }
+function myLook(){ return { team: state.team, bcrown: !!(prof.royalBlue && prof.bcrownOn), crown: !!(prof.crown && prof.crownOn !== false), pab: prof.petOn ? petAbs(prof.petOn) : [], rp: state.ripped && (state.ripped[0] || state.ripped[1]) ? state.ripped : null, bd: myBadges(), bh: banSkinOn(), bn: hasBan(), fur: prof.rainbow ? 'rainbow' : prof.fur, suit: prof.suit, hat: !!prof.hat, bob: !!(prof.mommy && prof.bob), fx: prof.furFx || null, glow: !!prof.glow, pet: prof.petOn && prof.pets[prof.petOn] ? prof.petOn : null, hl: infMe() ? null : prof.holdL, hr: infMe() ? null : prof.holdR, form: infMe() ? 'lava' : state.form, disg: state.disguised, tox: isToxic(state.form || 'monke'), sk: skinOf(state.form || 'monke') }; }
 async function getMic(){
   if(!uiVoice) return null;
   try{ return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
@@ -3286,7 +3435,7 @@ async function hostRoom(){
       if(NET.players.size >= 6){ conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return; }
       NET.conns.set(conn.peer, conn);
       conn.on('data', msg => { if(NET.players.has(conn.peer) || msg.t === 'hello') handleHostMsg(conn.peer, msg); });
-      conn.on('close', () => { NET.conns.delete(conn.peer); if(NET.pending.delete(conn.peer)) renderPanel(); const p = NET.players.get(conn.peer); NET.players.delete(conn.peer); if(p) broadcast({ t: 'left', id: conn.peer, name: p.name }); broadcast(rosterMsg()); infLeft(conn.peer); if(NET.round && NET.round.active){ if(conn.peer === NET.round.monster) endRound(false); else checkRoundEnd(); } });
+      conn.on('close', () => { NET.conns.delete(conn.peer); if(NET.pending.delete(conn.peer)) renderPanel(); const p = NET.players.get(conn.peer); NET.players.delete(conn.peer); if(p) broadcast({ t: 'left', id: conn.peer, name: p.name }); broadcast(rosterMsg()); infLeft(conn.peer); if(NET.round && NET.round.active){ if(monsOf(NET.round).includes(conn.peer)){ NET.round.monsters = monsOf(NET.round).filter(x => x !== conn.peer); if(!NET.round.monsters.length) endRound(false); } else { NET.round.alive.delete(conn.peer); checkRoundEnd(); } } });
     });
   });
   peer.on('call', answerCall);
@@ -3343,8 +3492,8 @@ function handleHostMsg(from, msg){
   else if(msg.t === 'infStart'){ if(from === NET.myId) startInfection(); }
   else if(msg.t === 'ban'){ if(canBanId(from) && NET.players.has(msg.id)) hostBan(msg.id); }
   else if(msg.t === 'banlist'){ if(canBanId(from) && Array.isArray(msg.devs)){ msg.devs.slice(0, 200).forEach(d => NET.banDevs.add(String(d))); for(const [id, p] of NET.players) if(p.dev && NET.banDevs.has(p.dev)) hostBan(id); } }
-  else if(msg.t === 'monHit'){ const r = NET.round; if(r && r.active && from !== r.monster){ r.monHp = (r.monHp ?? 12) - Math.min(3, +msg.d || 1); broadcast({ t: 'monHp', hp: r.monHp }); if(r.monHp <= 0) endRound(false, true); } }
-  else if(msg.t === 'brOut'){ if(NET.brAlive){ NET.brAlive.delete(from); if(NET.brAlive.size <= 1){ const w = [...NET.brAlive][0] || null; NET.brAlive = null; broadcast({ t: 'br', on: 0, winner: w }); } } }
+  else if(msg.t === 'monHit'){ const r = NET.round; if(r && r.active && !monsOf(r).includes(from)){ r.monHp = (r.monHp ?? 12) - Math.min(3, +msg.d || 1); broadcast({ t: 'monHp', hp: r.monHp }); if(r.monHp <= 0) endRound(false, true); } }
+  else if(msg.t === 'brOut'){ hostTeamOut('brAlive', from, { t: 'br', on: 0 }); }
   else if(msg.t === 'mgrab' || msg.t === 'mrelease' || msg.t === 'mrip'){ const to = String(msg.to); const m2 = Object.assign({}, msg, { by: from }); if(to === NET.myId) handleClientMsg(m2, true); else { const c = NET.conns.get(to); if(c && c.open) c.send(m2); } }
   else if(msg.t === 'loose'){ looseNet(msg, from); }
   else if(msg.t === 'pvpHit'){ const to = String(msg.to); const m2 = { t: 'pvpHurt', by: from, d: Math.min(2, +msg.d || 1) }; if(to === NET.myId) handleClientMsg(m2, true); else { const c = NET.conns.get(to); if(c && c.open) c.send(m2); } }
@@ -3357,9 +3506,10 @@ function handleHostMsg(from, msg){
   else if(msg.t === 'door'){ if(doorCooldown <= 0){ doorCooldown = 1; door.target = door.target ? 0 : 1; } }
   else if(msg.t === 'caught'){ const c = chasers.find(c => c.kind === msg.kind); if(c){ c.mesh.position.copy(c.spawn); c.throwT = D.throwT; if(c.kind === 'mimic'){ c.revealed = false; c.mesh.userData.setReveal(false); } } }
   else if(msg.t === 'portal'){ if((!NET.round || !NET.round.active) && !(NET.inf && NET.inf.active)){ if(NET.players.size >= 2 && !NET.vote){ NET.vote = { until: performance.now() + 10500, votes: {} }; broadcast({ t: 'mvote', time: 10 }); } } }
-  else if(msg.t === 'colOut'){ if(NET.colAlive){ NET.colAlive.delete(from); if(NET.colAlive.size <= 1){ const w = [...NET.colAlive][0] || null; NET.colAlive = null; broadcast({ t: 'col', on: 0, winner: w }); } } }
-  else if(msg.t === 'vote'){ if(NET.vote){ NET.vote.votes[from] = String(msg.map); const c = {}; Object.values(NET.vote.votes).forEach(k => c[k] = (c[k] || 0) + 1); broadcast({ t: 'vcount', counts: c }); } }
-  else if(msg.t === 'pull'){ const r = NET.round; if(r && r.active && from === r.monster && r.alive.has(msg.id)){ r.alive.delete(msg.id); r.caught++; broadcast({ t: 'pulled', id: msg.id, by: from }); checkRoundEnd(); } }
+  else if(msg.t === 'colOut'){ hostTeamOut('colAlive', from, { t: 'col', on: 0 }); }
+  else if(msg.t === 'bfOut'){ hostTeamOut('bfAlive', from, { t: 'bf', on: 0 }); }
+  else if(msg.t === 'vote'){ if(NET.vote){ NET.vote.votes[from] = { map: String(msg.map), mons: Math.max(1, Math.min(3, +msg.mons || 1)) }; const c = {}; Object.values(NET.vote.votes).forEach(v => c[v.map] = (c[v.map] || 0) + 1); broadcast({ t: 'vcount', counts: c }); } }
+  else if(msg.t === 'pull'){ const r = NET.round; if(r && r.active && monsOf(r).includes(from) && r.alive.has(msg.id)){ r.alive.delete(msg.id); r.caught++; broadcast({ t: 'pulled', id: msg.id, by: from }); checkRoundEnd(); } }
   else if(msg.t === 'pshot'){ for(const [id, c] of NET.conns) if(id !== from && c.open) c.send(msg); if(from !== NET.myId) handleClientMsg(msg, true); }
 }
 function approveJoin(id, yes){
@@ -3368,13 +3518,14 @@ function approveJoin(id, yes){
   else { if(cn){ cn.send({ t: 'denied' }); setTimeout(() => { try{ cn.close(); }catch(e){} }, 300); } sfx.click(); showMsg('Said no to ' + p.name, 1.6); }
   renderPanel(); showApproval();
 }
-function startRound(monster, form, map){
-  const alive = new Set([...NET.players.keys()].filter(id => id !== monster));
-  NET.round = { active: true, monster, form: form === 'self' ? 'self' : MON[form] ? form : 'lava', time: 120, alive, caught: 0, total: alive.size, monHp: 12 };
-  NET.round.map = MAPS[map] ? map : null; broadcast({ t: 'round', on: 1, monster, form: NET.round.form, map: NET.round.map });
+function startRound(monster, form, map, count){
+  const all = [...NET.players.keys()]; const monsters = [monster, ...all.filter(id => id !== monster).sort(() => Math.random() - .5)].slice(0, Math.max(1, Math.min(count || 1, all.length - 1)));
+  const alive = new Set(all.filter(id => !monsters.includes(id)));
+  NET.round = { active: true, monster, monsters, form: form === 'self' ? 'self' : MON[form] ? form : 'lava', time: 120, alive, caught: 0, total: alive.size, monHp: 12 * monsters.length };
+  NET.round.map = MAPS[map] ? map : null; broadcast({ t: 'round', on: 1, monster, monsters, form: NET.round.form, map: NET.round.map });
 }
 function checkRoundEnd(){ const r = NET.round; if(r && r.active && r.alive.size === 0) endRound(true); }
-function endRound(allCaught, slain){ const r = NET.round; if(!r || !r.active) return; r.active = false; broadcast({ t: 'round', on: 0, monster: r.monster, allCaught, slain: !!slain, survivors: [...r.alive], caught: r.caught }); NET.round = null; }
+function endRound(allCaught, slain){ const r = NET.round; if(!r || !r.active) return; r.active = false; broadcast({ t: 'round', on: 0, monster: r.monster, monsters: monsOf(r), allCaught, slain: !!slain, survivors: [...r.alive], caught: r.caught }); NET.round = null; }
 function hostTick(dt){
   if(NET.round && NET.round.active){ NET.round.time -= dt; if(NET.round.time <= 0) endRound(false); }
   NET.sendT -= dt; if(NET.sendT > 0) return; NET.sendT = 1 / 15;
@@ -3411,6 +3562,7 @@ function handleClientMsg(msg, fromSelf){
   else if(msg.t === 'monHp'){ monHpLocal(msg.hp); }
   else if(msg.t === 'mvote'){ openVote(false, msg.time || 10); }
   else if(msg.t === 'col'){ colLocal(msg); }
+  else if(msg.t === 'bf'){ bfLocal(msg); }
   else if(msg.t === 'vcount'){ voteCounts = msg.counts || {}; refreshButtons(); }
   else if(msg.t === 'br'){ brNet(msg); }
   else if(msg.t === 'loose'){ if(NET.role !== 'host') looseNet(msg); }
@@ -3448,19 +3600,20 @@ function handleClientMsg(msg, fromSelf){
   }
 }
 function startRoundLocal(msg){
-  if(msg.form === 'self') msg.form = msg.monster === NET.myId ? (MON[prof.equipped] && prof.owned.includes(prof.equipped) ? prof.equipped : 'lava') : 'lava';
-  closeVote(); mpRound = { monster: msg.monster, form: msg.form, monHp: 12, map: MAPS[msg.map] ? msg.map : null }; state.mpOut = false; state.lives = 3; state.btmCaught = 0; state.btmTime = 120;
+  const imMon = (msg.monsters || [msg.monster]).includes(NET.myId);
+  if(msg.form === 'self') msg.form = imMon ? (MON[prof.equipped] && prof.owned.includes(prof.equipped) ? prof.equipped : 'lava') : 'lava';
+  closeVote(); mpRound = { monster: msg.monster, monsters: msg.monsters || [msg.monster], form: msg.form, monHp: 12 * (msg.monsters || [1]).length, map: MAPS[msg.map] ? msg.map : null }; state.mpOut = false; state.lives = 3; state.btmCaught = 0; state.btmTime = 120;
   avatars.forEach(a => a.alive = true);
   chasers.forEach(c => c.mesh.visible = false); shots.forEach(s => { s.life = 0; s.mesh.visible = false; });
   hands.forEach(h => h.touching = false); vel.set(0, 0, 0); velHist.length = 0;
-  if(msg.monster === NET.myId){ state.play = 'monster'; state.form = msg.form; state.disguised = false; state.abilityT = 0; state.abilityCool = 0; if(mpRound.map) rig.position.copy(mapSpawn(mpRound.map)); else rig.position.set(0, 0, -17); sfx.transform(); showMsg('YOU are the ' + MON[msg.form].name + '! Catch everyone!', 3); }
-  else { endSandbox(false); state.play = 'runner'; state.form = null; state.carryDiamonds = 0; state.carryScraps = 0; state.carryEmeralds = 0; refreshCarry(); if(mpRound.map) rig.position.copy(mapSpot(mpRound.map)); else rig.position.set(rnd(-4, 4), 0, rnd(-27, -36)); sfx.reveal(); showMsg(nameOf(msg.monster) + ' is the MONSTER! RUN... or FIGHT BACK with weapons and pet powers!', 3.5); }
+  if(imMon){ state.play = 'monster'; state.form = msg.form; state.disguised = false; state.abilityT = 0; state.abilityCool = 0; if(mpRound.map) rig.position.copy(mapSpawn(mpRound.map)); else rig.position.set(0, 0, -17); sfx.transform(); showMsg('YOU are the ' + MON[msg.form].name + '! Catch everyone!', 3); }
+  else { endSandbox(false); state.play = 'runner'; state.form = null; state.carryDiamonds = 0; state.carryScraps = 0; state.carryEmeralds = 0; refreshCarry(); if(mpRound.map) rig.position.copy(mapSpot(mpRound.map)); else rig.position.set(rnd(-4, 4), 0, rnd(-27, -36)); sfx.reveal(); showMsg((msg.monsters || [msg.monster]).map(nameOf).join(' & ') + ((msg.monsters || []).length > 1 ? ' are the MONSTERS!' : ' is the MONSTER!') + ' RUN... or FIGHT BACK!', 3.5); }
   rig.rotation.y = 0; yaw = 0; pitch = 0; refreshLooks(); sendLook();
 }
-function finishRoundLocal(msg){ if(mpRound && mpRound.map) setTimeout(() => { if(!mpRound) tpTo(spawnPos()); }, 150); if(msg.slain){ const me = msg.monster === NET.myId; if(!me) addBananas(2000); setTimeout(() => showMsg(me ? 'The monkeys DEFEATED you!' : 'You DEFEATED the monster! MONKEYS WIN! +2,000', 4), 80); } state.grabbedBy = null; state.frozenAt = null; state.ripped = [false, false]; hands.forEach(h => h.grip.visible = true);
+function finishRoundLocal(msg){ if(mpRound && mpRound.map) setTimeout(() => { if(!mpRound) tpTo(spawnPos()); }, 150); if(msg.slain){ const me = (msg.monsters || [msg.monster]).includes(NET.myId); if(!me) addBananas(2000); setTimeout(() => showMsg(me ? 'The monkeys DEFEATED you!' : 'You DEFEATED the monster! MONKEYS WIN! +2,000', 4), 80); } state.grabbedBy = null; state.frozenAt = null; state.ripped = [false, false]; hands.forEach(h => h.grip.visible = true);
   const wasMonster = state.play === 'monster' && mpRound;
   if(msg){
-    if(msg.monster === NET.myId){ if(msg.allCaught){ addBananas(5000); sfx.win(); showMsg('You caught everyone! +5,000 bananas', 3.2); } else showMsg('Time is up! You caught ' + msg.caught, 3); }
+    if((msg.monsters || [msg.monster]).includes(NET.myId)){ if(msg.allCaught){ addBananas(5000); sfx.win(); showMsg('You caught everyone! +5,000 bananas', 3.2); } else showMsg('Time is up! You caught ' + msg.caught, 3); }
     else if(msg.survivors.includes(NET.myId)){ addBananas(1000); sfx.win(); showMsg('You survived the monster! +1,000 bananas', 3.2); }
     else showMsg('Round over! ' + nameOf(msg.monster) + ' caught ' + msg.caught, 3);
   }
@@ -3548,7 +3701,7 @@ function makeAvatar(id){
     const e = new THREE.Euler().setFromQuaternion(a.q, 'YXZ'); const yawA = e.y;
     root.position.set(a.head.x, a.head.y - 1.5, a.head.z); a.model.rotation.y = yawA + Math.PI;
     a.model.userData.head.rotation.x = -e.x * .6;
-    const ud = a.model.userData; if(ud.hat) ud.hat.visible = kind === 'normal' && !!L.hat; if(ud.bob) ud.bob.visible = kind === 'normal' && !!L.bob; if(ud.crown) ud.crown.visible = !!L.crown && !L.bcrown; if(ud.bcrown) ud.bcrown.visible = !!L.bcrown; const furCol = L.fur === 'rainbow' ? new THREE.Color().setHSL((t * .25) % 1, .8, .55) : null;
+    const ud = a.model.userData; if(ud.hat) ud.hat.visible = kind === 'normal' && !!L.hat; if(ud.bob) ud.bob.visible = kind === 'normal' && !!L.bob; if(ud.crown) ud.crown.visible = !!L.crown && !L.bcrown; if(ud.bcrown) ud.bcrown.visible = !!L.bcrown; teamMark(ud, L.team); const furCol = L.fur === 'rainbow' ? new THREE.Color().setHSL((t * .25) % 1, .8, .55) : null;
     const baseFur = typeof L.fur === 'number' ? L.fur : 0x7a4a2b;
     if(sk === 'legacy'){ a.armM.color.set(0xffd86a); a.handM2.color.set(0xfff3c0); }
     else if(sk === 'devil'){ ud.suit && (ud.suit.visible = kind === 'normal' && !!L.suit); a.armM.color.set(0xc0262f); a.handM2.color.set(0x8a1018); }
@@ -3573,7 +3726,7 @@ function makeAvatar(id){
   return a;
 }
 function removeAvatar(a){ if(a.pet) scene.remove(a.pet); if(a.bubble) scene.remove(a.bubble); scene.remove(a.root); a.arms.forEach(m => scene.remove(m)); a.hs.forEach(m => scene.remove(m)); scene.remove(a.tag); if(a.voice){ try{ a.voice.el.srcObject = null; a.voice.src.disconnect(); }catch(e){} } }
-function remoteTargets(){ return [...avatars.values()].filter(a => a.seen && a.alive && (!NET.round || true)); }
+function remoteTargets(){ return [...avatars.values()].filter(a => a.seen && a.alive && !isMonId(a.id)); }
 
 // ----- voice chat -----
 function answerCall(call){ if(!NET.voice || !NET.stream){ return; } call.answer(NET.stream); hookCall(call); }
@@ -3586,8 +3739,8 @@ function attachVoice(id, stream){
   audio(); const a = avatars.get(id); if(!a || !ac) return;
   const el = new Audio(); el.srcObject = stream; el.muted = true; el.play().catch(() => {});
   const src = ac.createMediaStreamSource(stream); const pan = ac.createPanner(); pan.panningModel = 'HRTF'; pan.distanceModel = 'inverse'; pan.refDistance = 1.5; pan.maxDistance = 40; pan.rolloffFactor = 1;
-  const g = ac.createGain(); g.gain.value = 1.4; src.connect(pan).connect(g).connect(ac.destination);
-  a.voice = { el, src, pan, gain: g }; g.gain.value = a.muted ? 0 : 1.4;
+  const g = ac.createGain(); g.gain.value = 1.4; const dry = ac.createGain(), wet = ac.createGain(); wet.gain.value = 0; let ps = null; try { ps = makePitchShifter(ac); src.connect(ps.input); ps.output.connect(wet); } catch(e){ ps = null; } src.connect(dry); dry.connect(pan); wet.connect(pan); pan.connect(g).connect(ac.destination);
+  a.voice = { el, src, pan, gain: g, dry, wet, ps, fx: 'none' }; g.gain.value = a.muted ? 0 : 1.4;
 }
 function updateVoices(){
   if(!ac) return; const h = getHead(); const q = camera.getWorldQuaternion(new THREE.Quaternion());
@@ -3672,15 +3825,15 @@ const giftGroup = new THREE.Group(); giftGroup.visible = false; scene.add(giftGr
 { const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.2), new THREE.MeshBasicMaterial({ color: 0x15181e, transparent: true, opacity: .92 })); bg.position.set(0, .1, -.02); bg.raycast = () => {}; giftGroup.add(bg); }
 const GIFT_COS = [['suit', 'SUIT'], ['hat', 'BANANA HAT'], ['mod', 'MOD MENU'], ['nana', 'BANANA'], ['tube', 'TEST TUBE']];
 const GIFT_WPN = [['sword', 'DIAMOND SWORD'], ['bomb', 'BANANA BOMB'], ['pistol', 'BANANA PISTOL'], ['rifle', 'BANANA RIFLE'], ['minigun', 'BANANA MINIGUN'], ['tpistol', 'TOXIC PISTOL'], ['banhammer', 'BAN HAMMER'], ['ggun', 'GOLDEN GUN'], ['lsword', 'LEGACY SWORD'], ['lgun', 'LEGACY GUN'], ['dsword', 'DEVIL SWORD'], ['dgun', 'DEVIL GUN'], ['bsmg', 'PEEL SMG'], ['icegun', 'ICE BLASTER'], ['bshotgun', 'BANANA SHOTGUN'], ['bsniper', 'BANANA SNIPER'], ['rocket', 'BANANA ROCKET']];
-function giftList(){ if(giftTab === 'badge') return GIFT_BADGES; if(giftTab === 'pet' && giftRar === 'tag') return Object.entries(TAG_PETS).map(([k, v]) => ['tg:' + k, v]); if(giftTab === 'pet' && giftRar === 'monp') return MON_PET_KEYS.map(k => ['mn:' + k, MON[k].name.toUpperCase()]).concat(genPetsOf('bm:').map(k => [k, GEN_PETS[k][0]])); if(giftTab === 'pet' && giftRar === 'pvp') return genPetsOf('pv:').map(k => [k, GEN_PETS[k][0]]); if(giftTab === 'pet' && giftRar === 'wild') return genPetsOf('wd:').map(k => [k, GEN_PETS[k][0]]); if(giftTab === 'pet' && giftRar === 'br') return [['claude', 'CLAUDE'], ['chest', 'CHEST']].concat(Object.entries(BR_PETS).map(([k, v]) => ['br:' + k, v[0]])); if(giftTab === 'pet') return giftRar === 'c' || giftRar === 'r' || giftRar === 'g' ? FUR_COLORS.map(([n]) => [giftRar + ':' + n, (giftRar === 'r' ? 'GLOWING ' : giftRar === 'g' ? 'GEM ' : '') + n]) : [[giftRar, { epic: 'GALAXY', gold: 'GOLDEN', rainbow: 'RAINBOW', dream: 'CORRUPTED', twisted: 'TWISTED' }[giftRar]]]; if(giftTab === 'mon') return Object.keys(MON).map(k => [k, MON[k].name.toUpperCase()]); if(giftTab === 'skin') return giftStyle === 'legacy' ? [['dream', 'LEGACY DREAM']] : SKIN_KINDS; if(giftTab === 'cos') return GIFT_COS; return GIFT_WPN; }
+function giftList(){ if(giftTab === 'badge') return GIFT_BADGES; if(giftTab === 'pet' && giftRar === 'tag') return Object.entries(TAG_PETS).map(([k, v]) => ['tg:' + k, v]); if(giftTab === 'pet' && giftRar === 'monp') return MON_PET_KEYS.map(k => ['mn:' + k, MON[k].name.toUpperCase()]).concat(genPetsOf('bm:').map(k => [k, GEN_PETS[k][0]])); if(giftTab === 'pet' && giftRar === 'bfp') return genPetsOf('bf:').map(k => [k, GEN_PETS[k][0]]); if(giftTab === 'pet' && giftRar === 'pvp') return genPetsOf('pv:').map(k => [k, GEN_PETS[k][0]]); if(giftTab === 'pet' && giftRar === 'wild') return genPetsOf('wd:').map(k => [k, GEN_PETS[k][0]]); if(giftTab === 'pet' && giftRar === 'br') return [['claude', 'CLAUDE'], ['chest', 'CHEST']].concat(Object.entries(BR_PETS).map(([k, v]) => ['br:' + k, v[0]])); if(giftTab === 'pet') return giftRar === 'c' || giftRar === 'r' || giftRar === 'g' ? FUR_COLORS.map(([n]) => [giftRar + ':' + n, (giftRar === 'r' ? 'GLOWING ' : giftRar === 'g' ? 'GEM ' : '') + n]) : [[giftRar, { epic: 'GALAXY', gold: 'GOLDEN', rainbow: 'RAINBOW', dream: 'CORRUPTED', twisted: 'TWISTED' }[giftRar]]]; if(giftTab === 'mon') return Object.keys(MON).map(k => [k, MON[k].name.toUpperCase()]); if(giftTab === 'skin') return giftStyle === 'legacy' ? [['dream', 'LEGACY DREAM']] : SKIN_KINDS; if(giftTab === 'cos') return GIFT_COS; return GIFT_WPN; }
 const gbtn = (x, y, w, h, label, press, vis) => { const b = addUIButton(0, 0, 0, 0, w, h, label, press, () => giftOpen && (!vis || vis())); scene.remove(b.mesh); giftGroup.add(b.mesh); b.mesh.position.set(x, y, 0); return b; };
 gbtn(-.12, .6, 1.12, .13, () => ['GIFT MENU', 'gifting to: ' + (padTarget() === 'me' ? 'ME' : nameOf(padTarget())) + ' (pick on the admin wall)', '#2a1040', '#ffffff'], () => {});
 gbtn(.6, .6, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => { giftOpen = false; giftGroup.visible = false; sfx.click(); });
 gbtn(-.5, -.58, .3, .09, () => ['< PREV', '', '#2a2f39', '#ffffff'], () => { giftPage = Math.max(0, giftPage - 1); sfx.click(); }, () => giftPage > 0);
 gbtn(.5, -.58, .3, .09, () => ['NEXT >', '', '#2a2f39', '#ffffff'], () => { giftPage++; sfx.click(); }, () => giftList().length > (giftPage + 1) * 16);
-const GIFT_BADGES = [['tester', 'TESTER'], ['owner', 'OWNER'], ['legend', 'LEGEND'], ['escaped', 'ESCAPED'], ['legacy', 'LEGACY'], ['adopter', 'PET ADOPTER'], ['nice', 'NICE LIST'], ['dreamer', 'DREAMER'], ['master', 'MASTER'], ['royale', 'ROYALE'], ['token', 'MONKE TOKEN'], ['release', 'RELEASE'], ['btoken', 'BANANA TOKEN'], ['champ', 'CHAMPION']];
+const GIFT_BADGES = [['tester', 'TESTER'], ['owner', 'OWNER'], ['legend', 'LEGEND'], ['escaped', 'ESCAPED'], ['legacy', 'LEGACY'], ['adopter', 'PET ADOPTER'], ['nice', 'NICE LIST'], ['dreamer', 'DREAMER'], ['master', 'MASTER'], ['royale', 'ROYALE'], ['token', 'MONKE TOKEN'], ['release', 'RELEASE'], ['btoken', 'BANANA TOKEN'], ['champ', 'CHAMPION'], ['brawler', 'BRAWLER']];
 [['mon', 'MONSTERS'], ['skin', 'SKINS'], ['cos', 'COSMETICS'], ['weapon', 'WEAPONS'], ['pet', 'PETS'], ['badge', 'BADGES']].forEach(([k, l], i) => gbtn(-.56 + i * .225, .44, .21, .11, () => [l, giftTab === k ? 'SHOWING' : '', giftTab === k ? '#a24bff' : '#2a2f39', '#ffffff'], () => { giftTab = k; giftPage = 0; sfx.click(); }));
-[['c', 'COMMON'], ['r', 'RARE'], ['epic', 'EPIC'], ['gold', 'LEGEND'], ['rainbow', 'MYTHIC'], ['dream', 'DREAM'], ['g', 'GEM'], ['twisted', 'TWISTED'], ['br', 'BR PETS'], ['tag', 'TAG'], ['monp', 'MONSTER'], ['pvp', 'PVP'], ['wild', 'LOBBY']].forEach(([k, l], i) => gbtn(-.64 + i * .107, .3, .1, .1, () => [l, giftRar === k ? 'SHOWING' : '', giftRar === k ? (PET_RAR[k === 'g' ? 'gem' : k === 'br' ? 'brm' : k === 'wild' ? 'w3' : k] || ['', '#d9a92a'])[1] : '#2a2f39', giftRar === k && (k === 'c' || k === 'gold') ? '#15181e' : '#ffffff'], () => { giftRar = k; sfx.click(); }, () => giftTab === 'pet'));
+[['c', 'COMMON'], ['r', 'RARE'], ['epic', 'EPIC'], ['gold', 'LEGEND'], ['rainbow', 'MYTHIC'], ['dream', 'DREAM'], ['g', 'GEM'], ['twisted', 'TWISTED'], ['br', 'BR PETS'], ['tag', 'TAG'], ['monp', 'MONSTER'], ['pvp', 'PVP'], ['wild', 'LOBBY'], ['bfp', 'BANANA']].forEach(([k, l], i) => gbtn(-.65 + i * .093, .3, .087, .1, () => [l, giftRar === k ? 'SHOWING' : '', giftRar === k ? (PET_RAR[k === 'g' ? 'gem' : k === 'br' ? 'brm' : k === 'wild' ? 'w3' : k === 'bfp' ? 'b4' : k] || ['', '#d9a92a'])[1] : '#2a2f39', giftRar === k && (k === 'c' || k === 'gold') ? '#15181e' : '#ffffff'], () => { giftRar = k; sfx.click(); }, () => giftTab === 'pet'));
 ['toxic', 'concept', 'banana', 'devil', 'xmas', 'gem', 'glass', 'master', 'party', 'legacy'].forEach((k, i) => gbtn(-.63 + i * .14, .3, .13, .1, () => [k.toUpperCase(), giftStyle === k ? 'SHOWING' : '', giftStyle === k ? '#6b4f00' : '#2a2f39', '#ffffff'], () => { giftStyle = k; sfx.click(); }, () => giftTab === 'skin'));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
   gbtn(-.5 + c * .335, .15 - r * .15, .32, .13, () => { const it = giftList()[giftPage * 16 + i]; if(!it) return ['', '', '#15181e', '#15181e']; return [giftTab === 'skin' && giftStyle !== 'legacy' ? giftStyle.toUpperCase() + ' ' + it[1] : it[1], giftTab === 'pet' ? (giftMut ? giftMut + ' ' : '') + PET_RAR[petRarity(it[0])][0].toLowerCase() + ' pet · tap to gift' : 'tap to gift', giftTab === 'mon' ? (MON_BG[it[0]] || '#2a2f39') : giftTab === 'pet' ? (petRarity(it[0]) === 'c' || petRarity(it[0]) === 'r' ? '#' + furOf(it[0].slice(2)).toString(16).padStart(6, '0') : PET_RAR[petRarity(it[0])][1]) : '#1f3d5a', giftTab === 'pet' && ['WHITE', 'GOLD', 'PINK', 'ORANGE'].includes(it[0].slice(2)) ? '#15181e' : '#ffffff']; },
@@ -3743,7 +3896,7 @@ function tradeTick(){
 let petsOpen = false, petsPage = 0; const petsGroup = new THREE.Group(); petsGroup.visible = false; scene.add(petsGroup);
 { const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.08), new THREE.MeshBasicMaterial({ color: 0x15181e, transparent: true, opacity: .92 })); bg.position.set(0, .15, -.02); bg.raycast = () => {}; petsGroup.add(bg); }
 const pbtn = (x, y, w, h, label, press, vis) => { const b = addUIButton(0, 0, 0, 0, w, h, label, press, () => petsOpen && (!vis || vis())); scene.remove(b.mesh); petsGroup.add(b.mesh); b.mesh.position.set(x, y, 0); return b; };
-const RAR_ORDER = { w5: -4.8, w4: -4.7, w3: -4.6, w2: -4.5, w1: -4.4, pvp: -5.1, tag: -5.2, monp: -5.3, brrel: -5.5, brk: -10, brv: -9, brd: -8, brg: -7, brx: -6, brs: -4.5, brl: -1.5, chest: -4, brm: -2.5, claude: .5, bre: 1.5, brr: 2.5, brc: 3.5, twisted: -3, gem: -2, dream: -1, rainbow: 0, gold: 1, epic: 2, r: 3, c: 4 };
+const RAR_ORDER = { bgod: -9.5, b7: -6.5, b6: -6.4, b5: -4.35, b4: -4.3, b3: -4.25, b2: -4.2, b1: -4.15, w5: -4.8, w4: -4.7, w3: -4.6, w2: -4.5, w1: -4.4, pvp: -5.1, tag: -5.2, monp: -5.3, brrel: -5.5, brk: -10, brv: -9, brd: -8, brg: -7, brx: -6, brs: -4.5, brl: -1.5, chest: -4, brm: -2.5, claude: .5, bre: 1.5, brr: 2.5, brc: 3.5, twisted: -3, gem: -2, dream: -1, rainbow: 0, gold: 1, epic: 2, r: 3, c: 4 };
 function myPetList(){ return Object.keys(prof.pets).filter(k => prof.pets[k] > 0).sort((a, b) => RAR_ORDER[petRarity(a)] - RAR_ORDER[petRarity(b)] || a.localeCompare(b)); }
 pbtn(-.12, .6, 1.12, .13, () => { const n = myPetList().length; return ['MY PETS', n ? n + ' kinds collected · tap one to have it follow you' : 'grab eggs around the map, then press A to hatch', '#5a2a6a', '#ffffff']; }, () => {});
 pbtn(.6, .6, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => { petsOpen = false; petsGroup.visible = false; sfx.click(); });
@@ -3767,7 +3920,8 @@ function equipItems(){ const out = [];
   if(equipTab === 'pow'){ if(!prof.petOn){ out.push({ t: 'PICK A PET FIRST', s: 'powers belong to the pet following you', bg: '#2a2f39', fg: '#ffffff', go: () => { equipTab = 'pet'; } }); } else { const A = petAbs(prof.petOn); out.push({ t: petName(prof.petOn).toUpperCase(), s: 'each power costs ALL your bananas', bg: '#15181e', fg: '#ffd23f', go: () => {} }); for(const [k, nm, ds] of PET_POWERS){ const on = A.includes(k); out.push({ t: on ? nm + ': ON' : 'BUY ' + nm, s: on ? ds : ds + ' · tap twice', bg: on ? '#2e7d4f' : '#5a2a8a', fg: '#ffffff', go: () => buyPetAb(k) }); } } }
   if(equipTab === 'brpet') out.push({ t: 'BR PETS ' + brCollected() + '/' + brCollectKeys().length, s: prof.royalBlue ? 'ROYAL BLUE unlocked!' : 'collect them all for ROYAL BLUE', bg: '#1f4ad0', fg: '#ffffff', go: () => {} });
   if(equipTab === 'xpet') out.push({ t: 'TAG ' + Object.keys(TAG_PETS).filter(k => prof.pets['tg:' + k] > 0).length + '/' + Object.keys(TAG_PETS).length + ' · MON ' + (MON_PET_KEYS.filter(k => prof.pets['mn:' + k] > 0).length + genPetsOf('bm:').filter(k => prof.pets[k] > 0).length) + '/' + (MON_PET_KEYS.length + genPetsOf('bm:').length) + ' · PVP ' + genPetsOf('pv:').filter(k => prof.pets[k] > 0).length + '/' + genPetsOf('pv:').length, s: 'Infection Tag · Be the Monster · Coliseum', bg: '#c0262f', fg: '#ffffff', go: () => {} });
-  if(equipTab === 'pet' || equipTab === 'brpet' || equipTab === 'xpet'){ const cat = i => { const b = petBase(i); return b.startsWith('br:') || b === 'chest' ? 'brpet' : b.startsWith('tg:') || b.startsWith('mn:') || b.startsWith('pv:') || b.startsWith('bm:') ? 'xpet' : 'pet'; }; for(const id of myPetList().filter(i => cat(i) === equipTab || (petBase(i) === 'claude' && equipTab === 'brpet'))){ const R = PET_RAR[petRarity(id)]; const on = prof.petOn === id; const dark = petRarity(id) === 'c' || petRarity(id) === 'gold';
+  if(equipTab === 'bfpet') out.push({ t: 'BANANA PETS ' + genPetsOf('bf:').filter(k => prof.pets[k] > 0).length + '/' + genPetsOf('bf:').length, s: 'win them in BANANA FIGHT · extract at the green beams', bg: '#b88a00', fg: '#ffffff', go: () => {} });
+  if(equipTab === 'pet' || equipTab === 'brpet' || equipTab === 'xpet' || equipTab === 'bfpet'){ const cat = i => { const b = petBase(i); return b.startsWith('bf:') ? 'bfpet' : b.startsWith('br:') || b === 'chest' ? 'brpet' : b.startsWith('tg:') || b.startsWith('mn:') || b.startsWith('pv:') || b.startsWith('bm:') ? 'xpet' : 'pet'; }; for(const id of myPetList().filter(i => cat(i) === equipTab || (petBase(i) === 'claude' && equipTab === 'brpet'))){ const R = PET_RAR[petRarity(id)]; const on = prof.petOn === id; const dark = petRarity(id) === 'c' || petRarity(id) === 'gold';
       out.push({ t: petShort(id), s: on ? 'FOLLOWING · Lv ' + petLevel(id) + ' - tap to put away' : R[0] + ' · Lv ' + petLevel(id) + ' · x' + prof.pets[id], bg: on ? '#2e7d4f' : R[1], fg: dark && !on ? '#15181e' : '#ffffff', go: () => { prof.petOn = on ? null : id; refreshPet(); showMsg(on ? 'Pet put away' : 'Your ' + petName(id) + ' is following you!', 1.6); } }); } }
   else if(equipTab === 'mon'){ for(const k of Object.keys(MON)){ if(!prof.owned.includes(k) && !(k === 'hacker' && prof.owner)) continue; const eq = prof.equipped === k;
       out.push({ t: MON[k].name.toUpperCase(), s: eq ? 'EQUIPPED for Be the Monster' : 'tap to equip', bg: eq ? '#2e7d4f' : MON_BG[k] || '#2a2f39', fg: '#ffffff', go: () => { if(!prof.owned.includes(k)) prof.owned.push(k); prof.equipped = k; showMsg(MON[k].name + ' equipped for Be the Monster!', 1.8); } }); } }
@@ -3792,7 +3946,7 @@ function equipItems(){ const out = [];
   return out; }
 ebtn(-.12, .62, 1.12, .13, () => ['EQUIP MENU', (state.mode === 'desk' ? 'press I to close · aim + click (or E) a tab, then what you want' : 'press Y again to close · tap a tab, then tap what you want'), '#2a6fdb', '#ffffff'], () => {});
 ebtn(.6, .62, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => { equipOpen = false; equipGroup.visible = false; sfx.click(); });
-[['pet', 'PETS'], ['brpet', 'BR PETS'], ['xpet', 'TAG+MON'], ['pow', 'POWERS'], ['mon', 'MONSTERS'], ['sand', 'SANDBOX'], ['skin', 'SKINS'], ['cos', 'COSMETICS'], ['weapon', 'WEAPONS']].forEach(([k, l], i) => ebtn(-.62 + i * .155, .47, .145, .11, () => [l, equipTab === k ? 'SHOWING' : '', equipTab === k ? '#2a6fdb' : '#2a2f39', '#ffffff'], () => { equipTab = k; equipPage = 0; sfx.click(); }));
+[['pet', 'PETS'], ['brpet', 'BR PETS'], ['xpet', 'TAG+MON'], ['bfpet', 'BANANA'], ['pow', 'POWERS'], ['mon', 'MONSTERS'], ['sand', 'SANDBOX'], ['skin', 'SKINS'], ['cos', 'COSMETICS'], ['weapon', 'WEAPONS']].forEach(([k, l], i) => ebtn(-.63 + i * .14, .47, .13, .11, () => [l, equipTab === k ? 'SHOWING' : '', equipTab === k ? '#2a6fdb' : '#2a2f39', '#ffffff'], () => { equipTab = k; equipPage = 0; sfx.click(); }));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
   ebtn(-.5 + c * .335, .32 - r * .15, .32, .13, () => { const it = equipItems()[equipPage * 16 + i]; if(!it) return ['', '', '#15181e', '#15181e']; return [it.t, it.s, it.bg, it.fg]; },
     () => { const it = equipItems()[equipPage * 16 + i]; if(!it) return; it.go(); saveProf(); sfx.click(); }, () => !!equipItems()[equipPage * 16 + i]); }
@@ -3826,11 +3980,12 @@ function applyGrant(what, n, from){
   if(what === 'tester'){ prof.tester = true; showMsg('You got the TESTER badge' + by + '! Toxic pistol unlocked!', 3.5); }
   else if(what === 'owner'){ prof.owner = true; prof.tester = true; showMsg('You got the OWNER badge' + by + '!', 3.5); if(typeof renderOwnerRow === 'function') renderOwnerRow(); }
   else if(what === 'pet'){ if(!validPet(n)) return; prof.pets[n] = (prof.pets[n] || 0) + 1; prof.petOn = n; petUnlocks(n); refreshPet(); refreshLooks(); sendLook && sendLook(); showMsg(PET_RAR[petRarity(n)][0] + ' pet' + by + '! You got a ' + petName(n) + '! It is following you now!', 3.5); }
-  else if(what === 'badge'){ if(!['tester', 'owner', 'legend', 'escaped', 'legacy', 'adopter', 'nice', 'dreamer', 'master', 'royale', 'token', 'release', 'btoken', 'champ'].includes(String(n))) return; return applyGrant(String(n), 0, from); }
+  else if(what === 'badge'){ if(!['tester', 'owner', 'legend', 'escaped', 'legacy', 'adopter', 'nice', 'dreamer', 'master', 'royale', 'token', 'release', 'btoken', 'champ', 'brawler'].includes(String(n))) return; return applyGrant(String(n), 0, from); }
   else if(what === 'adopter'){ prof.adopter = true; if(!prof.owned.includes('petmon')) prof.owned.push('petmon'); showMsg('You got the PET ADOPTER badge' + by + '! The PET MONSTER is yours!', 3.5); }
   else if(what === 'token'){ monkeToken(null, true); }
   else if(what === 'release'){ giveRelease(true); }
   else if(what === 'btoken'){ bananaToken(true); }
+  else if(what === 'brawler'){ prof.bfWins = Math.max(1, prof.bfWins || 0); showMsg('You got the BANANA BRAWLER badge' + by + '!', 3); }
   else if(what === 'champ'){ prof.colWins = Math.max(1, prof.colWins || 0); showMsg('You got the CHAMPION badge' + by + '!', 3); }
   else if(what === 'royale'){ prof.brWins = Math.max(1, prof.brWins || 0); prof.crown = true; showMsg('You got the BANANA ROYALE badge' + by + '! Golden crown!', 3.5); }
   else if(what === 'master'){ prof.master = true; prof.masterOwned = SKIN_KINDS.map(k => k[0]); if(!prof.owned.includes('block')) prof.owned.push('block'); showMsg('You got the MASTER badge' + by + '! Master skins + the Block Monster!', 3.5); }
@@ -3885,6 +4040,8 @@ function updateParty(dt, t){
   party.spots.forEach((sp, i) => { const a = t * (.4 + i * .07) + i * 1.3; sp.position.x = Math.sin(a) * (2.5 + i * .5); sp.position.z = -7 + Math.cos(a * 1.3) * (3.5 + i * .3); });
   const arr = party.confetti.geometry.attributes.position.array; for(let i = 0; i < arr.length; i += 3){ arr[i + 1] -= dt * (.35 + (i % 7) * .04); arr[i] += Math.sin(t * 2 + i) * dt * .1; if(arr[i + 1] < 0) arr[i + 1] = 5.5; } party.confetti.geometry.attributes.position.needsUpdate = true;
 }
+addUIButton(-1.8, 1.08, -10.97, 0, .78, .34, () => bfRound ? ['BANANA FIGHT', 'fight is on!', '#8a6a00', '#ffffff'] : !inRoom() ? ['BANANA FIGHT', 'throw bananas at 7 bots', '#b88a00', '#ffffff'] : NET.role === 'host' ? ['BANANA FIGHT', 'everyone in the room', '#b88a00', '#ffffff'] : ['BANANA FIGHT', 'the host starts it', '#2a2f39', '#ffffff'], () => bfStart());
+addUIButton(1.8, 1.08, -10.97, 0, .78, .34, () => !inRoom() ? ['TEAMS', 'join a room to team up', '#2a2f39', '#888888'] : state.team ? ['TEAM ' + state.team.toUpperCase(), 'tap to switch team', TEAM_COL[state.team], '#ffffff'] : ['NO TEAM', 'tap to pick a team', '#2a2f39', '#ffffff'], () => { if(!inRoom()){ sfx.nope(); showMsg('Teams are for multiplayer rooms!', 2); return; } state.team = TEAMS[(TEAMS.indexOf(state.team) + 1) % TEAMS.length]; sfx.click(); sendLook(); refreshButtons(); showMsg(state.team ? 'You are on TEAM ' + state.team.toUpperCase() + '! Teammates can\'t hurt each other.' : 'No team - every monke for themselves!', 2.2); });
 addUIButton(.95, 1.08, -10.97, 0, .8, .34, () => colRound ? ['COLISEUM', 'fight is on!', '#8a1018', '#ffffff'] : !inRoom() ? ['PVP COLISEUM', 'punch 7 bots · last one wins', '#8a1018', '#ffffff'] : NET.role === 'host' ? ['PVP COLISEUM', 'everyone in the room', '#8a1018', '#ffffff'] : ['PVP COLISEUM', 'the host starts it', '#2a2f39', '#ffffff'],
   () => colStart());
 addUIButton(-.95, 1.08, -10.97, 0, .8, .34, () => brRound ? ['BATTLE ROYALE', 'match running!', '#8a1018', '#ffffff'] : !inRoom() ? ['BATTLE ROYALE', 'solo vs 7 bots!', '#d9a92a', '#15181e'] : NET.role === 'host' ? ['BATTLE ROYALE', 'everyone in the room', '#d9a92a', '#15181e'] : ['BATTLE ROYALE', 'the host starts it', '#2a2f39', '#ffffff'], () => brStart());
@@ -4050,17 +4207,18 @@ function gameFrame(){
       if(state.mode === 'vr'){ vrInputs(); speed = vrMove(dt); } else speed = deskMove(dt);
       interact(dt); swordCheck(dt); homeCheck(dt); updateBombs(dt); updatePopHeads(dt); updateMarkers(dt); if(apGroup.visible && NET.pending.size === 0) apGroup.visible = false;
       state.invuln = Math.max(0, state.invuln - dt); state.shootCool = Math.max(0, state.shootCool - dt);
-      state.abilityT = Math.max(0, state.abilityT - dt); state.abilityCool = Math.max(0, state.abilityCool - dt); state.slowT = Math.max(0, state.slowT - dt); updateTraps(dt); updateParty(dt, t); infTick(dt); dreamWorld(dt, t); secretWorld(dt, t); darkWorld(dt, t); part2Tick(dt); part3Tick(dt, t); tokenTick(dt); powTick(dt); releaseTick(); part4Tick(dt, t); roamTick(dt, t); colTick(dt, t); devilOP(dt); petTick(dt, t); tradeTick(); if(petsOpen && getHead().distanceTo(petsGroup.position) > 3){ petsOpen = false; petsGroup.visible = false; } if(giftOpen && getHead().distanceTo(giftGroup.position) > 3){ giftOpen = false; giftGroup.visible = false; }
+      state.abilityT = Math.max(0, state.abilityT - dt); state.abilityCool = Math.max(0, state.abilityCool - dt); state.slowT = Math.max(0, state.slowT - dt); updateTraps(dt); updateParty(dt, t); infTick(dt); dreamWorld(dt, t); secretWorld(dt, t); darkWorld(dt, t); part2Tick(dt); part3Tick(dt, t); tokenTick(dt); powTick(dt); releaseTick(); part4Tick(dt, t); roamTick(dt, t); colTick(dt, t); part5Tick(dt, t); devilOP(dt); petTick(dt, t); tradeTick(); if(petsOpen && getHead().distanceTo(petsGroup.position) > 3){ petsOpen = false; petsGroup.visible = false; } if(giftOpen && getHead().distanceTo(giftGroup.position) > 3){ giftOpen = false; giftGroup.visible = false; }
       const head = getHead();
       if(mpRound){ if(state.play === 'monster') tryCatch(remoteTargets()); if(NET.role === 'host' && NET.round) state.btmTime = NET.round.time; }
       else if(state.play === 'monster'){ updateBots(dt, head); state.btmTime -= dt; if(state.play === 'monster' && state.btmTime <= 0) endMonsterMode(false); }
+      else if(state.play === 'btmrun'){ updateBots(dt, head); state.btmTime -= dt; if(state.play === 'btmrun' && state.btmTime <= 0) endMonsterMode(false, 'time'); }
       else if(infRound){ chasers.forEach(c => { c.mesh.visible = false; c.tag.visible = false; }); }
       else { if(NET.role === 'client') clientChasers(dt, head); else updateChasers(dt, head); if(state.play === 'sandbox') tryCatch(practice); }
       updateShots(dt, getHead());
       if(rig.position.y < -6 || getHead().y < -4.2){ rig.position.copy(spawnPos()); vel.set(0, 0, 0); }
       voidCheck(dt);
     }
-    const hdL = getHead(); const mk = mapAt(hdL); const lvl = mk === 'forest' || mk === 'col' ? 'forest' : inBR(hdL) ? 'br' : inXmas(hdL) ? 'xmas' : inPlay(hdL) ? 'play' : inDark(hdL) ? 'dark' : inObby(hdL) ? 'obby' : null; const hz = mk && MAPS[mk].hz !== null ? MAPS[mk].hz : lvl ? 0 : hdL.z; updateAmbience(hz);
+    const hdL = getHead(); const mk = mapAt(hdL); const lvl = mk === 'forest' || mk === 'col' || mk === 'bf' ? 'forest' : inBR(hdL) ? 'br' : inXmas(hdL) ? 'xmas' : inPlay(hdL) ? 'play' : inDark(hdL) ? 'dark' : inObby(hdL) ? 'obby' : null; const hz = mk && MAPS[mk].hz !== null ? MAPS[mk].hz : lvl ? 0 : hdL.z; updateAmbience(hz);
     const brAmt = Math.min(1, Math.max(0, (-hz - 41) / 4)) * (1 - Math.min(1, Math.max(0, (-hz - 81) / 3)));
     const poolAmt = Math.min(1, Math.max(0, (-hz - 81) / 3));
     const dreamAmt = Math.min(1, Math.max(0, (-hz - 135.3) / 2)), nmAmt = Math.min(1, Math.max(0, (-hz - 112.3) / 2)) * (1 - dreamAmt);
@@ -4103,7 +4261,7 @@ if(document.getElementById('installBtn')) document.getElementById('installBtn').
   note.textContent = 'The Quest browser does not let websites add themselves to your Library yet. For now, bookmark this page (the star next to the address) so MONKE is one tap away. When MONKE goes into the Meta store, it will install into your Library like any other game.'; };
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 window.__setView = (y, p) => { yaw = y; pitch = p; };
-window.__monke = { colStart, colEnd, colBots, get colRound(){ return colRound; }, colPunchAt, roamPets, buyEgg, GEN_PETS, genPetsOf, makeGenPet, tokenLuckStart, get bananasV(){ return bananas; }, setBananas(v){ bananas = v; }, sendHost, MAPS, mapAt, openVote, castVote, startMonsterMode, endMonsterMode, startSoloInfection, endSoloInfection, get hunt(){ return hunt; }, get voteOpen(){ return voteOpen; }, SLIDES, get slideRide(){ return slideRide; }, bananaToken, makeTagPet, makeMonsterPet, TAG_PETS, MON_PET_KEYS, makeMonkey, tokenBanner, WPN_RAR, rollBRWeapon, hasPow, allBRCollected, brCollected, giveRelease, get petHeldBy(){ return petHeldBy; }, petMeshPos(){ return petMesh ? petMesh.position.clone() : null; }, BR_PETS, makeBRPet, applyGrant, showTokenBanner, scene, monkeToken, openChest,  brStart, get brRound(){ return brRound; }, brBots, brChests, brWild, brEnd, brHurt, BRM, BR_EXTRACT, petXP, petLevel, buyPetAb, fireBeam, petAbs, rollBRPet, throwWeapon, playerAttackAt, get mpRoundV(){ return mpRound; },  pvpShot, pvpHurt, get pvpHp(){ return state.pvpHp; }, mNet, gripTaps, loose, spawnLoose, get pvpRound(){ return pvpRound; }, pvpStart, partsOf, ripPart, buildFingers,  TWISTED, BLADE, gemQ, hammerQ, glassWin, OBBY_TOP, DK_SPAWN, flashSpot, get scareT(){ return state.scareT; },  get shots(){ return shots; }, startSoloInfection, endSoloInfection, get infR(){ return infRound; },  secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
+window.__monke = { sendLook, bfStart, bfEnd, bfBots, bfShots, get bfRound(){ return bfRound; }, bfThrowDesk, rollBFPet, get botMons(){ return botMons; }, setVote(m, r){ voteMons = m; voteRole = r; }, isTeammate, teamsLeft, setTeam(t){ state.team = t; }, makePitchShifter, colStart, colEnd, colBots, get colRound(){ return colRound; }, colPunchAt, roamPets, buyEgg, GEN_PETS, genPetsOf, makeGenPet, tokenLuckStart, get bananasV(){ return bananas; }, setBananas(v){ bananas = v; }, sendHost, MAPS, mapAt, openVote, castVote, startMonsterMode, endMonsterMode, startSoloInfection, endSoloInfection, get hunt(){ return hunt; }, get voteOpen(){ return voteOpen; }, SLIDES, get slideRide(){ return slideRide; }, bananaToken, makeTagPet, makeMonsterPet, TAG_PETS, MON_PET_KEYS, makeMonkey, tokenBanner, WPN_RAR, rollBRWeapon, hasPow, allBRCollected, brCollected, giveRelease, get petHeldBy(){ return petHeldBy; }, petMeshPos(){ return petMesh ? petMesh.position.clone() : null; }, BR_PETS, makeBRPet, applyGrant, showTokenBanner, scene, monkeToken, openChest,  brStart, get brRound(){ return brRound; }, brBots, brChests, brWild, brEnd, brHurt, BRM, BR_EXTRACT, petXP, petLevel, buyPetAb, fireBeam, petAbs, rollBRPet, throwWeapon, playerAttackAt, get mpRoundV(){ return mpRound; },  pvpShot, pvpHurt, get pvpHp(){ return state.pvpHp; }, mNet, gripTaps, loose, spawnLoose, get pvpRound(){ return pvpRound; }, pvpStart, partsOf, ripPart, buildFingers,  TWISTED, BLADE, gemQ, hammerQ, glassWin, OBBY_TOP, DK_SPAWN, flashSpot, get scareT(){ return state.scareT; },  get shots(){ return shots; }, startSoloInfection, endSoloInfection, get infR(){ return infRound; },  secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
 </script>
 </body>
 </html>
