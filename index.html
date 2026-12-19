@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A = monster ability. X (left controller) = MONKE MENU: levels, gems, teleport, mechs, mod menu. Be the Monster (as a monkey): grab your own wrist and PULL to rip your arm off (it grows back!), hold your head with both grips to SACRIFICE yourself for your team (computer: R / K). Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, X = MONKE menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.20 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.21 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · B secret · M mute · Esc mouse</div>
@@ -149,7 +149,7 @@ scene.background = FOG_SAFE.clone();
 scene.fog = new THREE.Fog(FOG_SAFE.clone(), 30, 80);
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.03, 200);
 camera.rotation.order = 'YXZ';
-const rig = new THREE.Group(); scene.add(rig); rig.add(camera);
+const rig = new THREE.Group(); scene.add(rig); const headLift = new THREE.Group(); rig.add(headLift); headLift.add(camera);
 const hemi = new THREE.HemisphereLight(0xfff6e0, 0x4a5568, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(3, 10, 4); scene.add(sun);
 const HEMI_BASE = { sky: new THREE.Color(0xfff6e0), ground: new THREE.Color(0x4a5568), i: 1.5 };
@@ -1720,7 +1720,7 @@ function refreshButtons(){
     const [text, sub, bg, fg] = b.label(); const key = text + sub + bg; if(key === b.key) continue; b.key = key;
     drawLabel(b.c.getContext('2d'), b.c.width, b.c.height, text, bg, fg, b.fs || 64, sub); b.tex.needsUpdate = true; }
 }
-function pressButton(b){ if(b.cool > 0) return; b.cool = .8; b.onPress(); b.key = ''; refreshButtons(); updateHud(); refreshLooks(); }
+function pressButton(b){ if(b.cool > 0) return; b.cool = .8; try { buttonFeedback(b); } catch(e){} b.onPress(); b.key = ''; refreshButtons(); updateHud(); refreshLooks(); }
 function buyOrEquip(kind){
   if(prof.owned.includes(kind)){ prof.equipped = kind; saveProf(); sfx.click(); showMsg(MON[kind].name + ' equipped for Be the Monster!'); return; }
   if(LEVEL_MON[kind] !== undefined){ sfx.nope(); showMsg('The ' + MON[kind].name + ' unlocks at LEVEL ' + LEVEL_MON[kind] + '! You are level ' + fmt(prof.level) + '. Get XP by playing, mining and buying levels with gems.', 3.2); return; }
@@ -2258,9 +2258,9 @@ function petTick(dt, t){
     for(const e of eggs){ if(!e.g.visible) continue; if(state.mode === 'vr' ? pts.some(p => p.distanceTo(e.g.position) < .32) : (Math.hypot(head.x - e.g.position.x, head.z - e.g.position.z) < .9 && head.y - e.g.position.y < 1.8)){ e.g.visible = false; e.t = e.corrupt || e.special ? 60 : 5; state.eggHeld = e.special ? e.special : e.corrupt ? 'corrupt' : e.rainbow ? 'rainbow' : 'egg'; sfx.click(); hands.forEach(h => buzz(h, .5, 60)); showMsg((e.special ? 'A TWISTED EGG... it is staring at you!' : e.corrupt ? 'A CORRUPTED EGG!' : e.rainbow ? 'A RAINBOW EGG!' : 'You grabbed an egg!') + (state.mode === 'vr' ? ' Press A to hatch it!' : ' Press H to hatch it!'), 2.6); refreshCarry(); hudKey = ''; break; } } }
   refreshPet(); if(!petMesh) return;
   const head = getHead(); const q = camera.getWorldQuaternion(new THREE.Quaternion()); const right = new V3(1, 0, 0).applyQuaternion(q); right.y = 0; right.normalize(); const fwd = new V3(0, 0, -1).applyQuaternion(q); fwd.y = 0; fwd.normalize();
-  let want = head.clone().addScaledVector(right, .55 * rig.scale.x).addScaledVector(fwd, 1.0 * rig.scale.x); want.y = rig.position.y + .28; want = safeFollow(want, head); if(petPos.distanceTo(want) > 12) petPos.copy(want); petBob += dt;
+  let want = head.clone().addScaledVector(right, .55 * rig.scale.x).addScaledVector(fwd, 1.0 * rig.scale.x); want.y = rig.position.y + .85 * rig.scale.x; want = safeFollow(want, head); if(petPos.distanceTo(want) > 12) petPos.copy(want); petBob += dt;
   if(petHeldBy){ petMesh.position.copy(petHeldBy.grip.getWorldPosition(new V3())).add(new V3(0, .02, -.06)); petPos.copy(petMesh.position); }
-  else { petPos.lerp(want, Math.min(1, dt * 4)); petMesh.position.copy(petPos); petMesh.position.y += Math.abs(Math.sin(petBob * 3)) * .06; }
+  else { petPos.lerp(want, Math.min(1, dt * 4)); petMesh.position.copy(petPos); petMesh.position.y += Math.sin(petBob * 2) * .05; }
   petMesh.lookAt(head.x, petMesh.position.y, head.z);
   const ud = petMesh.userData; if(ud.rar === 'rainbow'){ ud.furMat.color.setHSL((t * .3) % 1, .9, .6); if(ud.halo) ud.halo.material.color.setHSL((t * .3 + .5) % 1, .9, .7); }
   if(ud.halo) ud.halo.material.opacity = (ud.rar === 'r' ? .45 : .6) + Math.sin(t * 3) * .15;
@@ -3424,7 +3424,7 @@ function mmItems(){ const out = [];
   else if(mmTab === 'windex'){ for(const it of wristIndexItems()) out.push(it); }
   else if(mmTab === 'mechs'){ for(const it of mechMenuItems()) out.push(it); }
   else if(mmTab === 'bundle'){ for(const it of bundleTiles()) out.push(it); }
-  else if(mmTab === 'mod'){ if(!prof.modOwned) out.push({ t: 'NO MOD MENU', s: 'buy the MOD MENU in the shop', bg: '#5a1a1a', go: () => {} });
+  else if(mmTab === 'mod'){ out.push({ t: 'VR HEIGHT: +' + Math.round(prof.lift * 100) + ' cm', s: 'tap to change (feel taller - great when sitting)', bg: '#2a6fdb', go: () => { const o = [0, .1, .15, .25, .35]; prof.lift = o[(o.indexOf(prof.lift) + 1) % o.length] ?? .15; showMsg('VR height +' + Math.round(prof.lift * 100) + ' cm', 1.4); } }); if(!prof.modOwned) out.push({ t: 'NO MOD MENU', s: 'buy the MOD MENU in the shop', bg: '#5a1a1a', go: () => {} });
     else { out.push({ t: 'LONG ARMS', s: prof.longArms ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.longArms ? '#2e7d4f' : '#2a2f39', go: () => { prof.longArms = !prof.longArms; } }, { t: 'RAINBOW FUR', s: prof.rainbow ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.rainbow ? '#b05cff' : '#2a2f39', go: () => { prof.rainbow = !prof.rainbow; refreshLooks(); } }); } }
   else { out.push({ t: PICKS[curPick()].n, s: 'your pickaxe', bg: '#6a4a1a', go: () => {} }, { t: PACKS[curPack()].n, s: bagCount() + ' / ' + (PACKS[curPack()].cap === Infinity ? '\u221E' : PACKS[curPack()].cap) + ' ores', bg: '#1f4a5a', go: () => {} }, { t: 'BACKPACK WORTH', s: fmt(bagValue()) + ' gems', bg: '#13897f', go: () => {} });
     for(const [k, n] of Object.entries(prof.bag)){ if(!n) continue; const [t, s] = k.split('_').map(Number); out.push({ t: ORE_SIZE[s][0] + ' ' + ORE_T[t][0], s: 'x' + n + ' · ' + fmt(oreValue(t, s)) + ' each', bg: '#2a2f39', go: () => {} }); } }
@@ -3522,7 +3522,7 @@ function makePack(k){ const g = new THREE.Group(); const col = k === 'inf' ? 0x4
 const packMeshes = Object.fromEntries(Object.keys(PACKS).map(k => [k, makePack(k)]));
 const bp = { hand: null, onFloor: false, pos: new V3(), v: new V3(), floorT: 0 };
 const gripPrev = [false, false], heldPiece = [null, null], pickHeld = [false, false];
-function behindBack(h){ const hp = h.grip.getWorldPosition(new V3()), hd = getHead(); const local = hp.clone().sub(hd).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()).invert()); return local.z > .02 && local.length() < .65 && local.y > -.55; }
+function behindBack(h){ const hp = h.grip.getWorldPosition(new V3()), hd = getHead(); const local = hp.clone().sub(hd).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()).invert()); return local.z > .02 && local.length() < .65 + prof.lift && local.y > -.55 - prof.lift; }
 function packWorld(){ const m = packMeshes[curPack()]; return m.getWorldPosition(new V3()); }
 function returnPack(msg){ bp.hand = null; bp.onFloor = false; tone(500, .12, 'triangle', .15, 800); if(msg) showMsg(msg, 1.6); }
 function backpackTick(dt, mine){ const vr = state.mode === 'vr'; const show = vr && mine && !state.form; for(const k in packMeshes) packMeshes[k].visible = false; const pm = packMeshes[curPack()];
@@ -3690,7 +3690,7 @@ function sacrifice(){ if(!inBtmMonkey()) return; const hd = getHead().clone(); b
   if(mpRound){ sendHost({ t: 'sacrifice' }); showMsg('You SACRIFICED yourself! The monster is STUNNED and your team is SUPER FAST!', 3.5); }
   else { botMons.forEach(m => m.stunT = 5); state.btmOut = true; showMsg('You SACRIFICED yourself! The monsters are STUNNED for 5 seconds! Now watch your team...', 3.5); } }
 function sacrificeTick(dt){ V19.stunT = Math.max(0, V19.stunT - dt); V19.boostT = Math.max(0, V19.boostT - dt); sacConfirm = Math.max(0, sacConfirm - dt);
-  if(!inBtmMonkey() || state.mode !== 'vr'){ V19.sacT = 0; return; } const hd = getHead(); const on = hands.filter(h => h.side && h.gripNow && h.grip.getWorldPosition(new V3()).distanceTo(hd) < .3).length === 2;
+  if(!inBtmMonkey() || state.mode !== 'vr'){ V19.sacT = 0; return; } const hd = getHead(); const on = hands.filter(h => h.side && h.gripNow && h.grip.getWorldPosition(new V3()).distanceTo(hd) < .3 + (state.mode === 'vr' ? prof.lift : 0)).length === 2;
   if(on){ V19.sacT += dt; hands.forEach(h => buzz(h, .2 + V19.sacT * .5, 30)); if(V19.sacT > .25 && Math.floor(V19.sacT * 3) !== Math.floor((V19.sacT - dt) * 3)) showMsg('Hold on to your head... SACRIFICE for your team!', .6); if(V19.sacT >= 1.2){ V19.sacT = 0; sacrifice(); } } else V19.sacT = 0; }
 addEventListener('keydown', e => { if(e.repeat || state.mode !== 'desk' || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return;
   if(e.code === 'KeyK' && inBtmMonkey()){ if(sacConfirm > 0){ sacConfirm = 0; sacrifice(); } else { sacConfirm = 2.5; showMsg('Press K again to SACRIFICE yourself for your team!', 2.4); } }
@@ -3760,7 +3760,7 @@ function mechTick(dt, hd){ if(MECH.on && (state.play !== 'runner' || mpRound || 
   if(MECH.grabbedBy){ const g = MECH.grabbedBy; g.t += dt; const a = avatars.get(g.id); if(!a || g.t > 20 || prof.mechGrab === false){ MECH.grabbedBy = null; } else { const hp = g.side === 'left' ? a.lh : a.rh; rig.position.add(hp.clone().add(new V3(0, -.35, 0)).sub(getHead())); vel.set(0, 0, 0); velHist.length = 0; } }
   // the helmet: grab it and put it on your head (VR)
   if(state.mode === 'vr' && !MECH.on){ if(!helmetHand){ for(const h of hands){ if(h.side && h.gripNow && !h.held && h.grip.getWorldPosition(new V3()).distanceTo(helmet.position) < .25){ if(prof.level < 200 && !prof.owner){ if(!helmet.warned){ helmet.warned = true; showMsg('The MECH unlocks at LEVEL 200!', 2); } break; } helmetHand = h; buzz(h, .6, 60); showMsg('Put the helmet on your HEAD!', 2); break; } } }
-    else if(!helmetHand.gripNow){ helmetHand = null; helmet.position.copy(HELMET_HOME); } else { helmet.position.copy(helmetHand.grip.getWorldPosition(new V3())); if(helmet.position.distanceTo(hd) < .22){ helmetHand = null; helmet.position.copy(HELMET_HOME); enterMech(); } } } else if(!helmetHand){ helmet.warned = helmet.warned && helmet.position.distanceTo(hd) < 2; }
+    else if(!helmetHand.gripNow){ helmetHand = null; helmet.position.copy(HELMET_HOME); } else { helmet.position.copy(helmetHand.grip.getWorldPosition(new V3())); if(helmet.position.distanceTo(hd) < .22 + prof.lift){ helmetHand = null; helmet.position.copy(HELMET_HOME); enterMech(); } } } else if(!helmetHand){ helmet.warned = helmet.warned && helmet.position.distanceTo(hd) < 2; }
   helmet.visible = !MECH.on;
   { const t = mechTier(); if(t !== dockTier){ dockTier = t; dockMini.clear(); const m = makeMech(t); m.scale.setScalar(.25 + .03 * (prof.mech.arms + prof.mech.legs + prof.mech.core)); dockMini.add(m); } dockMini.rotation.y += dt * .6; dockMini.visible = !MECH.on; }
   arenaPad.cool = Math.max(0, arenaPad.cool - dt); if(arenaPad.cool <= 0 && Math.hypot(hd.x - arenaPad.p.x, hd.z - arenaPad.p.z) < .7 && hd.y < 2.6){ arenaPad.cool = 3; tpTo(MECHA.spawn.clone()); sfx.transform(); showMsg('The MECH ARENA! Pilot your mech and press START MECH BATTLE.', 3); }
@@ -3866,9 +3866,9 @@ function refreshMini(){ const md = prof.mini; const k = md ? [md.h, md.t, md.g, 
 function safeFollow(want, head){ // pull the spot back toward you if it's inside a wall or off the map
   const from = head.clone().setY(want.y); for(let k = 0; k < 6; k++){ const p = want.clone(); const probe = p.clone().setY(p.y + .3); if(!inside(probe, .12) && inPlayArea(probe, -.15)) return p; want.lerp(from, .35); } return from; }
 function miniTick(dt){ refreshMini(); if(!miniMesh || miniGrab.hand) return; const head = getHead(); const q = camera.getWorldQuaternion(new THREE.Quaternion()); const right = new V3(1, 0, 0).applyQuaternion(q); right.y = 0; right.normalize(); const fwd = new V3(0, 0, -1).applyQuaternion(q); fwd.y = 0; fwd.normalize();
-  let want = head.clone().addScaledVector(right, -.55 * rig.scale.x).addScaledVector(fwd, .95 * rig.scale.x); want.y = rig.position.y; want = safeFollow(want, head);
+  let want = head.clone().addScaledVector(right, -.6 * rig.scale.x).addScaledVector(fwd, .8 * rig.scale.x); want.y = rig.position.y + .55 * rig.scale.x; want = safeFollow(want, head);
   if(miniPos.distanceTo(want) > 12) miniPos.copy(want); const d = miniPos.distanceTo(want); miniPos.lerp(want, Math.min(1, dt * 3.5)); miniMesh.position.copy(miniPos); miniStep += dt * (d > .1 ? 12 : 2);
-  miniMesh.position.y += Math.abs(Math.sin(miniStep)) * .03; miniMesh.lookAt(head.x, miniMesh.position.y, head.z); }
+  miniMesh.position.y += Math.sin(miniStep * .3) * .04; miniMesh.lookAt(head.x, miniMesh.position.y, head.z); }
 // ---------- grab your mini mech (grip) and rip parts off with your other hand, then stick other parts on ----------
 const miniGrab = { hand: null, loose: [], removed: {} };
 function slotWorld(k){ return miniMesh.userData.slots[k].getWorldPosition(new V3()).add(new V3(0, k === 'g' ? .08 : k === 'h' ? .08 : k === 't' ? .1 : -.1, 0).multiplyScalar(miniMesh.scale.x)); }
@@ -3903,13 +3903,13 @@ function useIndex(id){ const S = mser(id); if(idxTab === 'mech'){ prof.mini = mi
   if(state.mode === 'vr'){ const L = makeLoose(idxTab, id); L.g.position.set(IDX.x + rnd(-.3, .3), 1.3, IDX.z - .5); L.t = 40; sfx.click(); showMsg('A ' + S.name + ' part popped out! Pick up your mini mech, grab the part and touch it on!', 3); return; }
   prof.mini[idxTab] = id; saveProf(); refreshMini(); sfx.click(); showMsg('Put the ' + S.name + ' part on your mini mech!', 1.6); }
 function buyMechEgg(){ const cost = 25000; if(gems < cost){ sfx.nope(); showMsg('A MECH EGG costs 25,000 gems! You have ' + fmt(gems) + '.', 2.4); return; } addGems(-cost); giveMech(rollMech(1.5), 'MECH EGG HATCHED!'); }
-// ---------- MECH HUNT (2 minutes): catch little wild mechs in the forest ----------
+// ---------- MECH HUNT (5 minutes): catch little wild mechs in the forest ----------
 const hunt19 = { on: false, t: 0, wild: [], carry: null, beams: [], grace: 0 };
-function startMechHunt(){ if(!canTeleportNow() || MECH.on){ sfx.nope(); showMsg('You can\'t start a MECH HUNT right now!', 1.8); return; } closeMM(); const m = MAPS.forest; hunt19.on = true; hunt19.t = 120; hunt19.grace = 1.5; tpTo(new V3(m.spawn[0], 0, m.spawn[1]));
+function startMechHunt(){ if(!canTeleportNow() || MECH.on){ sfx.nope(); showMsg('You can\'t start a MECH HUNT right now!', 1.8); return; } closeMM(); const m = MAPS.forest; hunt19.on = true; hunt19.t = 300; hunt19.grace = 1.5; tpTo(new V3(m.spawn[0], 0, m.spawn[1]));
   for(let i = 0; i < 16; i++){ const id = rollMech(); const g = makeMini2(miniOf(id)); g.scale.setScalar(2.4); const p = new V3(rnd(m.spawn[0] - 35, m.spawn[0] + 35), 0, rnd(m.spawn[1] - 45, m.spawn[1] - 5)); p.x = Math.max(m.x1 + 6, Math.min(m.x2 - 6, p.x)); g.position.copy(p); scene.add(g);
     const tag = sign(mser(id).rar, .5, .14, MRAR[mser(id).rar][1], '#ffffff', 70); tag.position.y = .62; g.add(tag); hunt19.wild.push({ g, id, goal: p.clone(), step: Math.random() * 6 }); }
   for(const [x, z] of m.extract){ const b = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 30, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x5dfcff, transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false })); b.position.set(x, 15, z); scene.add(b); hunt19.beams.push(b); }
-  sfx.reveal(); showMsg('MECH HUNT! 2 MINUTES! Grab the little mechs and bring them to a BLUE BEAM!', 4); }
+  sfx.reveal(); showMsg('MECH HUNT! 5 MINUTES! Grab the little mechs and bring them to a BLUE BEAM!', 4); }
 function endMechHunt(){ hunt19.wild.forEach(w => scene.remove(w.g)); hunt19.beams.forEach(b => scene.remove(b)); hunt19.wild = []; hunt19.beams = []; if(hunt19.carry){ scene.remove(hunt19.carry.g); hunt19.carry = null; } hunt19.on = false; tpTo(spawnPos()); showMsg('MECH HUNT over! See your mechs at the MECH INDEX (mine entrance).', 3.5); }
 function huntTick19(dt, hd){ if(!hunt19.on) return; hunt19.grace = Math.max(0, hunt19.grace - dt); hunt19.t -= dt; timeWarn('hunt', hunt19.t, dt); if(hunt19.t <= 0){ endMechHunt(); return; } if(hunt19.grace <= 0 && !mapAt(hd)){ endMechHunt(); return; }
   for(const w of hunt19.wild){ if(w.g.position.distanceTo(w.goal) < .5) w.goal = w.g.position.clone().add(new V3(rnd(-6, 6), 0, rnd(-6, 6))); const m = MAPS.forest; w.goal.x = Math.max(m.x1 + 4, Math.min(m.x2 - 4, w.goal.x)); w.goal.z = Math.max(m.z2 + 4, Math.min(m.z1 - 4, w.goal.z));
@@ -3917,7 +3917,7 @@ function huntTick19(dt, hd){ if(!hunt19.on) return; hunt19.grace = Math.max(0, h
   const pts = state.mode === 'vr' ? hands.filter(h => h.side).map(h => h.grip.getWorldPosition(new V3())).concat([hd]) : [hd.clone().setY(.6)];
   if(!hunt19.carry){ for(const w of hunt19.wild){ if(pts.some(p => Math.hypot(p.x - w.g.position.x, p.z - w.g.position.z) < 1.6 && p.y < w.g.position.y + 2.6)){ hunt19.carry = w; hunt19.wild.splice(hunt19.wild.indexOf(w), 1); sfx.pickup(); showMsg('You caught a ' + mser(w.id).rar + ' ' + mser(w.id).name + '! Bring it to a BLUE BEAM!', 2.4); break; } } }
   else { hunt19.carry.g.position.copy(hd).add(new V3(0, .45, 0)); hunt19.carry.g.rotation.y += dt * 3; for(const b of hunt19.beams){ if(Math.hypot(hd.x - b.position.x, hd.z - b.position.z) < 3){ const id = hunt19.carry.id; scene.remove(hunt19.carry.g); hunt19.carry = null; giveMech(id, 'EXTRACTED!'); addXP(300); break; } } } }
-const twLast = {}; function timeWarn(k, t, dt){ for(const s of [60, 30, 10, 5, 4, 3, 2, 1]){ if(t <= s && t + dt > s && twLast[k] !== s){ twLast[k] = s; tone(s <= 5 ? 880 : 660, .2, 'square', .15); showMsg(s >= 10 ? s + ' SECONDS LEFT!' : String(s) + '...', s >= 10 ? 2 : .9); } } if(t > 61) twLast[k] = null; }
+const twLast = {}; function timeWarn(k, t, dt){ for(const s of [180, 120, 60, 30, 10, 5, 4, 3, 2, 1]){ if(t <= s && t + dt > s && twLast[k] !== s){ twLast[k] = s; tone(s <= 5 ? 880 : 660, .2, 'square', .15); showMsg(s >= 120 ? (s / 60) + ' MINUTES LEFT!' : s >= 10 ? s + ' SECONDS LEFT!' : String(s) + '...', s >= 10 ? 2 : .9); } } if(t > 61) twLast[k] = null; }
 // ---------- per frame ----------
 function v119Tick(dt, t){ const hd = getHead(); limbsTick(dt); sacrificeTick(dt); mechTick(dt, hd); mechDeskHold(); miniTick(dt); miniEditTick(dt); huntTick19(dt, hd); if(state.play === 'monster' || state.play === 'btmrun' || mpRound) timeWarn('btm', state.btmTime, dt); }
 // X menu: MECHS tab items
@@ -3926,7 +3926,7 @@ function mechMenuItems(){ const out = [];
   out.push({ t: 'MECH PARTS', s: 'ARMS ' + prof.mech.arms + ' · LEGS ' + prof.mech.legs + ' · CORE ' + prof.mech.core, bg: '#2a2f39', go: () => {} });
   out.push({ t: 'LET MECHS GRAB ME', s: prof.mechGrab !== false ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.mechGrab !== false ? '#2e7d4f' : '#5a1a1a', go: () => { prof.mechGrab = prof.mechGrab === false; if(prof.mechGrab === false && MECH.grabbedBy) MECH.grabbedBy = null; } });
   out.push({ t: 'STICK WALKING', s: prof.mechStick !== false ? 'ON - left stick walks your mech' : 'OFF - swing your arms', bg: prof.mechStick !== false ? '#2e7d4f' : '#2a2f39', go: () => { prof.mechStick = prof.mechStick === false; } });
-  out.push({ t: 'PLAY MECH HUNT', s: '2 minutes · catch little mechs', bg: '#a24bff', go: startMechHunt }, { t: 'MECH EGG', s: '25,000 gems', bg: '#13897f', go: buyMechEgg }, { t: 'MECH INDEX', s: prof.mown.filter(i => i < 500).length + '/500 · at the mine entrance', bg: '#15181e', go: () => {} });
+  out.push({ t: 'PLAY MECH HUNT', s: '5 minutes · catch little mechs', bg: '#a24bff', go: startMechHunt }, { t: 'MECH EGG', s: '25,000 gems', bg: '#13897f', go: buyMechEgg }, { t: 'MECH INDEX', s: prof.mown.filter(i => i < 500).length + '/500 · at the mine entrance', bg: '#15181e', go: () => {} });
   out.push({ t: prof.mini ? 'PUT AWAY MINI' : 'NO MINI MECH', s: prof.mini ? miniName2(prof.mini) : 'pick one at the MECH INDEX', bg: '#2a2f39', go: () => { if(prof.mini){ prof.mini = null; refreshMini(); } } });
   if(prof.mini) for(const [k, nm] of [['h', 'HEAD'], ['t', 'TOP'], ['g', 'BOTTOM'], ['l', 'LEFT ARM'], ['r', 'RIGHT ARM']]) out.push({ t: nm + ': ' + mser(prof.mini[k]).name, s: 'tap to swap to your next one', bg: MRAR[mser(prof.mini[k]).rar][1], go: () => { const own = idxOwned(); const i = own.indexOf(prof.mini[k]); prof.mini[k] = own[(i + 1) % own.length]; refreshMini(); } });
   return out; }
@@ -3975,12 +3975,12 @@ function myArmsTick(){ const on = state.mode === 'vr' && !MECH.on; const hd = ge
   myArmMat.color.copy(handMat.color); const cos = prof.armCos;
   hands.forEach((h, i) => { const arm = myArms[i]; const si = h.side === 'left' ? 0 : h.side === 'right' ? 1 : -1; const st = si >= 0 ? armStage(si) : 0;
     if(!on || si < 0 || !h.grip.visible && st === 0 || st === 1){ arm.visible = false; return; }
-    const sh = hd.clone().add(new V3(si ? .19 : -.19, -.3, .06).multiplyScalar(s).applyQuaternion(yq)); const hp = h.grip.getWorldPosition(new V3()); const len = sh.distanceTo(hp); if(len < .05 || len > 1.4 * s){ arm.visible = false; return; }
+    const sh = hd.clone().add(new V3(si ? .19 : -.19, -.3 - (state.mode === 'vr' ? prof.lift : 0), .06).multiplyScalar(s).applyQuaternion(yq)); const hp = h.grip.localToWorld(new V3(0, 0, .05)); const len = sh.distanceTo(hp); if(len < .05 || len > 1.4 * s){ arm.visible = false; return; }
     arm.visible = true; arm.position.copy(sh).add(hp).multiplyScalar(.5); arm.scale.set(s, len, s); arm.quaternion.setFromUnitVectors(new V3(0, 1, 0), hp.clone().sub(sh).normalize());
     arm.material = st === 2 ? boneM : st === 3 ? fleshM : st === 4 ? robotM : cos === 'rainbow' ? rainbowMat : cos === 'volt' ? voltArmMat : myArmMat; arm.userData.stripe.visible = cos === 'volt' && st === 0; }); }
 function v120ArmCos(a, L, i, arm){ if(!L || !L.ac || (L.rs && L.rs[i])) return; arm.material = L.ac === 'rainbow' ? rainbowMat : voltArmMat; a.hs[i].material = L.ac === 'rainbow' ? rainbowMat : robotM; }
 // ---------- per frame ----------
-function v120Tick(dt, t){ if(MECH.on) rebuildMechLook(); beamTick(dt); myArmsTick(); try { v121Tick(dt); } catch(e){ console.warn(e); } }
+function v120Tick(dt, t){ if(MECH.on) rebuildMechLook(); beamTick(dt); myArmsTick(); try { v121Tick(dt); } catch(e){ console.warn(e); } try { v122Tick(dt, t); } catch(e){ console.warn(e); } }
 function v120StickWalk(){ try { return MECH.on && prof.mechStick !== false; } catch(e){ return false; } }
 function v120LookAc(){ try { return prof.armCos || null; } catch(e){ return null; } }
 window.__v120 = { giveSpecial, creditBuy, buyPack, bundleTiles, fireBeam19, beams, myArms, makeMechHand, v120Grant, SPECIAL_B };
@@ -3990,28 +3990,46 @@ const WRIST = [[0, 'RED BAND', 'band', 0xd8262a, 0], [1, 'BLUE BAND', 'band', 0x
   [6, 'SPORT WATCH', 'watch', 0x2a6fdb, 1], [7, 'SPIKE BAND', 'spike', 0x22252b, 1], [8, 'BANANA CHARM', 'charm', 0xffd23f, 1, 'BANANA'], [9, 'HEART CHARM', 'charm', 0xff4a8a, 1, 'HEART'], [10, 'STAR CHARM', 'charm', 0xa24bff, 1, 'STAR'],
   [11, 'NEON GLOW BAND', 'glow', 0x5dfcff, 2], [12, 'GOLD WATCH', 'watch', 0xffc21a, 2], [13, 'GEM BEADS', 'gembeads', 0x3fffd0, 2], [14, 'MOON CHARM', 'charm', 0x22252b, 2, 'MOON'],
   [15, 'GOLDEN BANANA CUFF', 'cuff', 0xffc21a, 3], [16, 'DIAMOND BAND', 'gemband', 0x7fe8ff, 3], [17, 'LAVA CHAIN', 'chain', 0xff6a1a, 3], [18, 'GALAXY BAND', 'galaxy', 0x3a1670, 4], [19, 'RAINBOW CUFF', 'rainbow', 0xff66cc, 4],
-  [20, 'SNOWFLAKE BAND', 'snow', 0xbfe8ff, 5, null, '2027-01-15', 'WINTER 2026'], [21, 'RELEASE PARTY BAND', 'party', 0xff5ad6, 5, null, '2027-01-01', 'RELEASE 2026']].map(([id, name, type, col, rar, charm, until, tag]) => ({ id, name, type, col, rar, charm, until, tag }));
+  [20, 'SNOWFLAKE BAND', 'snow', 0xbfe8ff, 5, null, '2027-01-15', 'WINTER 2026'], [21, 'RELEASE PARTY BAND', 'party', 0xff5ad6, 5, null, '2027-01-01', 'RELEASE 2026'],
+  [22, 'MONKE LETTER BEADS', 'letters', 0xff8ac8, 2], [23, '90s SLAP BRACELET', 'slap', 0xff3bd0, 1], [24, 'MOOD BAND', 'mood', 0x7a4aff, 2], [25, 'ALIEN HEAD CHARM', 'alien', 0x6aff6a, 3], [26, 'LED PIXEL BAND', 'led', 0xffffff, 3], [27, 'SMART WATCH', 'smart', 0x22252b, 2], [28, 'GLOW STICK STACK', 'glowstack', 0x5dff9a, 1], [29, 'VR CONTROLLER STRAP', 'strap', 0x15181e, 1], [30, 'HOLO VR RING', 'holo', 0x5dfcff, 4], [31, 'CYBER CUFF', 'cyber', 0x15181e, 4]].map(([id, name, type, col, rar, charm, until, tag]) => ({ id, name, type, col, rar, charm, until, tag }));
 const wrLimitedOn = W => W.until && Date.now() < new Date(W.until + 'T00:00:00').getTime();
 if(!prof.wristOwn) prof.wristOwn = []; prof.wristOwn = prof.wristOwn.filter(i => i < WRIST.length); if(!prof.wristWhen) prof.wristWhen = {}; if(!prof.friends) prof.friends = [];
 if(!prof.wear){ prof.wear = { l: [], r: [] }; } prof.wear.l = (prof.wear.l || []).filter(x => typeof x === 'string' || x < WRIST.length); prof.wear.r = (prof.wear.r || []).filter(x => typeof x === 'string' || x < WRIST.length);
+const ledMat = new THREE.MeshBasicMaterial({ color: 0xff0000 }), moodMat = new THREE.MeshPhongMaterial({ color: 0x7a4aff, shininess: 120, specular: 0xffffff }), holoMat = new THREE.MeshBasicMaterial({ color: 0x5dfcff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const neonMat = new THREE.MeshBasicMaterial({ color: 0xff2ad0 }), letterTex = {}; function letterMat(ch){ if(!letterTex[ch]) letterTex[ch] = toon(0xffffff, { map: canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#15181e'; g.font = '900 50px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, w / 2, h / 2 + 2); }, false) }); return letterTex[ch]; }
+const slapTex = canvasTex(256, 32, (g, w, h) => { g.fillStyle = '#ff3bd0'; g.fillRect(0, 0, w, h); for(let x = 0; x < w; x += 24){ g.fillStyle = ['#2affea', '#fff23a', '#15181e'][x / 24 % 3]; g.beginPath(); g.moveTo(x, h); g.lineTo(x + 12, 0); g.lineTo(x + 18, 0); g.lineTo(x + 6, h); g.fill(); } });
+const shiny = c => new THREE.MeshPhongMaterial({ color: c, shininess: 110, specular: 0xffffff });
 function makeWristItem(id){ const g = new THREE.Group(); if(id === 'rainbow') id = 19; const W = WRIST[id] || WRIST[0];
-  const m = W.type === 'glow' ? basic(W.col) : W.type === 'galaxy' ? galaxyMat : W.type === 'rainbow' ? rainbowMat : W.type === 'party' ? toon(0xffffff, { map: brFurTex('party') }) : toon(W.col, W.rar >= 3 ? { emissive: W.col, emissiveIntensity: .35 } : {});
-  const ring = (r, tube, mm, z = 0) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 6, 22), mm); t.position.z = z; g.add(t); return t; };
-  const around = (n, r, mk) => { for(let i = 0; i < n; i++){ const a = i / n * 6.28; const o = mk(i); o.position.set(Math.cos(a) * r, Math.sin(a) * r, o.position.z); g.add(o); } };
-  const sph = (mm, s) => { const o = new THREE.Mesh(G.sph, mm); o.scale.setScalar(s); return o; };
-  if(W.type === 'beads' || W.type === 'gembeads') around(12, .056, i => sph(W.type === 'gembeads' ? gemMat : i % 3 ? m : toon(0xffffff), .012));
-  else if(W.type === 'cuff'){ const c = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .035, 20, 1, true), toon(W.col, { emissive: 0x5a3c00, side: THREE.DoubleSide })); c.rotation.x = Math.PI / 2; g.add(c); const b = makeBanana(0xffd23f); b.scale.setScalar(.25); b.position.set(0, .066, 0); g.add(b); }
-  else if(W.type === 'chain') around(14, .056, i => { const t = new THREE.Mesh(new THREE.TorusGeometry(.008, .003, 4, 8), m); t.rotation.y = i % 2 ? Math.PI / 2 : 0; return t; });
-  else if(W.type === 'rainbow'){ const c = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .03, 20, 1, true), rainbowMat); c.rotation.x = Math.PI / 2; g.add(c); around(6, .068, () => sph(rainbowMat, .012)); }
-  else ring(.056, W.type === 'watch' ? .009 : .011, W.type === 'watch' ? toon(0x22252b) : m);
-  if(W.type === 'watch'){ const f = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .012, 16), m); f.position.set(0, .064, 0); g.add(f); const fc = new THREE.Mesh(new THREE.CircleGeometry(.017, 16), basic(0xffffff)); fc.rotation.x = -Math.PI / 2; fc.position.set(0, .071, 0); g.add(fc); }
-  if(W.type === 'spike') around(8, .068, () => { const c = new THREE.Mesh(G.cone, toon(0xdfe4ec)); c.scale.set(.008, .02, .008); return c; });
-  if(W.type === 'gemband') around(6, .066, () => { const o = new THREE.Mesh(new THREE.OctahedronGeometry(.011, 0), gemMat); return o; });
-  if(W.type === 'galaxy') around(5, .069, () => sph(basic(0xffffff), .006));
-  if(W.type === 'snow'){ for(let i = 0; i < 3; i++){ const s = new THREE.Mesh(G.box, basic(0xffffff)); s.scale.set(.004, .03, .004); s.rotation.z = i * Math.PI / 3; s.position.set(0, .07, 0); g.add(s); } }
-  if(W.type === 'party') around(6, .067, i => sph(toon([0xff3b3b, 0xffc21a, 0x4ddc6b, 0x3f9fff, 0xff5ad6, 0xa24bff][i]), .008));
-  if(W.type === 'charm'){ let c; if(W.charm === 'BANANA'){ c = makeBanana(0xffd23f); c.scale.setScalar(.22); } else if(W.charm === 'MOON') c = new THREE.Mesh(new THREE.TorusGeometry(.012, .005, 6, 10, Math.PI * 1.3), toon(0xfff2b0)); else { c = new THREE.Mesh(W.charm === 'HEART' ? G.sph : new THREE.OctahedronGeometry(.016, 0), toon(W.col)); if(W.charm === 'HEART') c.scale.setScalar(.014); } c.position.set(0, -.075, 0); g.add(c); }
-  if(W.type === 'glow'){ const gl = new THREE.Mesh(new THREE.TorusGeometry(.056, .02, 6, 22), new THREE.MeshBasicMaterial({ color: W.col, transparent: true, opacity: .3, depthWrite: false })); g.add(gl); }
+  const metal = ['watch', 'cuff', 'gemband', 'chain'].includes(W.type);
+  const m = W.type === 'glow' ? basic(W.col) : W.type === 'galaxy' ? galaxyMat : W.type === 'rainbow' ? rainbowMat : W.type === 'party' ? toon(0xffffff, { map: brFurTex('party') }) : metal ? shiny(W.col) : toon(W.col, W.rar >= 3 ? { emissive: W.col, emissiveIntensity: .3 } : {});
+  const ring = (r, tube, mm, z = 0) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 12, 48), mm); t.position.z = z; g.add(t); return t; };
+  const band = (r, w, mm) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 40, 1, true), mm); c.rotation.x = Math.PI / 2; g.add(c); const c2 = new THREE.Mesh(new THREE.CylinderGeometry(r - .004, r - .004, w, 40, 1, true), mm); c2.rotation.x = Math.PI / 2; c2.material = mm.clone ? mm : mm; g.add(c2); return c; };
+  const around = (n, r, mk) => { for(let i = 0; i < n; i++){ const a = i / n * 6.28; const o = mk(i, a); o.position.set(Math.cos(a) * r, Math.sin(a) * r, o.position.z); g.add(o); } };
+  const sph = (mm, s) => { const o = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), mm); o.scale.setScalar(s); return o; };
+  const T = W.type;
+  if(T === 'beads' || T === 'gembeads') around(14, .056, i => sph(T === 'gembeads' ? gemMat : i % 3 ? m : toon(0xffffff), .011));
+  else if(T === 'letters'){ const L = 'MONKE'; around(16, .056, (i, a) => { const li = i - 5; if(li >= 0 && li < 5){ const b = new THREE.Mesh(G.box, letterMat(L[4 - li])); b.scale.setScalar(.016); b.rotation.z = a - Math.PI / 2; return b; } return sph(toon([0xff8ac8, 0x8ad8ff, 0xfff28a, 0xc8a0ff][i % 4]), .009); }); }
+  else if(T === 'cuff'){ band(.06, .035, shiny(W.col)); const b = makeBanana(0xffd23f); b.scale.setScalar(.25); b.position.set(0, .066, 0); g.add(b); }
+  else if(T === 'slap'){ band(.059, .026, toon(0xffffff, { map: slapTex, side: THREE.DoubleSide })); }
+  else if(T === 'chain') around(16, .056, i => { const t = new THREE.Mesh(new THREE.TorusGeometry(.008, .0028, 6, 12), m); t.rotation.y = i % 2 ? Math.PI / 2 : 0; return t; });
+  else if(T === 'rainbow'){ band(.06, .03, rainbowMat); around(6, .068, () => sph(rainbowMat, .011)); }
+  else if(T === 'mood'){ ring(.056, .008, shiny(0xc8ccd4)); const st = sph(moodMat, .016); st.position.set(0, .066, 0); g.add(st); }
+  else if(T === 'led'){ band(.058, .02, toon(0x15181e)); around(12, .061, () => { const b = new THREE.Mesh(G.box, ledMat); b.scale.set(.008, .004, .012); return b; }); }
+  else if(T === 'smart'){ band(.057, .022, toon(0x22252b)); const f = new THREE.Mesh(G.box, shiny(0x15181e)); f.scale.set(.034, .012, .04); f.position.set(0, .064, 0); g.add(f); const sc = new THREE.Mesh(new THREE.PlaneGeometry(.028, .032), new THREE.MeshBasicMaterial({ map: canvasTex(64, 64, (c, w, h) => { c.fillStyle = '#071a14'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff4a6a'; c.font = '900 26px system-ui'; c.textAlign = 'center'; c.fillText('\u2665', w / 2, 30); c.fillStyle = '#5dff9a'; c.font = '700 16px system-ui'; c.fillText('99 BPM', w / 2, 54); }, false) })); sc.rotation.x = -Math.PI / 2; sc.position.set(0, .0705, 0); g.add(sc); }
+  else if(T === 'glowstack'){ [0xff2ad0, 0x5dff9a, 0x5dfcff].forEach((c, i) => ring(.056 + i * .002, .005, basic(c), -.012 + i * .012)); }
+  else if(T === 'strap'){ band(.058, .03, toon(0x15181e)); const d = new THREE.Mesh(new THREE.TorusGeometry(.012, .003, 6, 16), shiny(0x9aa0a8)); d.position.set(0, .068, 0); g.add(d); ring(.0585, .002, basic(0x2a6fdb), .013); }
+  else if(T === 'holo'){ ring(.056, .006, holoMat); const r2 = ring(.07, .002, holoMat); r2.rotation.x = .6; const r3 = ring(.074, .002, holoMat); r3.rotation.y = .6; around(5, .08, () => sph(holoMat, .006)); }
+  else if(T === 'cyber'){ band(.059, .03, shiny(0x15181e)); ring(.0595, .002, neonMat, .01); ring(.0595, .002, neonMat, -.01); const hx = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, .006, 6), holoMat); hx.rotation.x = Math.PI / 2; hx.position.set(0, .075, 0); g.add(hx); }
+  else ring(.056, T === 'watch' ? .009 : .011, T === 'watch' ? toon(0x22252b) : m);
+  if(T === 'watch'){ const f = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .012, 24), m); f.position.set(0, .064, 0); g.add(f); const fc = new THREE.Mesh(new THREE.CircleGeometry(.017, 24), basic(0xffffff)); fc.rotation.x = -Math.PI / 2; fc.position.set(0, .071, 0); g.add(fc); const hand = new THREE.Mesh(G.box, basic(0x15181e)); hand.scale.set(.002, .001, .012); hand.position.set(0, .072, -.004); g.add(hand); }
+  if(T === 'spike') around(10, .068, () => { const c = new THREE.Mesh(G.cone, shiny(0xdfe4ec)); c.scale.set(.008, .02, .008); return c; });
+  if(T === 'gemband') around(8, .066, () => new THREE.Mesh(new THREE.OctahedronGeometry(.011, 0), gemMat));
+  if(T === 'galaxy') around(7, .069, () => sph(basic(0xffffff), .006));
+  if(T === 'snow'){ for(let i = 0; i < 3; i++){ const sn = new THREE.Mesh(G.box, basic(0xffffff)); sn.scale.set(.004, .03, .004); sn.rotation.z = i * Math.PI / 3; sn.position.set(0, .07, 0); g.add(sn); } }
+  if(T === 'party') around(6, .067, i => sph(toon([0xff3b3b, 0xffc21a, 0x4ddc6b, 0x3f9fff, 0xff5ad6, 0xa24bff][i]), .008));
+  if(T === 'alien'){ ring(.056, .009, toon(0x22252b)); const hd = sph(toon(0x6aff6a, { emissive: 0x1a6a1a, emissiveIntensity: .4 }), .02); hd.scale.set(.02, .024, .016); hd.position.set(0, -.08, 0); g.add(hd); for(const sx of [-1, 1]){ const e = sph(basic(0x050505), .008); e.scale.set(.008, .011, .004); e.position.set(sx * .008, -.078, .013); e.rotation.z = sx * .5; g.add(e); } }
+  if(T === 'charm'){ let c; if(W.charm === 'BANANA'){ c = makeBanana(0xffd23f); c.scale.setScalar(.22); } else if(W.charm === 'MOON') c = new THREE.Mesh(new THREE.TorusGeometry(.012, .005, 8, 16, Math.PI * 1.3), toon(0xfff2b0)); else { c = new THREE.Mesh(W.charm === 'HEART' ? new THREE.SphereGeometry(1, 12, 8) : new THREE.OctahedronGeometry(.016, 0), toon(W.col)); if(W.charm === 'HEART') c.scale.setScalar(.014); } c.position.set(0, -.075, 0); g.add(c); }
+  if(T === 'glow'){ const gl = new THREE.Mesh(new THREE.TorusGeometry(.056, .02, 10, 40), new THREE.MeshBasicMaterial({ color: W.col, transparent: true, opacity: .3, depthWrite: false })); g.add(gl); }
   return g; }
 // a tiny chibi monkey head charm in your friend's color
 function makeChibi(c){ const g = new THREE.Group(); const fm = c === -1 ? rainbowMat : c === -2 ? galaxyMat : c === -3 ? gemMat : c === -4 ? toon(0xffc83a, { emissive: 0x5a3c00 }) : toon(c); const h = new THREE.Mesh(G.sph, fm); h.scale.setScalar(.018); g.add(h);
@@ -4066,24 +4084,25 @@ const gumball = new THREE.Group(); gumball.position.set(GB.x, 0, GB.z); scene.ad
   addBox(GB.x - .34, 0, GB.z - .34, GB.x + .34, 1.6, GB.z + .34, null);
   const sg = sign('GUMBALL MACHINE', 1.0, .26, '#d8262a', '#ffffff', 90, 'wristbands, bracelets + charms!'); sg.position.set(0, 1.8, 0); gumball.add(sg); }
 addUIButton(GB.x, 1.0, GB.z + .36, 0, .5, .2, () => ['ROLL', '1,000 gems', '#d8262a', '#ffffff'], () => rollGumball());
-addUIButton(GB.x, .75, GB.z + .36, 0, .5, .16, () => ['INDEX', prof.wristOwn.length + '/' + WRIST.length, '#2a2f39', '#ffffff'], () => { toggleMM(); mmTab = 'windex'; mmPage = 0; });
+addUIButton(GB.x - .2, .75, GB.z + .36, 0, .38, .16, () => ['INDEX', prof.wristOwn.length + '/' + WRIST.length, '#2a2f39', '#ffffff'], () => { if(!mmOpen) toggleMM(); mmTab = 'windex'; mmPage = 0; });
+addUIButton(GB.x + .2, .75, GB.z + .36, 0, .38, .16, () => ['WEAR', 'change them', '#2e7d4f', '#ffffff'], () => { if(!mmOpen) toggleMM(); mmTab = 'wrist'; mmPage = 0; });
 function rollGumball(){ if(GB.spin > 0 || GB.ball || GB.reel) return; if(gems < 1000){ sfx.nope(); showMsg('A gumball costs 1,000 gems! Mine ores to get gems.', 2.2); return; } addGems(-1000); GB.spin = .8; tone(300, .8, 'sawtooth', .08, 500); }
 function pickWrist(){ const pool = WRIST.filter(w => w.rar < 5 || wrLimitedOn(w)); const tot = pool.reduce((a, w) => a + WR_RAR[w.rar][2] / WRIST.filter(x => x.rar === w.rar).length, 0); let r = Math.random() * tot; for(const w of pool){ r -= WR_RAR[w.rar][2] / WRIST.filter(x => x.rar === w.rar).length; if(r <= 0) return w.id; } return pool[0].id; }
 function gumballTick(dt){ if(GB.spin > 0){ GB.spin -= dt; GB.crank.rotation.x += dt * 9; if(GB.spin <= 0){ const W = WRIST[pickWrist()]; const b = new THREE.Mesh(G.sph, toon(W.col)); b.scale.setScalar(.06); b.position.set(GB.x, .42, GB.z + .33); scene.add(b); GB.ball = { m: b, v: new V3(0, .8, 1.2), t: .7, W }; sfx.pickup(); } }
   if(GB.ball){ const B = GB.ball; B.t -= dt; B.v.y -= 6 * dt; B.m.position.addScaledVector(B.v, dt); if(B.m.position.y < .06){ B.m.position.y = .06; B.v.y *= -.4; B.v.x *= .6; B.v.z *= .6; } if(B.t <= 0){ scene.remove(B.m); GB.ball = null; bananaBurst(B.m.position.clone(), false); sfx.pop(); GB.reel = { t: 0, next: 0, W: B.W, shown: null, done: false }; } }
   // the reveal: it flashes through bracelets, slows down... and lands on yours
-  if(GB.reel){ const R = GB.reel; R.t += dt; if(!R.done){ R.next -= dt; if(R.next <= 0){ const prog = Math.min(1, R.t / 2.8); R.next = .05 + prog * prog * .4; if(R.shown) scene.remove(R.shown); const id = prog >= 1 ? R.W.id : Math.floor(Math.random() * WRIST.length); R.shown = makeWristItem(id); R.shown.scale.setScalar(6); R.shown.position.set(GB.x, 1.95, GB.z + .45); scene.add(R.shown); tone(500 + Math.random() * 500, .04, 'square', .07); if(prog >= 1){ R.done = true; R.t = 0; landGumball(R.W); } } R.shown && (R.shown.rotation.y += dt * 2); }
-    else { R.shown.rotation.y += dt * 2.5; R.shown.scale.setScalar(6 + Math.sin(R.t * 8) * .3); if(R.t > 3){ scene.remove(R.shown); GB.reel = null; } } } }
-function landGumball(W){ const isNew = !prof.wristOwn.includes(W.id); if(isNew){ prof.wristOwn.push(W.id); prof.wristWhen[W.id] = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); const arm = prof.wear.r.length < 3 ? 'r' : prof.wear.l.length < 3 ? 'l' : null; if(arm) prof.wear[arm].push(W.id); } saveProf(); try { sendLook(); } catch(e){}
-  bananaBurst(new V3(GB.x, 1.95, GB.z + .45), true); if(W.rar >= 3) sfx.win(); else sfx.buy(); showMsg(WR_RAR[W.rar][0] + (W.tag ? ' (' + W.tag + ')' : '') + ' ' + W.name + '!' + (isNew ? ' NEW! ' + prof.wristOwn.length + '/' + WRIST.length + ' in your BRACELET INDEX' : ' (you already have it)'), 3.5); }
+  if(GB.reel){ const R = GB.reel; R.t += dt; if(!R.done){ R.next -= dt; if(R.next <= 0){ const prog = Math.min(1, R.t / 2.8); R.next = .05 + prog * prog * .4; if(R.shown) scene.remove(R.shown); const id = prog >= 1 ? R.W.id : Math.floor(Math.random() * WRIST.length); R.shown = makeWristItem(id); R.shown.scale.setScalar(5); R.shown.position.set(GB.x, 1.35, GB.z + .7); scene.add(R.shown); tone(500 + Math.random() * 500, .04, 'square', .07); if(prog >= 1){ R.done = true; R.t = 0; landGumball(R.W); } } R.shown && (R.shown.rotation.y += dt * 2); }
+    else { R.shown.rotation.y += dt * 2.5; R.shown.scale.setScalar(5 + Math.sin(R.t * 8) * .3); if(R.t > 3){ scene.remove(R.shown); GB.reel = null; } } } }
+function landGumball(W){ const isNew = !prof.wristOwn.includes(W.id); if(isNew){ prof.wristOwn.push(W.id); prof.wristWhen[W.id] = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); const arm = !prof.wear.r.length ? 'r' : !prof.wear.l.length ? 'l' : null; if(arm) prof.wear[arm].push(W.id); } saveProf(); try { sendLook(); } catch(e){}
+  bananaBurst(new V3(GB.x, 1.35, GB.z + .7), true); if(W.rar >= 3) sfx.win(); else sfx.buy(); showMsg(WR_RAR[W.rar][0] + (W.tag ? ' (' + W.tag + ')' : '') + ' ' + W.name + '!' + (isNew ? ' NEW! ' + prof.wristOwn.length + '/' + WRIST.length + '. Change what you wear: X menu > WRIST' : ' (you already have it)'), 3.5); }
 function wearTap(x){ const L = prof.wear.l, R = prof.wear.r; if(R.includes(x)){ R.splice(R.indexOf(x), 1); if(L.length < 3) L.push(x); } else if(L.includes(x)) L.splice(L.indexOf(x), 1); else if(R.length < 3) R.push(x); else if(L.length < 3) L.push(x); else { sfx.nope(); showMsg('Both wrists are full (3 each)! Take one off first.', 2); return; } try { sendLook(); } catch(e){} }
 const wearWhere = x => prof.wear.r.includes(x) ? 'RIGHT WRIST - tap to move' : prof.wear.l.includes(x) ? 'LEFT WRIST - tap to take off' : null;
-function wristItems(){ const out = [{ t: 'BRACELET INDEX ' + prof.wristOwn.length + '/' + WRIST.length, s: 'tap to see all of them', bg: '#d8262a', go: () => { mmTab = 'windex'; mmPage = 0; } }, { t: 'FRIENDS: ' + prof.friends.length, s: 'FIST BUMP in a room (computer: J) · look at the bracelet to see them', bg: '#ff5ad6', go: () => {} }];
-  braceletsFrom(prof.friends.map(f => f.c)).forEach((b, n) => { const x = 'f' + n, w = wearWhere(x); out.push({ t: 'FRIENDSHIP #' + (n + 1), s: (w || 'tap to wear') + ' · ' + b.codes.length + '/' + FB_PER, bg: w ? '#2e7d4f' : '#7a1a5a', go: () => wearTap(x) }); });
-  for(const id of prof.wristOwn.slice().sort((a, b) => WRIST[b].rar - WRIST[a].rar)){ const W = WRIST[id], w = wearWhere(id); out.push({ t: W.name, s: w || WR_RAR[W.rar][0] + ' · tap to wear', bg: w ? '#2e7d4f' : WR_RAR[W.rar][1], go: () => wearTap(id) }); }
+function wristItems(){ const out = [{ t: 'BRACELET INDEX ' + prof.wristOwn.length + '/' + WRIST.length, s: 'tap to see all of them', bg: '#d8262a', go: () => { mmTab = 'windex'; mmPage = 0; } }, { t: 'FRIENDS: ' + prof.friends.length, s: 'FIST BUMP in a room (computer: J) · look at the bracelet to see them', bg: '#ff5ad6', go: () => {} }, { t: 'TAKE ALL OFF', s: 'RIGHT ' + prof.wear.r.length + '/3 · LEFT ' + prof.wear.l.length + '/3 · tap a bracelet to put it on', bg: '#5a1a1a', go: () => { prof.wear.l = []; prof.wear.r = []; try { sendLook(); } catch(e){} } }];
+  braceletsFrom(prof.friends.map(f => f.c)).forEach((b, n) => { const x = 'f' + n, w = wearWhere(x); out.push({ wid: x, t: 'FRIENDSHIP #' + (n + 1), s: (w || 'tap to wear') + ' · ' + b.codes.length + '/' + FB_PER, bg: w ? '#2e7d4f' : '#7a1a5a', go: () => wearTap(x) }); });
+  for(const id of prof.wristOwn.slice().sort((a, b) => WRIST[b].rar - WRIST[a].rar)){ const W = WRIST[id], w = wearWhere(id); out.push({ wid: id, t: W.name, s: w || WR_RAR[W.rar][0] + ' · tap to wear', bg: w ? '#2e7d4f' : WR_RAR[W.rar][1], go: () => wearTap(id) }); }
   return out; }
 function wristIndexItems(){ const out = [{ t: 'BRACELET INDEX', s: prof.wristOwn.length + ' / ' + WRIST.length + ' · ' + (WRIST.length - prof.wristOwn.length) + ' missing · no trading!', bg: '#d8262a', go: () => { mmTab = 'wrist'; mmPage = 0; } }];
-  for(const W of WRIST){ const own = prof.wristOwn.includes(W.id); const lim = W.rar === 5 ? (wrLimitedOn(W) ? 'LIMITED until ' + W.until : 'LIMITED · gone forever') : WR_RAR[W.rar][0]; out.push({ t: own ? W.name : '???', s: own ? lim + ' · got it ' + (prof.wristWhen[W.id] || '') : lim, bg: own ? WR_RAR[W.rar][1] : '#22252b', go: () => {} }); } return out; }
+  for(const W of WRIST){ const own = prof.wristOwn.includes(W.id); const lim = W.rar === 5 ? (wrLimitedOn(W) ? 'LIMITED until ' + W.until : 'LIMITED · gone forever') : WR_RAR[W.rar][0]; out.push({ wid: W.id, locked: !own, t: own ? W.name : '???', s: own ? lim + ' · got it ' + (prof.wristWhen[W.id] || '') : lim, bg: own ? WR_RAR[W.rar][1] : '#22252b', go: () => {} }); } return out; }
 function v121Tick(dt){ gumballTick(dt); bumpTick(dt); myWristTick(); galleryTick(dt, getHead()); }
 window.__v121 = { WRIST, rollGumball, befriend, braceletsFrom, wristItems, wristIndexItems, wearTap, makeWristItem, makeBracelet, GB, pickWrist, landGumball, fbView };
 const galShows = [];
@@ -4115,6 +4134,35 @@ function galleryTick(dt, hd){ galShows.forEach((s, i) => s.rotation.y += dt * .5
   for(const P of [galPad, galBack]){ P.cool = Math.max(0, P.cool - dt); if(P.cool <= 0 && Math.hypot(hd.x - P.p.x, hd.z - P.p.z) < .55 && hd.y < 2.6 && canTeleportNow() && !MECH.on){ P.cool = 2; galPad.cool = galBack.cool = 2; if(P === galPad){ tpTo(GAL.spawn.clone()); showMsg('MONSTER ROOM on the left, BUNDLE ROOM on the right!', 3); } else { tpTo(spawnPos()); } sfx.transform(); } } }
 const _galFog = new THREE.Color(0xf4efe6);
 function galleryEnv(hd, dt){ if(!inGallery(hd)) return false; const r = Math.min(1, dt * 3); scene.fog.color.lerp(_galFog, r); scene.background.copy(scene.fog.color); scene.fog.near += (30 - scene.fog.near) * r; scene.fog.far += (90 - scene.fog.far) * r; hemi.color.lerp(new THREE.Color(0xfff6e0), r); hemi.intensity += (1.5 - hemi.intensity) * r; sun.intensity += (1 - sun.intensity) * r; return true; }
+
+// ===================== v1.21: comfort + polish fixes (taller view, floating pets, wrists on your arms, thumbs, button feedback) =====================
+if(typeof prof.lift !== 'number') prof.lift = .15;
+function liftTick(){ headLift.position.y = state.mode === 'vr' ? prof.lift : 0; }
+// your bracelets sit ON your arm (not sticking out sideways), and the controller cuff hides behind your full arm
+const cuffs = hands.map(h => h.grip.children.find(c => c.isMesh && c.geometry && c.geometry.parameters && c.geometry.parameters.radiusTop === .055) || null);
+myWrist.forEach(g => { g.parent && g.parent.remove(g); g.position.set(0, 0, 0); scene.add(g); });
+function wristOnArm(){ hands.forEach((h, i) => { const arm = myArms[i], g = myWrist[i]; const on = arm.visible && state.mode === 'vr'; g.visible = on; if(cuffs[i]) cuffs[i].visible = !on;
+    if(!on) return; const w = h.grip.localToWorld(new V3(0, 0, .06)); const toSh = new V3(0, 1, 0).applyQuaternion(arm.quaternion).multiplyScalar(-1); g.position.copy(w).addScaledVector(toSh, .02); g.quaternion.setFromUnitVectors(new V3(0, 0, 1), toSh); }); }
+// thumbs rest out to the side where you can see them, and bend when you press
+function thumbTick(dt){ for(const h of hands){ const T = h.thumbF, gp = h.gamepad; if(!T || !gp) continue; const b = gp.buttons; const pressed = [3, 4, 5].some(i => b[i] && b[i].pressed) ? 1 : 0, touched = [3, 4, 5].some(i => b[i] && b[i].touched) || Math.hypot(gp.axes[2] || 0, gp.axes[3] || 0) > .25 ? 1 : 0;
+    const want = pressed ? 1 : touched ? .35 : 0; T.v = (T.v || 0) + (want - (T.v || 0)) * Math.min(1, dt * 16); if(!T.moved){ T.moved = true; T.k1.position.set(T.sx * .07, .02, -.03); }
+    T.k1.rotation.set(-.2 - T.v * .5, T.sx * (.55 - T.v * .45), T.sx * .15); T.k2.rotation.x = -T.v * 1.1; } }
+// buttons: they push in, light up and buzz when you press them
+function buttonFeedback(b){ b.fbT = .22; const n = new V3(0, 0, 1).applyQuaternion(b.mesh.quaternion); b.mesh.position.addScaledVector(n, -.014); b.fbN = n; if(b.mesh.material && b.mesh.material.color) b.mesh.material.color.setScalar(.62);
+  let best = null, bd = .4; for(const h of hands){ if(!h.side) continue; const d = h.grip.getWorldPosition(new V3()).distanceTo(b.mesh.getWorldPosition(new V3())); if(d < bd){ bd = d; best = h; } } if(best) buzz(best, 1, 70); tone(1100, .05, 'square', .07); }
+function buttonFbTick(dt){ for(const b of uiButtons){ if(!(b.fbT > 0)) continue; b.fbT -= dt; if(b.fbT <= 0){ b.mesh.position.addScaledVector(b.fbN, .014); if(b.mesh.material && b.mesh.material.color) b.mesh.material.color.setScalar(1); } }
+  // VR: buttons glow a little when your finger is close
+  if(state.mode !== 'vr') return; const pts = hands.filter(h => h.side).map(h => h.grip.getWorldPosition(new V3())); for(const b of uiButtons){ if(!b.mesh.visible || b.fbT > 0) continue; const p = b.mesh.getWorldPosition(new V3()); const near = pts.some(q => q.distanceTo(p) < Math.max(.12, (b.w || .4) * .6)); const want = near ? 1.18 : 1; const c = b.mesh.material && b.mesh.material.color; if(c && Math.abs(c.r - want) > .01) c.setScalar(want); } }
+// little 3D previews of each bracelet in the X menu WRIST + INDEX tabs
+const wrPrev = []; for(let i = 0; i < 16; i++){ const g = new THREE.Group(); g.visible = false; mmGroup.add(g); wrPrev.push({ g, id: null }); }
+function wristPreviewTick(dt, t){ const show = mmOpen && (mmTab === 'wrist' || mmTab === 'windex'); const items = show ? mmItems() : [];
+  wrPrev.forEach((P, i) => { const it = items[mmPage * 16 + i]; const id = it && it.wid !== undefined ? it.wid : null; if(id === null){ P.g.visible = false; return; }
+    if(P.id !== id){ P.id = id; P.g.clear(); const m = typeof id === 'string' ? makeBracelet(braceletsFrom(prof.friends.map(f => f.c))[+id.slice(1)].codes) : makeWristItem(id); m.scale.setScalar(.75); P.g.add(m); }
+    const c = i % 4, r = Math.floor(i / 4); P.g.position.set(-.5 + c * .335 - .115, .32 - r * .15, .03); P.g.rotation.set(.5, t * 1.2, 0); P.g.visible = !(it.locked); }); }
+// animated bracelet materials
+function wrMatTick(t){ ledMat.color.setHSL((t * .5) % 1, 1, .55); moodMat.color.setHSL(.55 + Math.sin(t * .4) * .3, .8, .5); holoMat.opacity = .35 + Math.sin(t * 4) * .15; neonMat.color.setHSL(.85 + Math.sin(t) * .08, 1, .55); }
+function v122Tick(dt, t){ liftTick(); wristOnArm(); thumbTick(dt); buttonFbTick(dt); wristPreviewTick(dt, t); wrMatTick(t); }
+window.__v122 = { liftTick, buttonFeedback, wrPrev, cuffs };
 
 // ---------- toxic waste traps ----------
 const traps = [];
@@ -4744,7 +4792,7 @@ function makeAvatar(id){
     else { a.armM.color.copy(ud.furM.color); a.handM2.color.set(L.tox ? TOX : MON[kind].hand); }
     if(ud.rainbow) ud.rainbow.color.setHSL((t * .3) % 1, .85, .6);
     { const pid = L.pet || null; if(pid !== a.petId){ if(a.pet){ scene.remove(a.pet); a.pet = null; } a.petId = pid; if(pid && validPet(pid)){ a.pet = makePetHead(pid); a.pet.scale.setScalar(1.3); scene.add(a.pet); } }
-      if(a.pet){ const side = new V3(Math.cos(yawA), 0, -Math.sin(yawA)); a.pet.position.copy(a.head).addScaledVector(side, .55).addScaledVector(new V3(-Math.sin(yawA), 0, -Math.cos(yawA)), 1.0); a.pet.position.y = a.head.y - 1.2 + Math.abs(Math.sin(t * 3 + 1)) * .06; a.pet.lookAt(a.head.x, a.pet.position.y, a.head.z); a.pet.visible = vis; if(a.pet.userData.rar === 'rainbow') a.pet.userData.furMat.color.setHSL((t * .3) % 1, .9, .6); } }
+      if(a.pet){ const side = new V3(Math.cos(yawA), 0, -Math.sin(yawA)); a.pet.position.copy(a.head).addScaledVector(side, .55).addScaledVector(new V3(-Math.sin(yawA), 0, -Math.cos(yawA)), 1.0); a.pet.position.y = a.head.y - .65 + Math.sin(t * 2 + 1) * .05; a.pet.lookAt(a.head.x, a.pet.position.y, a.head.z); a.pet.visible = vis; if(a.pet.userData.rar === 'rainbow') a.pet.userData.furMat.color.setHSL((t * .3) % 1, .9, .6); } }
     a.hold.forEach((set, i) => { addExtras(set); const it = i === 0 ? L.hl : L.hr; for(const k of ITEMS) set[k].visible = kind === 'normal' && k === it; set.skewer.visible = kind === 'kebab'; set.hammer.visible = kind === 'smasher' && i === 1 && !L.bh; set.hammerB.visible = kind === 'smasher' && i === 1 && !!L.bh; });
     ud.drips.forEach(d => { d.userData.t = (d.userData.t + dt * .8) % 1; d.position.copy(d.userData.base); d.position.y -= d.userData.t * ud.dripFall; d.scale.setScalar(d.userData.r * (1 - d.userData.t * .7)); });
     const sc = kind === 'normal' ? 1 : MON[kind].make === undefined ? 1 : 1;
