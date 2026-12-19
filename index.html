@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A = monster ability. X (left controller) = MONKE MENU: levels, gems, teleport, mod menu. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, X = MONKE menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.17 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.18 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · B secret · M mute · Esc mouse</div>
@@ -107,7 +107,7 @@ function skinOf(k){ if(k === 'petmon'){ try{ const p = prof.skins.petmon; if(p &
 const PAPER = 0xf6efdf, INK = 0x1c1c22;
 function saveProf(){ save('monke.profile', prof); }
 function v117Safe(){ try { return v117WristLine(); } catch(e){ return ''; } }
-const LEVEL_MON = { lava: 0, biter: 20, smasher: 40, banana: 60, mimic: 100, kebab: 120 };
+const LEVEL_MON = { lava: 0, biter: 20, smasher: 40, banana: 60, mimic: 100, kebab: 120, pickaxe: 140 };
 if(typeof prof.level !== 'number') prof.level = 0; if(typeof prof.xp !== 'number') prof.xp = 0;
 if(!prof.v117){ prof.v117 = true; prof.owned = (prof.owned || ['lava']).filter(k => LEVEL_MON[k] === undefined || k === 'lava'); if(!prof.owned.includes('lava')) prof.owned.unshift('lava'); if(LEVEL_MON[prof.equipped] !== undefined && prof.equipped !== 'lava') prof.equipped = 'lava'; saveProf(); }
 const DIFFS = {
@@ -1293,37 +1293,58 @@ const SLIDES = [];
 // ===================== v1.17 MAPS: THE MINES, BIG BACKROOMS WING + LEVEL !, BIGGER DREAMCORE =====================
 function v117rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // ---------- THE MINES (you jump into the hole in the lobby) ----------
-const MINE = { cx: -600, hall: { x1: -612, x2: -588, z1: -30, z2: -52 }, z0: -52, len: 36, n: 11, spawn: new V3(-600, 0, -34) };
-MINE.secs = []; { const OX = [0, 3, -3, 2, -4, 4, -2, 3, -3, 1, 0]; for(let k = 0; k < MINE.n; k++){ const w = 14 + (k % 3) * 4, zA = MINE.z0 - k * MINE.len; MINE.secs.push({ k, zA, zB: zA - MINE.len, xL: MINE.cx + OX[k] - w / 2, xR: MINE.cx + OX[k] + w / 2 }); } }
-MINE.zEnd = MINE.secs[MINE.n - 1].zB;
+const MINE = { cx: -596, hall: { x1: -612, x2: -588, z1: -30, z2: -52 }, z0: -52, n: 11, spawn: new V3(-600, 0, -34), x0: -640, C: 10, R: 50, cell: 8 };
+MINE.zEnd = MINE.z0 - MINE.R * MINE.cell;
+MINE.band = r => Math.min(MINE.n - 1, Math.floor(r * MINE.n / MINE.R));
 const MINE_TINT = [0x9a8f84, 0x6e665e, 0x8a6a52, 0x7a6e66, 0x8a92a0, 0x9a8448, 0x4f7a5e, 0x7a3a44, 0x4a6a8a, 0x3a2a66, 0x6a5a8a];
 const MINE_GLOW = [0xfff0b0, 0xffa84a, 0xff8a4a, 0xffd0a0, 0xe0f0ff, 0xffd23f, 0x5dff9a, 0xff3b5c, 0x7fe8ff, 0xb05cff, 0xff7ae0];
 M.mineRock = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h); speckle(g, w, h, 6000, ['#7a7a7a', '#9a9a9a', '#6a6a6a', '#a8a8a8'], 3); g.strokeStyle = 'rgba(40,40,40,.55)'; g.lineWidth = 2; for(let i = 0; i < 14; i++){ g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for(let k = 0; k < 5; k++){ x += rnd(-30, 30); y += rnd(-30, 30); g.lineTo(x, y); } g.stroke(); } });
 const mineRockM = MINE_TINT.map(c => lam(M.mineRock, c)), mineHallM = lam(M.mineRock, 0xa08a70);
 { const H = MINE.hall, top = 8; addBox(H.x1, -1, H.z1, H.x2, 0, H.z2, mineHallM, { unit: 3 });
   addBox(H.x1 - .5, 0, H.z1 + .5, H.x2 + .5, top, H.z1, mineHallM, { unit: 3 }); addBox(H.x1 - .5, 0, H.z1, H.x1, top, H.z2, mineHallM, { unit: 3 }); addBox(H.x2, 0, H.z1, H.x2 + .5, top, H.z2, mineHallM, { unit: 3 });
-  addBox(H.x1, 0, H.z2 + .25, -603, top, H.z2 - .25, mineHallM, { unit: 3 }); addBox(-597, 0, H.z2 + .25, H.x2, top, H.z2 - .25, mineHallM, { unit: 3 }); addBox(-603, 4.5, H.z2 + .25, -597, top, H.z2 - .25, mineHallM, { unit: 3 });
+  addBox(H.x1, 0, H.z2 + .25, -599, top, H.z2 - .25, mineHallM, { unit: 3 }); addBox(-593, 0, H.z2 + .25, H.x2, top, H.z2 - .25, mineHallM, { unit: 3 }); addBox(-599, 4.2, H.z2 + .25, -593, top, H.z2 - .25, mineHallM, { unit: 3 });
   addBox(H.x1 - 1, top, H.z1 + 1, H.x2 + 1, top + 1, H.z2 - 1, null); deco(G.box, mineHallM, (H.x1 + H.x2) / 2, top - .02, (H.z1 + H.z2) / 2, 0, 0, 0, H.x2 - H.x1, .05, H.z1 - H.z2);
   for(const z of [-36, -44]) { addBox(H.x1 + .2, 0, z - .2, H.x1 + .6, 7.4, z + .2, M.wood, { unit: 1 }); addBox(H.x2 - .6, 0, z - .2, H.x2 - .2, 7.4, z + .2, M.wood, { unit: 1 }); deco(G.box, M.wood, -600, 7.5, z, 0, 0, 0, 24, .4, .4); for(const x of [-606, -594]) deco(G.sph, basic(0xffd890), x, 7.1, z, 0, 0, 0, .18, .25, .18); }
   for(let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2; deco(G.sph, mineHallM, -600 + Math.cos(a) * 1.6, 7.6, -33 + Math.sin(a) * 1.2, 0, 0, 0, .7, .5, .7); }
   deco(G.cyl, basic(0x6a5a40), -600, 7.98, -33, 0, 0, 0, 1.3, .02, 1.0); }
-for(const S of MINE.secs){ const m = mineRockM[S.k], top = 7, glow = basic(MINE_GLOW[S.k]), R = v117rng(1700 + S.k * 31), rr = (a, b) => a + R() * (b - a);
-  addBox(S.xL, -1, S.zA, S.xR, 0, S.zB, m, { unit: 3 });
-  addBox(S.xL - .5, 0, S.zA, S.xL, top, S.zB, m, { unit: 3 }); addBox(S.xR, 0, S.zA, S.xR + .5, top, S.zB, m, { unit: 3 });
-  addBox(S.xL - 1, top, S.zA, S.xR + 1, top + 1, S.zB, null); deco(G.box, m, (S.xL + S.xR) / 2, top - .02, (S.zA + S.zB) / 2, 0, 0, 0, S.xR - S.xL, .05, MINE.len);
-  const cap = (z, open) => { if(open){ if(S.xL < -603) addBox(S.xL - .5, 0, z + .25, -603, top, z - .25, m, { unit: 3 }); if(S.xR > -597) addBox(-597, 0, z + .25, S.xR + .5, top, z - .25, m, { unit: 3 }); addBox(-603, 4.5, z + .25, -597, top, z - .25, m, { unit: 3 }); } else addBox(S.xL - .5, 0, z + .25, S.xR + .5, top, z - .25, m, { unit: 3 }); };
-  if(S.k > 0) cap(S.zA, true); cap(S.zB, S.k < MINE.n - 1);
-  // rails down the middle
-  deco(G.box, M.steel, -600.55, .05, (S.zA + S.zB) / 2, 0, 0, 0, .08, .08, MINE.len); deco(G.box, M.steel, -599.45, .05, (S.zA + S.zB) / 2, 0, 0, 0, .08, .08, MINE.len);
-  for(let z = S.zA - .5; z > S.zB; z -= 1.2) deco(G.box, M.wood, -600, .02, z, 0, 0, 0, 1.6, .05, .22);
-  // wooden support frames + lanterns
-  for(let z = S.zA - 6; z > S.zB + 2; z -= 10){ addBox(S.xL + .1, 0, z - .2, S.xL + .5, 6.2, z + .2, M.wood, { unit: 1 }); addBox(S.xR - .5, 0, z - .2, S.xR - .1, 6.2, z + .2, M.wood, { unit: 1 }); deco(G.box, M.wood, (S.xL + S.xR) / 2, 6.4, z, 0, 0, 0, S.xR - S.xL, .4, .4);
-    for(const x of [S.xL + .9, S.xR - .9]){ deco(G.sph, basic(0xffd890), x, 5.6, z, 0, 0, 0, .14, .2, .14); deco(G.cyl6, M.darkMetal, x, 5.85, z, 0, 0, 0, .05, .2, .05); } }
-  // bumpy walls, stalactites, stalagmites, glowing crystals
-  for(let i = 0; i < 16; i++){ const left = i % 2 === 0, x = left ? S.xL + rr(-.2, .3) : S.xR - rr(-.2, .3), z = rr(S.zB + 1, S.zA - 1); deco(G.sph, m, x, rr(.6, 6), z, 0, 0, 0, rr(.6, 1.4), rr(.8, 1.8), rr(1, 2.4)); }
-  for(let i = 0; i < 12; i++){ const x = rr(S.xL + 1, S.xR - 1), z = rr(S.zB + 1, S.zA - 1); if(Math.abs(x + 600) < 1.4) continue; deco(G.cone, m, x, top - .6, z, Math.PI, 0, 0, rr(.2, .45), rr(.8, 1.6), rr(.2, .45)); }
-  for(let i = 0; i < 8; i++){ const left = i % 2 === 0, x = left ? S.xL + rr(.4, 1.4) : S.xR - rr(.4, 1.4), z = rr(S.zB + 1, S.zA - 1); deco(G.cone, m, x, .45, z, 0, 0, 0, rr(.25, .5), rr(.7, 1.3), rr(.25, .5)); }
-  for(let i = 0; i < 7; i++){ const left = i % 2 === 0, x = left ? S.xL + .15 : S.xR - .15, z = rr(S.zB + 2, S.zA - 2), y = rr(2.8, 6.2); for(let c = 0; c < 3; c++) deco(G.cone, glow, x + (left ? .1 : -.1), y + c * .12, z + (c - 1) * .18, 0, 0, (left ? -1 : 1) * rr(.6, 1.1), .08, rr(.35, .6), .08); } }
+// the maze: a big cave you can get lost in (follow the rails + lanterns back out!)
+{ const { C, R, cell, x0, z0 } = MINE, rng = v117rng(31337); const E = [], S = []; for(let r = 0; r < R; r++){ E.push(Array(C).fill(true)); S.push(Array(C).fill(true)); }
+  const seen = Array.from({ length: R }, () => Array(C).fill(false)); const st = [[0, 5]]; seen[0][5] = true;
+  while(st.length){ const [r, c] = st[st.length - 1]; const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && a < R && b >= 0 && b < C && !seen[a][b]);
+    if(!nb.length){ st.pop(); continue; } const [a, b] = nb[Math.floor(rng() * nb.length)]; if(a === r + 1) S[r][c] = false; else if(a === r - 1) S[a][c] = false; else if(b === c + 1) E[r][c] = false; else E[r][b] = false; seen[a][b] = true; st.push([a, b]); }
+  for(let r = 0; r < R; r++) for(let c = 0; c < C; c++){ if(c < C - 1 && E[r][c] && rng() < .12) E[r][c] = false; if(r < R - 1 && S[r][c] && rng() < .12) S[r][c] = false; }
+  MINE.E = E; MINE.S = S;
+  MINE.open = (r, c, dr, dc) => { const a = r + dr, b = c + dc; if(a < 0 || a >= R || b < 0 || b >= C) return false; if(dr === 1) return !S[r][c]; if(dr === -1) return !S[a][c]; if(dc === 1) return !E[r][c]; return !E[r][b]; };
+  MINE.cellOf = p => [Math.floor((z0 - p.z) / cell), Math.floor((p.x - x0) / cell)];
+  MINE.center = (r, c) => new V3(x0 + (c + .5) * cell, 0, z0 - (r + .5) * cell);
+  MINE.path = (from, to) => { const key = (r, c) => r * C + c, prev = new Map([[key(...from), null]]), q = [from]; while(q.length){ const [r, c] = q.shift(); if(r === to[0] && c === to[1]) break; for(const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ if(!MINE.open(r, c, dr, dc)) continue; const k = key(r + dr, c + dc); if(prev.has(k)) continue; prev.set(k, key(r, c)); q.push([r + dr, c + dc]); } }
+    const out = []; let k = key(...to); if(!prev.has(k)) return null; while(k !== null){ out.unshift([Math.floor(k / C), k % C]); k = prev.get(k); } return out; };
+  const T = .4, H = 6;
+  // floors + ceilings per depth band, outer walls
+  for(let k = 0; k < MINE.n; k++){ const rows = []; for(let r = 0; r < R; r++) if(MINE.band(r) === k) rows.push(r); const za = z0 - rows[0] * cell, zb = z0 - (rows[rows.length - 1] + 1) * cell, m = mineRockM[k];
+    addBox(x0, -1, za, x0 + C * cell, 0, zb, m, { unit: 3 }); addBox(x0 - 1, H, za, x0 + C * cell + 1, H + 1, zb, null); deco(G.box, m, x0 + C * cell / 2, H - .02, (za + zb) / 2, 0, 0, 0, C * cell, .05, za - zb);
+    addBox(x0 - .8, 0, za, x0, H, zb, m, { unit: 3 }); addBox(x0 + C * cell, 0, za, x0 + C * cell + .8, H, zb, m, { unit: 3 }); }
+  addBox(x0 - .8, 0, MINE.zEnd, x0 + C * cell + .8, H, MINE.zEnd - .8, mineRockM[MINE.n - 1], { unit: 3 });
+  addBox(x0 - .8, 0, z0 + .4, -599, H, z0 - .4, mineRockM[0], { unit: 3 }); addBox(-593, 0, z0 + .4, x0 + C * cell + .8, H, z0 - .4, mineRockM[0], { unit: 3 }); addBox(-599, 4.2, z0 + .4, -593, H, z0 - .4, mineRockM[0], { unit: 3 });
+  // inner walls, merged into long runs
+  for(let c = 0; c < C - 1; c++){ let r = 0; while(r < R){ if(!E[r][c]){ r++; continue; } let r2 = r; while(r2 + 1 < R && E[r2 + 1][c] && MINE.band(r2 + 1) === MINE.band(r)) r2++; const x = x0 + (c + 1) * cell; addBox(x - T, 0, z0 - r * cell + T, x + T, H, z0 - (r2 + 1) * cell - T, mineRockM[MINE.band(r)], { unit: 3 }); r = r2 + 1; } }
+  for(let r = 0; r < R - 1; r++){ let c = 0; while(c < C){ if(!S[r][c]){ c++; continue; } let c2 = c; while(c2 + 1 < C && S[r][c2 + 1]) c2++; const z = z0 - (r + 1) * cell; addBox(x0 + c * cell - T, 0, z + T, x0 + (c2 + 1) * cell + T, H, z - T, mineRockM[MINE.band(r)], { unit: 3 }); c = c2 + 1; } }
+  // rails + lanterns along the main tunnel (entrance -> the rainbow caves): follow them to get back out!
+  const path = MINE.path([0, 5], [R - 2, 5]) || []; MINE.railPath = path; const lamp = basic(0xffd890);
+  for(let i = 0; i < path.length; i++){ const p = MINE.center(...path[i]); const q = i + 1 < path.length ? MINE.center(...path[i + 1]) : null;
+    if(q){ const mid = p.clone().add(q).multiplyScalar(.5), along = q.x !== p.x; for(const o of [-.55, .55]) deco(G.box, M.steel, mid.x + (along ? 0 : o), .05, mid.z + (along ? o : 0), 0, 0, 0, along ? cell : .08, .08, along ? .08 : cell); for(let t = -3.6; t <= 3.6; t += 1.2) deco(G.box, M.wood, mid.x + (along ? t : 0), .02, mid.z + (along ? 0 : t), 0, 0, 0, along ? .22 : 1.6, .05, along ? 1.6 : .22); }
+    if(i % 2 === 0){ deco(G.cyl6, M.wood, p.x + 2.6, 1.6, p.z, 0, 0, 0, .08, 3.2, .08); deco(G.sph, lamp, p.x + 2.6, 3.25, p.z, 0, 0, 0, .16, .22, .16); } }
+  // cave details: stalactites, wall rocks, glowing crystals
+  for(let r = 0; r < R; r++) for(let c = 0; c < C; c++){ const k = MINE.band(r), m = mineRockM[k], ce = MINE.center(r, c); const glow = basic(MINE_GLOW[k]);
+    for(let i = 0; i < 2; i++) deco(G.cone, m, ce.x + (rng() - .5) * 6, H - .6, ce.z + (rng() - .5) * 6, Math.PI, 0, 0, .25 + rng() * .25, .8 + rng() * .9, .25 + rng() * .25);
+    if(rng() < .5){ const a = rng() * 6.28; deco(G.sph, m, ce.x + Math.cos(a) * 3.4, .3 + rng() * 4, ce.z + Math.sin(a) * 3.4, 0, 0, 0, .6 + rng() * .8, .7 + rng(), .6 + rng() * .8); }
+    if(rng() < .35){ const x = ce.x + (rng() - .5) * 5, z = ce.z + (rng() - .5) * 5; for(let j = 0; j < 3; j++) deco(G.cone, glow, x + (j - 1) * .12, .2, z + (rng() - .5) * .2, (rng() - .5) * .6, 0, (rng() - .5) * .6, .06, .3 + rng() * .3, .06); } }
+  // ore spots against the walls
+  MINE.oreSpots = []; for(let r = 0; r < R; r++) for(let c = 0; c < C; c++){ const k = MINE.band(r), n = rng() < .75 ? (rng() < .3 ? 2 : 1) : 0, ce = MINE.center(r, c);
+    const sides = []; if(r === 0 ? c !== 5 : S[r - 1][c]) sides.push([0, 1]); if(r === R - 1 || S[r][c]) sides.push([0, -1]); if(c === 0 || E[r][c - 1]) sides.push([-1, 0]); if(c === C - 1 || E[r][c]) sides.push([1, 0]);
+    for(let i = 0; i < n; i++){ const sd = sides.length ? sides[Math.floor(rng() * sides.length)] : [0, 0]; const along = (rng() - .5) * 5.5, x = ce.x + sd[0] * 3.25 + (sd[0] ? 0 : along), z = ce.z + sd[1] * 3.25 + (sd[1] ? 0 : along);
+      const q = rng(); const t = k === 0 ? (q < .8 ? 0 : 1) : q < .6 ? k : q < .92 ? k - 1 : Math.min(10, k + 1); const sr = rng(); const s = sr < .55 ? 0 : sr < .85 ? 1 : 2; const wallOre = rng() < .7;
+      MINE.oreSpots.push({ t, s, p: new V3(x, wallOre ? .3 + rng() * 1.8 : 0, z), rot: rng() * 6.28, band: k }); } } }
 // lobby: the hole down to the mines (back right corner, next to the SELL machine)
 const MINE_HOLE = new V3(5.2, 0, -12.4);
 { const x = MINE_HOLE.x, z = MINE_HOLE.z; deco(new THREE.CircleGeometry(1, 32), basic(0x050403), x, .013, z, -Math.PI / 2);
@@ -1346,12 +1367,16 @@ const BLACK_DOOR = new V3(39.95, 0, -62.75);
   deco(G.plane, new THREE.MeshBasicMaterial({ map: t }), BLACK_DOOR.x - .01, 1.75, BLACK_DOOR.z, 0, -Math.PI / 2, 0, 3.4, 3.4, 1); }
 // ---------- LEVEL ! : RUN FOR YOUR LIFE ----------
 const LVB = { x1: -904, x2: -896, z1: -40, z2: -330, spawn: new V3(-900, 0, -35), exitZ: -322 };
-{ const L = LVB, wm = M.wallpaper, top = 3.4; addBox(-906, -1, -30, -894, 0, L.z1, M.carpet, { unit: 2.5 }); addBox(L.x1, -1, L.z1, L.x2, 0, L.z2, M.carpet, { unit: 2.5 });
+M.lvStone = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#5a5654'; g.fillRect(0, 0, w, h); for(let y = 0; y < h; y += 32){ const off = (y / 32) % 2 ? 32 : 0; for(let x = -off; x < w; x += 64){ g.fillStyle = ['#4e4a48', '#625e5a', '#57524f', '#4a4644'][Math.floor(Math.random() * 4)]; g.fillRect(x + 2, y + 2, 60, 28); } } speckle(g, w, h, 3000, ['rgba(0,0,0,.25)', 'rgba(255,255,255,.06)'], 2); for(let i = 0; i < 8; i++){ g.strokeStyle = 'rgba(20,10,10,.5)'; g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for(let k = 0; k < 4; k++){ x += rnd(-25, 25); y += rnd(5, 30); g.lineTo(x, y); } g.stroke(); } }));
+M.lvFloor = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#3a3634'; g.fillRect(0, 0, w, h); speckle(g, w, h, 5000, ['#2e2a28', '#46413e', '#332f2d'], 3); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 3; for(let i = 0; i <= w; i += 128){ g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }));
+{ const L = LVB, wm = M.lvStone, top = 3.4; addBox(-906, -1, -30, -894, 0, L.z1, M.lvFloor, { unit: 2.5 }); addBox(L.x1, -1, L.z1, L.x2, 0, L.z2, M.lvFloor, { unit: 2.5 });
+  for(let z = -32; z > L.z2; z -= 2.5){ for(const x of [L.x1 + .12, L.x2 - .12]) deco(G.cyl, M.pipeRed, x, top - .25, z, Math.PI / 2, 0, 0, .08, 2.6, .08); deco(G.cyl, M.darkMetal, -900, top - .12, z, Math.PI / 2, 0, 0, .14, 2.6, .14); }
+  for(let z = -45; z > L.z2; z -= 14){ const left = (z / 14 | 0) % 2; const x = left ? L.x1 + .02 : L.x2 - .02; deco(G.plane, basic(0x1a1414), x, 1.1, z, 0, left ? Math.PI / 2 : -Math.PI / 2, 0, 1.1, 2.2, 1); deco(G.plane, basic(0x8a1010), x + (left ? .01 : -.01), 2.4, z, 0, left ? Math.PI / 2 : -Math.PI / 2, 0, .5, .14, 1); }
   addBox(-906.5, 0, -29.5, -893.5, top, -30, wm, { unit: 2 }); addBox(-906.5, 0, -30, -906, top, L.z1, wm, { unit: 2 }); addBox(-894, 0, -30, -893.5, top, L.z1, wm, { unit: 2 });
   addBox(-906, 0, L.z1 + .25, L.x1, top, L.z1 - .25, wm, { unit: 2 }); addBox(L.x2, 0, L.z1 + .25, -894, top, L.z1 - .25, wm, { unit: 2 });
   addBox(L.x1 - .5, 0, L.z1, L.x1, top, L.z2, wm, { unit: 2 }); addBox(L.x2, 0, L.z1, L.x2 + .5, top, L.z2, wm, { unit: 2 }); addBox(L.x1 - .5, 0, L.z2, L.x2 + .5, top, L.z2 - .5, wm, { unit: 2 });
-  addBox(-906.5, top, -29.5, -893.5, top + .3, L.z2 - .5, M.ceilingBR, { unit: 1.5 }); addBox(-907, top + .3, -29, -893, top + 3, L.z2 - 1, null);
-  const red = basic(0xff2a2a); for(let z = -33; z > L.z2; z -= 6) deco(G.box, red, -900, top - .03, z, 0, 0, 0, 1.4, .03, .5);
+  addBox(-906.5, top, -29.5, -893.5, top + .3, L.z2 - .5, M.lvFloor, { unit: 1.5 }); addBox(-907, top + .3, -29, -893, top + 3, L.z2 - 1, null);
+  const red = basic(0xff2a2a); for(let z = -33; z > L.z2; z -= 6){ for(const x of [L.x1 + .05, L.x2 - .05]) deco(G.box, red, x, 2.9, z, 0, 0, 0, .06, .16, .5); deco(G.box, basic(0x5a0808), -900, top - .04, z - 3, 0, 0, 0, .9, .03, .3); }
   const R = v117rng(4242); for(let i = 0; i < 15; i++){ const z = -52 - i * 18, left = i % 2 === 0; const x1 = left ? L.x1 : L.x2 - 4.5, x2 = left ? L.x1 + 4.5 : L.x2; addBox(x1, 0, z + .6, x2, .5 + R() * .6, z - .6, M.crate, { unit: 1 }); }
   const t = canvasTex(1024, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#b30f0f'; g.font = '900 92px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RUN FOR YOUR LIFE', w / 2, h / 2 + 4); }, false);
   const tm = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }); for(let z = -60; z > L.z2 + 10; z -= 30){ deco(G.plane, tm, L.x1 + .01, 2.2, z, 0, Math.PI / 2, 0, 5, .62, 1); deco(G.plane, tm, L.x2 - .01, 1.6, z - 15, 0, -Math.PI / 2, 0, 5, .62, 1); }
@@ -1371,12 +1396,21 @@ const LVB = { x1: -904, x2: -896, z1: -40, z2: -330, spawn: new V3(-900, 0, -35)
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .06, 20), basic(0xffffff)); pad.position.set(d.pts[0][0], d.h + .04, d.pts[0][2]); scene.add(pad); SLIDES.push({ curve, pad, top: new V3(d.pts[0][0], d.h, d.pts[0][2]) });
   for(let k = 0; k < 6; k++){ const x = 1364 + (k % 2) * 4, z = -180 - Math.floor(k / 2) * 12; deco(G.box, toon(0xffffff), x, .35, z, 0, 0, 0, 1, .15, 2.2); deco(G.cyl6, toon(0xcccccc), x, 1.4, z + 1.5, 0, 0, 0, .05, 2.8, .05); deco(G.cone, toon([0xff4a4a, 0x3fa0ff, 0xffd23f][k % 3]), x, 2.9, z + 1.5, 0, 0, 0, 1.6, .5, 1.6); } }
 
+// ---------- THE CAVES: the same maze as the mines, as a Be the Monster map ----------
+{ const rp = MINE.railPath, at = f => MINE.center(...rp[Math.min(rp.length - 1, Math.floor(rp.length * f))]); const nodes = rp.map(([r, c]) => { const p = MINE.center(r, c); return [p.x, p.z]; });
+  MAPS.caves = { name: 'THE CAVES', x1: MINE.x0, x2: MINE.x0 + MINE.C * MINE.cell, z1: MINE.z0, z2: MINE.zEnd, spawn: [MINE.center(0, 5).x, MINE.center(0, 5).z], hz: null, extract: [.2, .45, .7, .95].map(f => { const p = at(f); return [p.x, p.z]; }), nodes: nodes.concat(nodes.slice().reverse()) }; }
+
 bakeDeco();
 
 // ---------- navigation ----------
 const NODES = [[0, -16], [0, -25], [0, -37], [0, -45], [5, -47], [5, -54], [-5, -55], [-5, -62], [5, -63], [5, -70], [5.5, -73.5], [5.5, -77.5], [0, -79]].map(([x, z]) => new V2(x, z));
-function inside(p, pad = 0){
-  for(const b of solids){ if(b.off) continue; if(p.x > b.min.x - pad && p.x < b.max.x + pad && p.y > b.min.y - pad && p.y < b.max.y + pad && p.z > b.min.z - pad && p.z < b.max.z + pad) return b; }
+// collision grid (8m cells) so big maps stay fast
+let CG = null, CGn = -1, CGbig = [];
+function cgBuild(){ CG = new Map(); CGbig = []; CGn = solids.length; for(const b of solids){ const x0 = Math.floor((b.min.x - 1.5) / 8), x1 = Math.floor((b.max.x + 1.5) / 8), z0 = Math.floor((b.min.z - 1.5) / 8), z1 = Math.floor((b.max.z + 1.5) / 8); if((x1 - x0 + 1) * (z1 - z0 + 1) > 400){ CGbig.push(b); continue; } for(let x = x0; x <= x1; x++) for(let z = z0; z <= z1; z++){ const k = x * 65536 + z; let a = CG.get(k); if(!a) CG.set(k, a = []); a.push(b); } } }
+function inside(p, pad = 0){ if(CGn !== solids.length) cgBuild(); if(pad > 1.4){ for(const b of solids){ if(b.off) continue; if(p.x > b.min.x - pad && p.x < b.max.x + pad && p.y > b.min.y - pad && p.y < b.max.y + pad && p.z > b.min.z - pad && p.z < b.max.z + pad) return b; } return null; }
+  const list = CG.get(Math.floor(p.x / 8) * 65536 + Math.floor(p.z / 8));
+  if(list) for(const b of list){ if(b.off) continue; if(p.x > b.min.x - pad && p.x < b.max.x + pad && p.y > b.min.y - pad && p.y < b.max.y + pad && p.z > b.min.z - pad && p.z < b.max.z + pad) return b; }
+  for(const b of CGbig){ if(b.off) continue; if(p.x > b.min.x - pad && p.x < b.max.x + pad && p.y > b.min.y - pad && p.y < b.max.y + pad && p.z > b.min.z - pad && p.z < b.max.z + pad) return b; }
   return null;
 }
 function pushOut(p, b, pad){
@@ -1540,7 +1574,7 @@ const state = { mode: null, play: 'runner', form: null, carryDiamonds: 0, carryS
   btmTime: 0, btmCaught: 0, abilityT: 0, abilityCool: 0, eggHeld: null, keyHeld: false, slowT: 0, disguised: false, shootCool: 0, screechT: 0, mpOut: false, lives: 3, flashT: 0, carryEmeralds: 0 };
 const vel = new V3();
 const SPAWN = new V3(0, 0, -6);
-const PLAY_AREAS = [[1680, 1790, -.5, 40, -40, -150], [1520, 1620, -.5, 30, -40, -140], [900, 1040, -.5, 46, -40, -180], [1100, 1190, -.5, 6.5, -40, -150], [1220, 1345, -.5, 3.6, -40, -205], [1360, 1460, -3.5, 16.5, -40, -240], [600, 800, -.5, 95, -40, -240], [-280, -230, -.5, 5.5, -18, -82], [-290.5, -279.5, -.5, 3.5, -51.6, -55.4], [-340, -290, -.5, 40.5, -30, -70], [140, 180, -.5, 12, -18, -62], [240, 290, -.5, 12, -18, -82], [-8, 8, -.5, 4.2, -112.3, -135.6], [-45, 45, -.5, 30, -135.3, -200], [7, 40.5, -.5, 4.2, -43.5, -74.5], [-616, -584, -.5, 8.2, -29.5, -452.5], [-906.5, -893.5, -.5, 3.6, -29.5, -330.5], [-7, 7, -.5, 6.2, .6, -14.4], [-7, 7, -.5, 6.2, -14.2, -42.1], [-7, 7, -.5, 4.2, -41.9, -75.6], [-7, 7, -.5, 3.2, -75.4, -82.6], [-10, 10, -3.5, 5.2, -82.4, -112.1]];
+const PLAY_AREAS = [[1680, 1790, -.5, 40, -40, -150], [1520, 1620, -.5, 30, -40, -140], [900, 1040, -.5, 46, -40, -180], [1100, 1190, -.5, 6.5, -40, -150], [1220, 1345, -.5, 3.6, -40, -205], [1360, 1460, -3.5, 16.5, -40, -240], [600, 800, -.5, 95, -40, -240], [-280, -230, -.5, 5.5, -18, -82], [-290.5, -279.5, -.5, 3.5, -51.6, -55.4], [-340, -290, -.5, 40.5, -30, -70], [140, 180, -.5, 12, -18, -62], [240, 290, -.5, 12, -18, -82], [-8, 8, -.5, 4.2, -112.3, -135.6], [-45, 45, -.5, 30, -135.3, -200], [7, 40.5, -.5, 4.2, -43.5, -74.5], [-641, -559, -.5, 8.2, -29.5, -452.5], [-906.5, -893.5, -.5, 3.6, -29.5, -330.5], [-7, 7, -.5, 6.2, .6, -14.4], [-7, 7, -.5, 6.2, -14.2, -42.1], [-7, 7, -.5, 4.2, -41.9, -75.6], [-7, 7, -.5, 3.2, -75.4, -82.6], [-10, 10, -3.5, 5.2, -82.4, -112.1]];
 function inPlayArea(p, m = 0){ return PLAY_AREAS.some(([x1, x2, y1, y2, z1, z2]) => p.x > x1 - m && p.x < x2 + m && p.y > y1 - m && p.y < y2 + m && p.z < z1 + m && p.z > z2 - m); }
 let safeRig = null, safeT = 0, outT = 0;
 function voidCheck(dt){
@@ -1707,7 +1741,7 @@ function cosmeticBtn(z, name, price, ownedKey, onKey, bgc){
     () => { if(!prof[ownedKey]){ if(bananas < price){ sfx.nope(); showMsg('Not enough bananas!'); return; } addBananas(-price); prof[ownedKey] = true; prof[onKey] = true; sfx.buy(); showMsg('You got the ' + name.toLowerCase() + '!'); } else { prof[onKey] = !prof[onKey]; sfx.click(); } saveProf(); });
 }
 cosmeticBtn(-2.3, 'SUIT', 100, 'suitOwned', 'suit', '#1d2230');
-cosmeticBtn(-7.7, 'BANANA HAT', 2500, 'hatOwned', 'hat', '#b8860b');
+cosmeticBtn(-7.7, 'BANANA HAT', 1000, 'hatOwned', 'hat', '#b8860b');
 function holdWhere(item){ return prof.holdL === item ? 'L' : prof.holdR === item ? 'R' : null; }
 function swordUnlocked(){ return (prof.diamondsFound || 0) >= 2; }
 function itemUnlocked(item){ if(item === 'flashlight') return true; if((prof.wGift || []).includes(item)) return true; return item === 'dsword' ? !!prof.dswordOwned : item === 'dgun' ? !!prof.dgunOwned : item === 'lsword' || item === 'lgun' ? !!prof.legacyEscape : item === 'ggun' ? !!prof.legend : item === 'tpistol' ? !!(prof.tester || prof.owner) : item === 'banhammer' ? hasBan() : item === 'bomb' ? (prof.diamondsFound || 0) >= 1 : item === 'sword' ? swordUnlocked() : GUNS[item] ? (prof.diamondsFound || 0) >= GUNS[item].need : true; }
@@ -1720,8 +1754,8 @@ function holdBtn(y, z, name, item, price, ownedKey, bgc, bx = SHOP_X, bry = SHOP
       const w = holdWhere(item); if(prof.holdL === item) prof.holdL = null; if(prof.holdR === item) prof.holdR = null;
       if(w === null){ if(!prof.holdL) prof.holdL = item; else if(!prof.holdR) prof.holdR = item; else prof.holdL = item; } else if(w === 'L') prof.holdR = item; sfx.click(); saveProf(); });
 }
-holdBtn(.9, -4.1, 'BANANA', 'banana', 500, 'nanaOwned', '#b8860b');
-holdBtn(.9, -5.0, 'TEST TUBE', 'tube', 500, 'tubeOwned', '#2e6b1f');
+holdBtn(.9, -4.1, 'BANANA', 'banana', 250, 'nanaOwned', '#b8860b');
+holdBtn(.9, -5.0, 'TEST TUBE', 'tube', 250, 'tubeOwned', '#2e6b1f');
 place(sign('WEAPONS', 1.6, .34, '#14303a', '#9fe9ff', 100), 5.3, 1.75, -14.27, 0);
 const WZ = -14.25;
 holdBtn(1.3, WZ, 'DIAMOND SWORD', 'sword', 0, null, '#14303a', 4.4, 0); holdBtn(1.3, WZ, 'BANANA BOMB', 'bomb', 0, null, '#14303a', 5.3, 0); holdBtn(1.3, WZ, 'BANANA PISTOL', 'pistol', 0, null, '#14303a', 6.2, 0);
@@ -1730,12 +1764,12 @@ holdBtn(.5, WZ, 'BAN HAMMER', 'banhammer', 0, null, '#2a1040', 4.4, 0); holdBtn(
 { const ls = sign('LEGACY · angel weapons', .85, .22, '#fff4c4', '#8a6a00', 70); ls.position.set(5.3, 2.17, -14.26); scene.add(ls); ls.visible = false; window.__legacySign = ls; }
 holdBtn(2.17, WZ, 'LEGACY SWORD', 'lsword', 0, null, '#fff4c4', 4.4, 0); holdBtn(2.17, WZ, 'LEGACY GUN', 'lgun', 0, null, '#fff4c4', 6.2, 0);
 place(sign('DEVIL · fire weapons', .85, .22, '#3a0608', '#ff8a6a', 70), 5.3, 2.56, -14.26);
-holdBtn(2.56, WZ, 'DEVIL SWORD', 'dsword', 66666666, 'dswordOwned', '#5a0a10', 4.4, 0); holdBtn(2.56, WZ, 'DEVIL GUN', 'dgun', 66666666, 'dgunOwned', '#5a0a10', 6.2, 0);
+holdBtn(2.56, WZ, 'DEVIL SWORD', 'dsword', 6666, 'dswordOwned', '#5a0a10', 4.4, 0); holdBtn(2.56, WZ, 'DEVIL GUN', 'dgun', 6666, 'dgunOwned', '#5a0a10', 6.2, 0);
 addUIButton(5.3, .5, WZ, 0, .8, .36, () => hasBan() ? ['SMASHER SKIN', banSkinOn() ? 'BAN HAMMER - ON' : 'BAN HAMMER - tap to wear', banSkinOn() ? '#a24bff' : '#2a1040', '#ffffff'] : ['SMASHER SKIN', 'ban hammer · owner only', '#2a1040', '#c99bff'],
   () => { if(!hasBan()){ sfx.nope(); showMsg('You need the ban hammer for this skin!'); return; } prof.banSkin = !prof.banSkin; saveProf(); sfx.click(); });
 place(sign('SKINS', 2.2, .55, '#2e6b1f', '#d8ff7a', 110), -6.98, 2.75, -10.0, Math.PI / 2);
 const SKIN_KINDS = [['monke', 'MONKE'], ['lava', 'LAVA'], ['biter', 'BITER'], ['mimic', 'MIMIC'], ['banana', 'BANANA'], ['kebab', 'KEBAB'], ['smasher', 'SMASHER'], ['golden', 'GOLDEN'], ['water', 'WATER'], ['hacker', 'HACKER'], ['toxicm', 'TOXIC MON'], ['dream', 'DREAM'], ['devil', 'DEVIL'], ['santa', 'SANTA'], ['tall', 'TALL ONE'], ['twisted', 'TWISTED'], ['blade', 'BLADE'], ['block', 'BLOCK']];
-const SKIN_STYLES = { gem: { name: 'GEM', price: 0, earn: 'Find the hidden GEM in the dark area and bring it to the SELL machine!', owned: 'gemSkinOwned', bg: '#0f4a46', fg: '#7ffff0', on: '#13897f' }, glass: { name: 'GLASS', price: 0, earn: 'Smash the GLASS WINDOW in the dark area!', owned: 'glassOwned', bg: '#1f3d5a', fg: '#cff0ff', on: '#3f7fb0' }, master: { name: 'MASTER', price: 0, earn: 'Reach the top of the secret OBBY!', owned: 'masterOwned', bg: '#7a2a0a', fg: '#ffd23f', on: '#d9541a' }, xmas: { name: 'XMAS TREE', price: 2512, owned: 'xmasOwned', bg: '#1f5a2a', fg: '#ffd23f', on: '#2f8a3a' }, toxic: { name: 'TOXIC', price: 500, owned: 'skinsOwned', bg: '#1f3d12', fg: '#c6ff7a', on: '#3f7d22' }, concept: { name: 'CONCEPT', price: 1000, owned: 'conceptOwned', bg: '#efe6d2', fg: '#1c1c22', on: '#6b6250' }, banana: { name: 'BANANA', price: 750, owned: 'bananaOwned', bg: '#b8860b', fg: '#ffffff', on: '#e0a800' }, party: { name: 'RELEASE', price: 0, earn: 'Join MONKE during the big release to get the RELEASE badge!', owned: 'partyOwned', bg: '#5a1040', fg: '#ffb3ec', on: '#ff4fd8' }, devil: { name: 'DEVIL', price: 1500, owned: 'devilOwned', bg: '#5a0a10', fg: '#ffb3a0', on: '#b81d2a' } };
+const SKIN_STYLES = { gem: { name: 'GEM', price: 0, earn: 'Find the hidden GEM in the dark area and bring it to the SELL machine!', owned: 'gemSkinOwned', bg: '#0f4a46', fg: '#7ffff0', on: '#13897f' }, glass: { name: 'GLASS', price: 0, earn: 'Smash the GLASS WINDOW in the dark area!', owned: 'glassOwned', bg: '#1f3d5a', fg: '#cff0ff', on: '#3f7fb0' }, master: { name: 'MASTER', price: 0, earn: 'Reach the top of the secret OBBY!', owned: 'masterOwned', bg: '#7a2a0a', fg: '#ffd23f', on: '#d9541a' }, xmas: { name: 'XMAS TREE', price: 1250, owned: 'xmasOwned', bg: '#1f5a2a', fg: '#ffd23f', on: '#2f8a3a' }, toxic: { name: 'TOXIC', price: 250, owned: 'skinsOwned', bg: '#1f3d12', fg: '#c6ff7a', on: '#3f7d22' }, concept: { name: 'CONCEPT', price: 500, owned: 'conceptOwned', bg: '#efe6d2', fg: '#1c1c22', on: '#6b6250' }, banana: { name: 'BANANA', price: 400, owned: 'bananaOwned', bg: '#b8860b', fg: '#ffffff', on: '#e0a800' }, party: { name: 'RELEASE', price: 0, earn: 'Join MONKE during the big release to get the RELEASE badge!', owned: 'partyOwned', bg: '#5a1040', fg: '#ffb3ec', on: '#ff4fd8' }, devil: { name: 'DEVIL', price: 750, owned: 'devilOwned', bg: '#5a0a10', fg: '#ffb3a0', on: '#b81d2a' } };
 let skinStyle = 'toxic';
 Object.entries(SKIN_STYLES).forEach(([key, st], i) => addUIButton(-6.93, i < 4 ? 1.98 : i < 8 ? 1.62 : 2.34, -8.75 - (i % 4) * .9, Math.PI / 2, .85, .3, () => [st.name + ' SKINS', skinStyle === key ? 'SHOWING' : 'tap to show', skinStyle === key ? st.on : '#2a2f39', '#ffffff'], () => { skinStyle = key; sfx.click(); }));
 addUIButton(-6.93, 2.34, -12.3, Math.PI / 2, .72, .3, () => prof.skins.dream === 'legacy' ? ['LEGACY DREAM', 'WEARING - tap for normal', '#c9a227', '#ffffff'] : ['LEGACY DREAM', 'golden angel skin - tap to wear', '#fff4c4', '#8a6a00'],
@@ -1748,8 +1782,8 @@ SKIN_KINDS.forEach(([k, label], i) => {
       if(!list.includes(k)){ if(bananas < st.price){ sfx.nope(); showMsg('Not enough bananas!'); return; } addBananas(-st.price); list.push(k); prof.skins[k] = skinStyle; sfx.buy(); showMsg(st.name.charAt(0) + st.name.slice(1).toLowerCase() + ' ' + label.toLowerCase() + ' skin unlocked!'); }
       else { prof.skins[k] = prof.skins[k] === skinStyle ? null : skinStyle; sfx.click(); } saveProf(); }, vis);
 });
-addUIButton(SHOP_X, .9, -3.2, SHOP_R, .8, .36, () => prof.modOwned ? ['MOD MENU', 'unlocked!', '#2e7d4f', '#ffffff'] : ['MOD MENU', '200 bananas', '#b3261e', '#ffffff'],
-  () => { if(prof.modOwned){ sfx.click(); return; } if(bananas < 200){ sfx.nope(); showMsg('Not enough bananas!'); return; } addBananas(-200); prof.modOwned = true; saveProf(); sfx.buy(); showMsg('Mod menu unlocked! Long arms + rainbow'); });
+addUIButton(SHOP_X, .9, -3.2, SHOP_R, .8, .36, () => prof.modOwned ? ['MOD MENU', 'unlocked!', '#2e7d4f', '#ffffff'] : ['MOD MENU', '100 bananas', '#b3261e', '#ffffff'],
+  () => { if(prof.modOwned){ sfx.click(); return; } if(bananas < 100){ sfx.nope(); showMsg('Not enough bananas!'); return; } addBananas(-100); prof.modOwned = true; saveProf(); sfx.buy(); showMsg('Mod menu unlocked! Long arms + rainbow'); });
 addUIButton(SHOP_X, .5, -2.75, SHOP_R, .8, .36, () => ['LONG ARMS', prof.longArms ? 'ON - you are faster!' : 'OFF', prof.longArms ? '#2e7d4f' : '#2a2f39', '#ffffff'], () => { prof.longArms = !prof.longArms; saveProf(); sfx.click(); }, () => prof.modOwned);
 addUIButton(SHOP_X, .5, -3.65, SHOP_R, .8, .36, () => ['RAINBOW', prof.rainbow ? 'ON' : 'OFF', prof.rainbow ? '#b05cff' : '#2a2f39', '#ffffff'], () => { prof.rainbow = !prof.rainbow; saveProf(); sfx.click(); }, () => prof.modOwned);
 const SB_Z = 0.47;
@@ -1791,7 +1825,7 @@ function refreshLooks(){
   handMat.color.set(form ? formHand(form) : monkeTox ? 0x2f5f1a : monkeCon ? 0xece2cc : monkeBan ? 0xe8b92e : monkeDev ? 0x8a1018 : monkeXmas ? 0x1f5a2a : prof.furFx === 'gem' ? 0x13897f : darker(prof.fur));
   cuffMat.color.set(form ? formHand(form) : prof.suit ? 0x1d2230 : monkeTox ? TOX_FUR : monkeCon ? 0xf6efdf : monkeBan ? 0xffd84a : monkeDev ? 0xc0262f : monkeXmas ? 0x2f8a3a : prof.fur);
   mannequinN.visible = !monkeTox && !monkeCon && !monkeBan && !monkeDev && !monkeXmas; mannequinX.visible = monkeXmas; mannequinT.visible = monkeTox; mannequinC.visible = monkeCon; mannequinB.visible = monkeBan; mannequinD.visible = monkeDev; mannequin = monkeXmas ? mannequinX : monkeTox ? mannequinT : monkeCon ? mannequinC : monkeBan ? mannequinB : monkeDev ? mannequinD : mannequinN;
-  for(const mq of [mannequinN, mannequinT, mannequinC, mannequinB, mannequinD, mannequinX]){ const ud = mq.userData; ud.suit.visible = prof.suit; if(ud.hat) ud.hat.visible = !!prof.hat; if(ud.bob) ud.bob.visible = !!(prof.mommy && prof.bob); if(ud.crown) ud.crown.visible = !!(prof.crown && prof.crownOn !== false) && !(prof.royalBlue && prof.bcrownOn); if(ud.bcrown) ud.bcrown.visible = !!(prof.royalBlue && prof.bcrownOn); ud.arms.forEach(a => a.scale.y = prof.longArms ? 1.35 : 1);
+  for(const mq of [mannequinN, mannequinT, mannequinC, mannequinB, mannequinD, mannequinX]){ bundleHatOn(mq, prof.bh); const ud = mq.userData; ud.suit.visible = prof.suit; if(ud.hat) ud.hat.visible = !!prof.hat; if(ud.bob) ud.bob.visible = !!(prof.mommy && prof.bob); if(ud.crown) ud.crown.visible = !!(prof.crown && prof.crownOn !== false) && !(prof.royalBlue && prof.bcrownOn); if(ud.bcrown) ud.bcrown.visible = !!(prof.royalBlue && prof.bcrownOn); ud.arms.forEach(a => a.scale.y = prof.longArms ? 1.35 : 1);
     ud.holdItems.forEach((set, i) => { addExtras(set); const it = i === 0 ? prof.holdL : prof.holdR; for(const k in set) set[k].visible = k === it; }); }
   if(!prof.rainbow) mannequinN.userData.furM.color.set(prof.fur);
   applyFurFx(mannequinN.userData.furM, prof.furFx, prof.glow, prof.fur);
@@ -1808,7 +1842,7 @@ function refreshLooks(){
 function resolvePoint(p, pad, onNormal){ for(let i = 0; i < 4; i++){ const b = inside(p, pad); if(!b) break; const r = pushOut(p, b, pad); p.add(r.delta); rig.position.add(r.delta); if(onNormal) onNormal(r.normal); } }
 const headPos = new V3(); function getHead(){ camera.getWorldPosition(headPos); return headPos; }
 function skewCount(){ if(state.form !== 'kebab') return 0; if(state.mode === 'desk') return mouseHeld ? 2 : 0; return hands.filter(h => h.side && h.skew).length; }
-function speedMult(){ let m = prof.longArms ? 1.25 : 1; if(state.form === 'twisted' && state.abilityT > 0) m *= 1.7; if(state.form === 'tall' && state.abilityT > 0) m *= 1.6; if(state.form === 'devil' && state.abilityT > 0) m *= 2; if(state.slowT > 0) m *= .5; if(infMe()) m *= 1.1; if((state.form === 'lava' || state.form === 'kebab' || state.form === 'golden') && state.abilityT > 0) m *= 1.5; const sk = skewCount(); if(sk === 2) m *= 2; else if(sk === 1) m *= 1.25; if(state.form === 'smasher' && state.abilityT > 0) m *= 1.3; if(state.form === 'banana' && state.play === 'monster') m *= 2.2; return m; }
+function speedMult(){ let m = prof.longArms ? 1.25 : 1; if(state.form === 'twisted' && state.abilityT > 0) m *= 1.7; if(state.form === 'tall' && state.abilityT > 0) m *= 1.6; if(state.form === 'devil' && state.abilityT > 0) m *= 2; if(state.slowT > 0) m *= .5; if(infMe()) m *= 1.1; if((state.form === 'lava' || state.form === 'kebab' || state.form === 'golden' || state.form === 'pickaxe') && state.abilityT > 0) m *= 1.5; const sk = skewCount(); if(sk === 2) m *= 2; else if(sk === 1) m *= 1.25; if(state.form === 'smasher' && state.abilityT > 0) m *= 1.3; if(state.form === 'banana' && state.play === 'monster') m *= 2.2; return m; }
 
 // ---------- VR locomotion ----------
 const velHist = []; let wasTouching = false;
@@ -1988,7 +2022,7 @@ function useAbility(){
   if(state.form === 'toxicm'){ state.abilityCool = 6; state.abilityT = .5; const p = getHead().clone(); p.y = 0; placeTrap(p); showMsg('TOXIC TRAP! Monkeys that step in it slow down', 1.8); return; }
   if(state.form === 'golden'){ state.abilityT = 5; state.abilityCool = 12; sfx.transform(); showMsg('GOLD RUSH! Super fast!', 1.5); return; }
   if(state.form === 'smasher'){ state.abilityCool = 10; state.abilityT = 3; sfx.pound(); hands.forEach(h => buzz(h, 1, 300)); showMsg('GROUND POUND!', 1.4); screechPull(4.5); const p = getHead().clone(); p.y = .3; bananaBurst(p, true); return; }
-  state.abilityT = 5; state.abilityCool = 12; if(state.form === 'kebab'){ sfx.transform(); showMsg('SKEWER DASH! Even faster!', 1.5); } else if(state.form === 'lava'){ sfx.lava(); showMsg('LAVA TOUCH! Super fast!', 1.5); } else { sfx.transform(); showMsg('BIG BITE! Grab a monke and bring it to your mouth!', 1.5); }
+  state.abilityT = 5; state.abilityCool = 12; if(state.form === 'pickaxe'){ sfx.transform(); showMsg('PICKAXE RAGE! Super fast - SWING your pickaxe to smash monkes!', 1.8); } else if(state.form === 'kebab'){ sfx.transform(); showMsg('SKEWER DASH! Even faster!', 1.5); } else if(state.form === 'lava'){ sfx.lava(); showMsg('LAVA TOUCH! Super fast!', 1.5); } else { sfx.transform(); showMsg('BIG BITE! Grab a monke and bring it to your mouth!', 1.5); }
 }
 function screechPull(range = 9){
   const head = getHead().clone(); let n = 0;
@@ -2864,11 +2898,11 @@ function mapSpot(k){ const m = MAPS[k]; const n = m.nodes[Math.floor(Math.random
 function mapSpawn(k){ const m = MAPS[k]; return new V3(m.spawn[0] + rnd(-1, 1), 0, m.spawn[1]); }
 
 // ---------- Be the Monster map vote ----------
-const VOTE_MAPS = [['mlab', 'MEGA LAB', '#1f6a4a'], ['mback', 'MEGA BACKROOMS', '#8a7a2a'], ['mpool', 'MEGA POOL', '#1f6fa0']];
+const VOTE_MAPS = [['mlab', 'MEGA LAB', '#1f6a4a'], ['mback', 'MEGA BACKROOMS', '#8a7a2a'], ['mpool', 'MEGA POOL', '#1f6fa0'], ['caves', 'THE CAVES', '#5a3a1a']];
 let voteOpen = false, voteT = 0, voteSolo = false, myVote = null, voteCounts = {}; const voteGroup = new THREE.Group(); voteGroup.visible = false; scene.add(voteGroup);
 const vbtn = (x, y, w, h, label, press, vis) => { const b = addUIButton(0, 0, 0, 0, w, h, label, press, () => voteOpen && (!vis || vis())); scene.remove(b.mesh); voteGroup.add(b.mesh); b.mesh.position.set(x, y, 0); return b; };
 vbtn(0, .46, 1.1, .14, () => ['VOTE FOR A MAP', voteSolo ? 'pick monsters + who you are, then a map' : 'voting ends in ' + Math.ceil(voteT) + 's', '#a24bff', '#ffffff'], () => {});
-VOTE_MAPS.forEach(([k, l, c], i) => vbtn(-.38 + i * .38, .24, .35, .24, () => [l, (myVote === k ? 'YOUR VOTE' : voteSolo ? 'tap to play' : 'tap to vote') + (voteSolo ? '' : ' · ' + (voteCounts[k] || 0)), myVote === k ? '#2e7d4f' : c, '#ffffff'], () => castVote(k)));
+VOTE_MAPS.forEach(([k, l, c], i) => vbtn(-.45 + i * .3, .24, .28, .24, () => [l, (myVote === k ? 'YOUR VOTE' : voteSolo ? 'tap to play' : 'tap to vote') + (voteSolo ? '' : ' · ' + (voteCounts[k] || 0)), myVote === k ? '#2e7d4f' : c, '#ffffff'], () => castVote(k)));
 vbtn(-.42, .02, .3, .13, () => ['MONSTERS', voteSolo ? 'bot monsters too' : 'how many', '#3a2a4a', '#ffffff'], () => {});
 [1, 2, 3].forEach((n, i) => vbtn(-.16 + i * .22, .02, .2, .13, () => [String(n), n === 1 ? 'monster' : 'monsters', voteMons === n ? '#2e7d4f' : '#5a2a8a', '#ffffff'], () => { voteMons = n; sfx.click(); if(!voteSolo && myVote) sendHost({ t: 'vote', map: myVote, mons: voteMons }); refreshButtons(); }));
 vbtn(-.42, -.14, .3, .13, () => ['YOU ARE', 'solo only', '#3a2a4a', '#ffffff'], () => {}, () => voteSolo);
@@ -3009,14 +3043,14 @@ function roamTick(dt, t){ const head = getHead(); const active = roamActive();
     for(const id of got){ prof.pets[id] = (prof.pets[id] || 0) + 1; saveProf(); sfx.win(); bananaBurst(head.clone(), true); showMsg('SAFE! The ' + PET_RAR[petRarity(id)][0] + ' ' + petName(id) + ' is yours!', 3); } } }
 
 // ---------- EGG SHOP (back wall of the lobby) ----------
-const EGG_COST = 5e7;
+const EGG_COST = 5000;
 const EGGS = [['gem', 'GEM EGG', '#13897f', () => 'g:' + FUR_COLORS[Math.floor(Math.random() * FUR_COLORS.length)][0]], ['br', 'BATTLE ROYALE EGG', '#b8860b', () => rollBRPet()], ['tag', 'TAG EGG', '#d8521a', () => 'tg:' + pick1(Object.keys(TAG_PETS))],
   ['lobby', 'LOBBY EGG', '#3a6bd0', () => { const r = Math.random() * 100; return pick1(genPetsOf('wd:', r < 5 ? 'w5' : r < 15 ? 'w4' : r < 33 ? 'w3' : r < 60 ? 'w2' : 'w1')); }]];
-function buyEgg(k){ const E = EGGS.find(e => e[0] === k); if(bananas < EGG_COST){ sfx.nope(); showMsg('A ' + E[1] + ' costs 50 MILLION bananas! You have ' + fmtShort(bananas) + '.', 3); return; }
-  if(needConfirm('egg' + k)){ showMsg('Buy a ' + E[1] + ' for 50 MILLION bananas? Tap again!', 2.5); return; }
+function buyEgg(k){ const E = EGGS.find(e => e[0] === k); if(bananas < EGG_COST){ sfx.nope(); showMsg('A ' + E[1] + ' costs 5,000 bananas! You have ' + fmtShort(bananas) + '.', 3); return; }
+  if(needConfirm('egg' + k)){ showMsg('Buy a ' + E[1] + ' for 5,000 bananas? Tap again!', 2.5); return; }
   bananas -= EGG_COST; save('monke.bananas', bananas); const id = E[3](); prof.pets[id] = (prof.pets[id] || 0) + 1; prof.petOn = id; saveProf(); refreshPet(); hudKey = ''; sfx.win();
   bananaBurst(getHead().clone().add(new V3(0, 0, .8)), true); showMsg('You hatched a ' + PET_RAR[petRarity(id)][0] + ' ' + petName(id) + '! It is following you!', 3.5); refreshButtons(); }
-addUIButton(-2.95, 2.2, .47, Math.PI, 2.6, .3, () => ['EGG SHOP', '50 MILLION bananas each · you have ' + fmtShort(bananas), '#5a2a8a', '#ffffff'], () => {});
+addUIButton(-2.95, 2.2, .47, Math.PI, 2.6, .3, () => ['EGG SHOP', '5,000 bananas each · you have ' + fmtShort(bananas), '#5a2a8a', '#ffffff'], () => {});
 EGGS.forEach(([k, l, c], i) => addUIButton(-4.35 + i * .93, 1.74, .47, Math.PI, .86, .44, () => [l, 'tap twice to buy', c, '#ffffff'], () => buyEgg(k)));
 // ===================== v1.13: COLISEUM PvP (punch only, last monke standing) =====================
 let colRound = null; const colBots = []; const COL_NAMES = ['Knuckles', 'Bonk', 'Smash', 'Punchy', 'Rumble', 'Tito', 'Brick'];
@@ -3176,7 +3210,7 @@ function voiceFxTick(){ if(!ac) return; for(const a of avatars.values()){ const 
 function part5Tick(dt, t){ bfTick(dt, t); botMonTick(dt, t); voiceFxTick(); }
 
 // ---------- BANANA SHOP board: real-money packs come later, with the Meta Store launch ----------
-const BANANA_PACKS = [['1 MILLION', '$0.99'], ['10 MILLION', '$4.99'], ['100 MILLION', '$9.99'], ['500 MILLION', '$29.99']];
+const BANANA_PACKS = [['1,000', '$0.99'], ['2,500', '$4.99'], ['5,000', '$9.99'], ['10,000', '$29.99']];
 addUIButton(4, 2.62, .47, Math.PI, 2.6, .26, () => ['BANANA SHOP', 'coming soon on the Meta Store!', '#b88a00', '#ffffff'], () => { sfx.nope(); showMsg('The BANANA SHOP opens when MONKE launches on the Meta Store!', 3); });
 BANANA_PACKS.forEach(([n, p], i) => addUIButton(2.95 + i * .7, 2.3, .47, Math.PI, .64, .3, () => [n, p + ' · soon', '#3a2a00', '#ffd23f'], () => { sfx.nope(); showMsg(n + ' bananas for ' + p + ' - coming soon on the Meta Store!', 2.5); }));
 // ===================== v1.15: THE MONKE COMPUTER (name, room codes, public lobbies) =====================
@@ -3256,10 +3290,10 @@ function addGems(n){ gems = Math.max(0, Math.min(1e24, gems + (Number(n) || 0)))
 const xpNeed = L => Math.max(1000, 100 * L * L);
 function addXP(n){ n = Math.max(0, Math.round(Number(n) || 0)); if(!n) return; prof.xp = (prof.xp || 0) + n; let ups = 0; while(prof.xp >= xpNeed(prof.level) && ups < 1000){ prof.xp -= xpNeed(prof.level); prof.level++; ups++; } saveProf(); hudKey = ''; if(ups) onLevelUp(); }
 function onLevelUp(){ sfx.win(); hands.forEach(h => buzz(h, 1, 200)); bananaBurst(getHead().clone().add(new V3(0, .3, -.6)), true); const got = checkLevelUnlocks(); showMsg('LEVEL UP! You are LEVEL ' + fmt(prof.level) + '!' + (got.length ? ' You unlocked: ' + got.join(', ') + '!' : ''), got.length ? 5 : 3); }
-function checkLevelUnlocks(){ const got = []; for(const [k, L] of Object.entries(LEVEL_MON)) if(prof.level >= L && !prof.owned.includes(k)){ prof.owned.push(k); got.push('the ' + MON[k].name.toUpperCase()); }
+function checkLevelUnlocks(){ const got = []; for(const [k, L] of Object.entries(LEVEL_MON)) if(MON[k] && prof.level >= L && !prof.owned.includes(k)){ prof.owned.push(k); got.push('the ' + MON[k].name.toUpperCase()); }
   if(prof.level >= 100 && !prof.inf100){ prof.inf100 = true; got.push('the INFINITE PICKAXE, INFINITE BACKPACK and TELEPORT MENU'); } if(got.length) saveProf(); return got; }
 function setLevel(L){ prof.level = Math.max(0, Math.min(1e9, Math.floor(Number(L) || 0))); prof.xp = 0;
-  prof.owned = prof.owned.filter(k => LEVEL_MON[k] === undefined || prof.level >= LEVEL_MON[k]); if(!prof.owned.includes(prof.equipped)) prof.equipped = 'lava';
+  prof.owned = prof.owned.filter(k => LEVEL_MON[k] === undefined || prof.level >= LEVEL_MON[k] || (prof.bundles || []).includes(k)); if(!prof.owned.includes(prof.equipped)) prof.equipped = 'lava';
   if(prof.level < 100){ prof.inf100 = false; if(prof.pick === 'inf') prof.pick = bestPick(); if(prof.pack === 'inf') prof.pack = bestPack(); }
   checkLevelUnlocks(); saveProf(); hudKey = ''; }
 const lvlCost = () => Math.max(1, xpNeed(prof.level) - (prof.xp || 0));
@@ -3267,6 +3301,7 @@ function buyXP(n){ if(gems < n){ sfx.nope(); showMsg('Not enough gems! Mine ores
 function buyLevel(){ const c = lvlCost(); if(gems < c){ sfx.nope(); showMsg('The next level costs ' + fmt(c) + ' gems! You have ' + fmt(gems) + '.', 2.6); return; } addGems(-c); sfx.buy(); addXP(c); }
 checkLevelUnlocks();
 function v117Grant(what, n, from){ const by = from ? ' from the owner' : '';
+  if(what === 'cos' && String(n).startsWith('bundle:')){ giveBundle(String(n).slice(7), from); return true; }
   if(what === 'level'){ setLevel(n); showMsg('Your level was set to ' + fmt(prof.level) + by + '!', 3); return true; }
   if(what === 'gemsAdd'){ const v = Number(n) || 0; addGems(v); showMsg((v >= 0 ? 'You got ' : 'Taken away: ') + fmt(Math.abs(v)) + ' gems' + by + '!', 3); return true; }
   if(what === 'gemsSet'){ gems = Math.max(0, Math.min(1e24, Number(n) || 0)); saveGems(); hudKey = ''; showMsg('Your gems were set to ' + fmt(gems) + by + '!', 3); return true; }
@@ -3292,10 +3327,7 @@ const oreValue = (t, s) => t === 10 ? [10000, 30000, 100000][s] : Math.max(1, Ma
 const bagCount = () => Object.values(prof.bag).reduce((a, b) => a + b, 0), bagValue = () => Object.entries(prof.bag).reduce((a, [k, n]) => { const [t, s] = k.split('_').map(Number); return a + oreValue(t, s) * n; }, 0);
 const oreGeo = (() => { const gs = []; for(const [x, y, z, s] of [[0, 0, 0, 1], [.5, -.1, .2, .62], [-.45, -.15, -.25, .55]]){ const g = new THREE.OctahedronGeometry(s * .6, 0); g.scale(1, 1.5, 1); g.translate(x * .6, y * .6 + .2, z * .6); gs.push(g); } return mergeGeometries(gs, false); })();
 const oreMats = ORE_T.map(([, c], t) => toon(c, { emissive: t === 1 ? 0x111111 : c, emissiveIntensity: t < 2 ? .15 : t === 9 ? .9 : .55 }));
-const ores = []; { const R = v117rng(9117);
-  for(const S of MINE.secs){ for(let i = 0; i < 24; i++){ const r = R(); const t = S.k === 0 ? (r < .8 ? 0 : 1) : r < .6 ? S.k : r < .92 ? S.k - 1 : Math.min(10, S.k + 1); const sr = R(); const s = sr < .55 ? 0 : sr < .85 ? 1 : 2;
-      const wall = R() < .75, left = R() < .5; const x = wall ? (left ? S.xL + .25 : S.xR - .25) : S.xL + 1.2 + R() * (S.xR - S.xL - 2.4); const z = S.zA - 2 - R() * (MINE.len - 4); const y = wall ? .2 + R() * 2 : 0;
-      if(!wall && Math.abs(x - MINE.cx) < 1.3) continue; ores.push({ t, s, p: new V3(x, y, z), hp: 0, alive: true, rt: 0, rot: R() * 6.28, sec: S.k }); } }
+const ores = []; { for(const sp of MINE.oreSpots) ores.push({ t: sp.t, s: sp.s, p: sp.p, hp: 0, alive: true, rt: 0, rot: sp.rot, sec: sp.band });
   const byT = ORE_T.map(() => []); ores.forEach(o => { o.idx = byT[o.t].length; byT[o.t].push(o); });
   MINE.oreIM = byT.map((list, t) => { const im = new THREE.InstancedMesh(oreGeo, oreMats[t], Math.max(1, list.length)); im.count = list.length; scene.add(im); return im; }); }
 const _om = new THREE.Matrix4(), _oq = new THREE.Quaternion(), _os = new V3();
@@ -3307,11 +3339,16 @@ const chips = []; { const cm = toon(0x8a8a8a); for(let i = 0; i < 18; i++){ cons
 function chipBurst(p, col){ let n = 0; for(const c of chips){ if(c.t > 0) continue; c.m.material = oreMats[col] || c.m.material; c.m.position.copy(p); c.v.set(rnd(-2, 2), rnd(1, 3.5), rnd(-2, 2)); c.t = .7; c.m.visible = true; if(++n >= 6) break; } }
 function hitOre(o, h){ const P = PICKS[curPick()]; o.hp -= P.pow; const c = oreCenter(o); chipBurst(c, o.t); tone(180 + o.t * 40, .07, 'square', .14, 90); if(h) buzz(h, .6, 50);
   if(o.hp > 0){ showMsg(ORE_T[o.t][0] + ' ORE · ' + Math.ceil(o.hp / P.pow) + ' more hit' + (Math.ceil(o.hp / P.pow) > 1 ? 's' : ''), .8); return; }
-  const cap = PACKS[curPack()].cap; if(bagCount() >= cap){ o.hp = 1; sfx.nope(); showMsg('Your backpack is FULL (' + cap + ')! Sell your ores at the MINE SHOP or the SELL machine.', 2.6); return; }
-  breakOre(o, h); if(curPick() === 'inf') for(const q of ores) if(q !== o && q.alive && q.p.distanceTo(o.p) < 1.8 && bagCount() < cap) breakOre(q, h, true); }
-function breakOre(o, h, quiet){ o.alive = false; o.rt = 35; oreMatrix(o); const k = o.t + '_' + o.s; prof.bag[k] = (prof.bag[k] || 0) + 1; saveProf(); hudKey = '';
-  addXP(1 + Math.floor(Math.sqrt(oreValue(o.t, o.s)))); if(quiet) return; tone(600 + o.t * 60, .18, 'triangle', .18, 1400); if(o.t >= 9) sfx.win();
-  showMsg('+1 ' + ORE_SIZE[o.s][0] + ' ' + ORE_T[o.t][0] + ' ORE (' + fmt(oreValue(o.t, o.s)) + ' gems) · backpack ' + bagCount() + '/' + (PACKS[curPack()].cap === Infinity ? '\u221E' : PACKS[curPack()].cap), 2); }
+  breakOre(o, h); if(curPick() === 'inf') for(const q of ores) if(q !== o && q.alive && q.p.distanceTo(o.p) < 1.8) breakOre(q, h, true); }
+// a broken ore drops a small piece on the floor: pick it up and put it in your backpack
+const ORE_PIECE = [.055, .09, .15];
+const pieces = [];
+function dropPiece(t, s, at){ const m = new THREE.Mesh(oreGeo, oreMats[t]); m.scale.setScalar(ORE_PIECE[s]); m.position.copy(at); scene.add(m); pieces.push({ m, t, s, v: new V3(rnd(-1.2, 1.2), rnd(1.5, 3), rnd(-1.2, 1.2)), held: null, life: 180, rest: false }); }
+function breakOre(o, h, quiet){ o.alive = false; o.rt = 35; oreMatrix(o); dropPiece(o.t, o.s, oreCenter(o)); addXP(1 + Math.floor(Math.sqrt(oreValue(o.t, o.s)))); if(quiet) return; tone(600 + o.t * 60, .18, 'triangle', .18, 1400); if(o.t >= 9) sfx.win();
+  showMsg(ORE_SIZE[o.s][0] + ' ' + ORE_T[o.t][0] + ' ORE! (' + fmt(oreValue(o.t, o.s)) + ' gems) ' + (state.mode === 'vr' ? 'Pick it up, then reach behind your back and grab your backpack to put it in!' : 'Walk over it to put it in your backpack!'), 2.6); }
+function bagCap(){ return PACKS[curPack()].cap; }
+function storePiece(pc){ if(bagCount() >= bagCap()){ sfx.nope(); showMsg('Your backpack is FULL (' + bagCap() + ')! Sell your ores at the MINE SHOP or the SELL machine.', 2.4); return false; } const k = pc.t + '_' + pc.s; prof.bag[k] = (prof.bag[k] || 0) + 1; saveProf(); hudKey = '';
+  scene.remove(pc.m); pieces.splice(pieces.indexOf(pc), 1); tone(900, .1, 'triangle', .15, 1300); showMsg('In the backpack! ' + bagCount() + '/' + (bagCap() === Infinity ? '\u221E' : bagCap()), 1.2); return true; }
 function sellBag(){ const v = bagValue(), n = bagCount(); if(!n){ sfx.nope(); showMsg('Your backpack is empty! Mine some ores first.', 1.8); return; } prof.bag = {}; saveProf(); addGems(v); sfx.sell(); hands.forEach(h => buzz(h, .8, 150)); showMsg('SOLD ' + n + ' ore' + (n > 1 ? 's' : '') + '! +' + fmt(v) + ' gems', 2.8); }
 // ---------- pickaxe in your hand (only in the mines) ----------
 const rainbowMat = toon(0xff66cc, { emissive: 0xff66cc, emissiveIntensity: .5 });
@@ -3325,13 +3362,13 @@ const PICK_TIP = new V3(0, 0, -.57);
 const handPicks = hands.map(h => { const set = {}; for(const k of Object.keys(PICKS)){ set[k] = makePickaxe(k); h.aim.add(set[k]); } return set; });
 const deskPicks = {}; for(const k of Object.keys(PICKS)){ deskPicks[k] = makePickaxe(k); deskPicks[k].position.set(.32, -.3, -.35); deskPicks[k].rotation.set(.5, -.1, 0); camera.add(deskPicks[k]); }
 let pickSwingT = 0; function refreshPicks(){ hudKey = ''; }
-function inMine(p){ return p.x > MINE.hall.x1 - 3 && p.x < MINE.hall.x2 + 3 && p.z < MINE.hall.z1 + .5 && p.z > MINE.zEnd - .5; }
-function mineSec(z){ return Math.max(-1, Math.min(MINE.n - 1, Math.floor((MINE.z0 - z) / MINE.len))); }
+function inMine(p){ return p.x > MINE.x0 - 1 && p.x < MINE.x0 + MINE.C * MINE.cell + 1 && p.z < MINE.hall.z1 + .5 && p.z > MINE.zEnd - .5; }
+function mineSec(z){ if(z > MINE.z0) return -1; return MINE.band(Math.max(0, Math.min(MINE.R - 1, Math.floor((MINE.z0 - z) / MINE.cell)))); }
 function canTeleportNow(){ return !(state.scareT > 0 || state.play === 'monster' || state.play === 'btmrun' || infRound || mpRound || brRound || colRound || bfRound); }
 // ---------- mine shop (entrance hall) ----------
 { const L = MINE.hall.x1 + .07, Rx = MINE.hall.x2 - .07;
   place(sign('MINE SHOP', 2.6, .6, '#3a2a14', '#ffd23f', 110, 'sell ores for GEMS · buy XP + levels'), L, 3.1, -40, Math.PI / 2);
-  addUIButton(L, 2.1, -40, Math.PI / 2, 2.2, .5, () => ['SELL ALL ORES', bagCount() ? bagCount() + ' ores · +' + fmt(bagValue()) + ' gems' : 'your backpack is empty', '#2e7d4f', '#ffffff'], sellBag);
+  addUIButton(L, 2.1, -40, Math.PI / 2, 2.2, .5, () => ['POUR ORES IN THE GRINDER', bagCount() ? bagCount() + ' ores · worth ' + fmt(bagValue()) + ' gems' : 'your backpack is empty', '#2e7d4f', '#ffffff'], () => pourIntoGrinder());
   addUIButton(L, 1.45, -38.6, Math.PI / 2, .62, .4, () => ['+10 XP', '10 gems', '#1f5a8a', '#ffffff'], () => buyXP(10));
   addUIButton(L, 1.45, -39.5, Math.PI / 2, .62, .4, () => ['+100 XP', '100 gems', '#1f5a8a', '#ffffff'], () => buyXP(100));
   addUIButton(L, 1.45, -40.4, Math.PI / 2, .62, .4, () => ['+1,000 XP', '1,000 gems', '#1f5a8a', '#ffffff'], () => buyXP(1000));
@@ -3342,12 +3379,11 @@ function canTeleportNow(){ return !(state.scareT > 0 || state.play === 'monster'
   Object.keys(PACKS).forEach((k, i) => addUIButton(Rx, 1.05, -39 - i * .95, -Math.PI / 2, .9, .42, () => { const P = PACKS[k], own = packOwned(k), on = curPack() === k; return [P.n.replace(' BACKPACK', ' PACK'), on ? 'ON YOUR BACK' : own ? 'tap to use' : P.cost < 0 ? 'LEVEL 100' : fmt(P.cost) + ' gems', on ? '#2e7d4f' : own ? '#2a2f39' : '#1f4a5a', '#ffffff']; }, () => packTap(k)));
   place(sign('THE MINES', 3.4, .8, '#2a1c0c', '#ffd23f', 120, 'the DEEPER you go, the BETTER the ores'), -600, 5.2, MINE.hall.z2 + .3, 0); }
 place(sign('THE MINES', 1.8, .5, '#2a1c0c', '#ffd23f', 100, 'jump in the hole! \u2193'), 6.92, 2.3, MINE_HOLE.z, -Math.PI / 2);
-for(const S of MINE.secs) place(sign('DEPTH ' + (S.k + 1) * 40 + 'm', 2.2, .5, '#15100a', '#' + MINE_GLOW[S.k].toString(16).padStart(6, '0'), 100, ORE_T[S.k][0] + ' CAVES'), -600, 5.4, S.zA - .3, Math.PI);
+{ let last = -1; for(const [r, c] of MINE.railPath){ const k = MINE.band(r); if(k === last) continue; last = k; const p = MINE.center(r, c); place(sign('DEPTH ' + (k + 1) * 40 + 'm', 2.2, .5, '#15100a', '#' + MINE_GLOW[k].toString(16).padStart(6, '0'), 100, ORE_T[k][0] + ' CAVES · follow the rails back up'), p.x, 4.6, p.z + 3.5, 0); } }
 // elevator pads: one in the hall back to the lobby, one per depth back up to the mine shop
 const minePads = []; { const pm = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .75 });
   const mk = (x, z, c, label, go) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .06, 24), pm(c)); m.position.set(x, .04, z); scene.add(m); const b = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 2.6, 20, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .15, side: THREE.DoubleSide, depthWrite: false })); b.position.set(x, 1.3, z); scene.add(b); place(sign(label, 1.1, .3, '#15181e', '#ffffff', 80), x, 2.75, z, Math.PI); minePads.push({ p: new V3(x, 0, z), go, cool: 0 }); };
-  mk(-606, -32.5, 0x5dff9a, '\u2B06 LOBBY', () => { tpTo(spawnPos()); showMsg('Back in the lobby! Sell ores at the SELL machine, or jump back in the hole.', 2.6); });
-  for(const S of MINE.secs) if(S.k > 0) mk(S.xL + 1.3, S.zA - 3, 0xffd23f, '\u2B06 MINE SHOP', () => { tpTo(MINE.spawn.clone()); showMsg('Back at the MINE SHOP!', 1.8); }); }
+  mk(-606, -32.5, 0x5dff9a, '\u2B06 LOBBY', () => { tpTo(spawnPos()); showMsg('Back in the lobby! Sell ores at the SELL machine, or jump back in the hole.', 2.6); }); }
 // ---------- MONKE MENU (left X button / X key): level, gems, teleport, mod menu, mining ----------
 let mmOpen = false, mmTab = 'lvl', mmPage = 0; const mmGroup = new THREE.Group(); mmGroup.visible = false; scene.add(mmGroup);
 { const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.22), new THREE.MeshBasicMaterial({ color: 0x120c1e, transparent: true, opacity: .94 })); bg.position.set(0, .1, -.02); bg.raycast = () => {}; mmGroup.add(bg); }
@@ -3363,6 +3399,7 @@ function mmItems(){ const out = [];
     for(const [k, L] of Object.entries(LEVEL_MON).sort((a, b) => a[1] - b[1])){ const own = prof.owned.includes(k); out.push({ t: MON[k].name.toUpperCase(), s: own ? 'UNLOCKED' : 'LEVEL ' + L, bg: own ? '#2e7d4f' : '#2a2f39', go: () => { if(own){ prof.equipped = k; showMsg(MON[k].name + ' equipped for Be the Monster!', 1.8); } else { sfx.nope(); showMsg('Reach LEVEL ' + L + ' to unlock the ' + MON[k].name + '!', 2); } } }); }
     out.push({ t: 'TELEPORT MENU', s: tpOK() ? 'UNLOCKED' : 'LEVEL 100', bg: tpOK() ? '#2e7d4f' : '#2a2f39', go: () => { mmTab = 'tp'; mmPage = 0; } }); }
   else if(mmTab === 'tp'){ if(!tpOK()) out.push({ t: 'LOCKED', s: 'the teleport menu unlocks at LEVEL 100', bg: '#5a1a1a', go: () => { sfx.nope(); } }); else for(const [n, c, f] of TP_SPOTS()) out.push({ t: n, s: 'tap to teleport', bg: c, go: () => teleportTo(n, f) }); }
+  else if(mmTab === 'bundle'){ out.push({ t: 'MONSTER BUNDLES', s: '$9.99 each · coming soon on the Meta Store', bg: '#a24bff', go: () => {} }); for(const k of ['biter', 'smasher', 'banana', 'mimic', 'kebab', 'pickaxe']){ const own = (prof.bundles || []).includes(k); out.push({ t: MON[k].name.toUpperCase(), s: own ? 'BUNDLE OWNED' : '+2,500 bananas + ' + bundleHatName(k), bg: own ? '#2e7d4f' : MON_BG[k] || '#2a2f39', go: () => { if(own) return; sfx.nope(); showMsg('The ' + MON[k].name + ' BUNDLE ($9.99) is coming soon on the Meta Store!', 2.6); } }); } }
   else if(mmTab === 'mod'){ if(!prof.modOwned) out.push({ t: 'NO MOD MENU', s: 'buy the MOD MENU in the shop', bg: '#5a1a1a', go: () => {} });
     else { out.push({ t: 'LONG ARMS', s: prof.longArms ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.longArms ? '#2e7d4f' : '#2a2f39', go: () => { prof.longArms = !prof.longArms; } }, { t: 'RAINBOW FUR', s: prof.rainbow ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.rainbow ? '#b05cff' : '#2a2f39', go: () => { prof.rainbow = !prof.rainbow; refreshLooks(); } }); } }
   else { out.push({ t: PICKS[curPick()].n, s: 'your pickaxe', bg: '#6a4a1a', go: () => {} }, { t: PACKS[curPack()].n, s: bagCount() + ' / ' + (PACKS[curPack()].cap === Infinity ? '\u221E' : PACKS[curPack()].cap) + ' ores', bg: '#1f4a5a', go: () => {} }, { t: 'BACKPACK WORTH', s: fmt(bagValue()) + ' gems', bg: '#13897f', go: () => {} });
@@ -3370,7 +3407,7 @@ function mmItems(){ const out = [];
   return out; }
 mbtn(-.12, .62, 1.12, .13, () => ['MONKE MENU', state.mode === 'desk' ? 'press X to close · aim + click (or E)' : 'press X again to close · tap a tab', '#7a2aa0', '#ffffff'], () => {});
 mbtn(.6, .62, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => closeMM());
-[['lvl', 'LEVEL + XP'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mod', 'MOD MENU']].forEach(([k, l], i) => mbtn(-.5 + i * .335, .47, .32, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
+[['lvl', 'LEVEL + XP'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['bundle', 'BUNDLES'], ['mod', 'MOD MENU']].forEach(([k, l], i) => mbtn(-.56 + i * .28, .47, .26, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
   mbtn(-.5 + c * .335, .32 - r * .15, .32, .13, () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return ['', '', '#120c1e', '#120c1e']; return [it.t, it.s, it.bg, '#ffffff']; },
     () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return; it.go(); saveProf(); sfx.click(); }, () => !!mmItems()[mmPage * 16 + i]); }
@@ -3382,7 +3419,7 @@ function toggleMM(){ if(mmOpen){ closeMM(); sfx.click(); return; } if(equipOpen)
   const dsk = state.mode !== 'vr'; mmGroup.position.copy(head).addScaledVector(f, dsk ? 1.25 : .7); mmGroup.position.y = head.y - (dsk ? .1 : .28); mmGroup.lookAt(head.x, mmGroup.position.y, head.z); mmOpen = true; mmGroup.visible = true; mmPage = 0; sfx.click(); refreshButtons(); }
 addEventListener('keydown', e => { if(e.code !== 'KeyX' || e.repeat || state.mode !== 'desk' || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return; toggleMM(); });
 // ---------- desktop mining: click while holding the pickaxe ----------
-renderer.domElement.addEventListener('mousedown', () => { if(state.mode !== 'desk' || document.pointerLockElement !== renderer.domElement || state.form || !inMine(getHead())) return; deskMine(); });
+renderer.domElement.addEventListener('mousedown', () => { if(state.mode !== 'desk' || document.pointerLockElement !== renderer.domElement || state.form || state.play !== 'runner' || mpRound || !inMine(getHead())) return; deskMine(); });
 function deskMine(){ pickSwingT = .25; const from = getHead().clone(), dir = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); let best = null, bt = 3.4;
   for(const o of ores){ if(!o.alive || Math.abs(o.p.z - from.z) > 6) continue; const c = oreCenter(o); const t = c.clone().sub(from).dot(dir); if(t < 0 || t > bt) continue; const d = from.clone().addScaledVector(dir, t).distanceTo(c); if(d < ORE_SIZE[o.s][1] * 1.2 + .3){ best = o; bt = t; } }
   if(best) hitOre(best, null); else tone(140, .05, 'square', .06); }
@@ -3421,21 +3458,149 @@ function kebabTick(dt){ const on = state.form === 'kebab' && (state.play === 'mo
     if(st.h && st.h.handVel && st.h.handVel.length() > 4.5 && k.t > .3){ unstick(k, 'You flung it off your skewer!'); continue; }
     if(k.t > .6 && Math.random() < dt * .22){ unstick(k, 'It wiggled free and slipped off!'); continue; }
     if(k.t >= 2.2){ const tg = k.tg; unstick(k); bananaBurst(p.clone(), true); catchTarget(tg); } } }
+// ---------- THE ORE GRINDER (mine entrance): pour your ores in, it grinds them into GEMS ----------
+const GR = { x: -605, z: -45, top: 1.55, spin: 0, last: 0, total: 0, shake: 0 };
+const grinder = new THREE.Group(); grinder.position.set(GR.x, 0, GR.z); scene.add(grinder);
+const grScreenC = document.createElement('canvas'); grScreenC.width = 512; grScreenC.height = 256; const grScreenT = new THREE.CanvasTexture(grScreenC); grScreenT.colorSpace = THREE.SRGBColorSpace;
+function drawGrinderScreen(){ const g = grScreenC.getContext('2d'); g.fillStyle = '#071a14'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#5dff9a'; g.lineWidth = 6; g.strokeRect(6, 6, 500, 244); g.textAlign = 'center'; g.fillStyle = '#5dff9a'; g.font = '900 40px system-ui, sans-serif'; g.fillText('ORE GRINDER', 256, 56);
+  g.fillStyle = '#7fe8ff'; g.font = '900 56px system-ui, sans-serif'; g.fillText(GR.last ? '+' + fmt(GR.last) + ' GEMS' : 'POUR ORES IN!', 256, 140); g.fillStyle = '#c8ffe0'; g.font = '700 30px system-ui, sans-serif'; g.fillText('you have ' + fmt(gems) + ' gems', 256, 210); grScreenT.needsUpdate = true; }
+{ const add = (geo, m, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); grinder.add(o); return o; };
+  const steel = M.steel, dark = M.darkMetal, yel = toon(0xffc21a), red = toon(0xd8262a);
+  add(G.box, steel, 0, .6, 0, 2.2, 1.2, 1.8); add(G.box, dark, 0, 1.22, 0, 2.3, .06, 1.9); add(G.box, M.hazard, 0, .15, .91, 2.2, .3, .02);
+  // hopper (open funnel on top)
+  for(const [x, z, sx, sz, rx, rz] of [[0, .62, 1.6, .06, -.5, 0], [0, -.62, 1.6, .06, .5, 0], [.78, 0, .06, 1.3, 0, .5], [-.78, 0, .06, 1.3, 0, -.5]]) add(G.box, dark, x, 1.6, z, sx, .8, sz, rx, 0, rz);
+  add(G.box, yel, 0, 1.98, .82, 1.9, .06, .06); add(G.box, yel, 0, 1.98, -.82, 1.9, .06, .06); add(G.box, yel, .98, 1.98, 0, .06, .06, 1.7); add(G.box, yel, -.98, 1.98, 0, .06, .06, 1.7);
+  // grinding rollers with teeth (they spin when grinding)
+  GR.rollers = [-.22, .22].map(z => { const r = new THREE.Group(); r.position.set(0, 1.32, z); grinder.add(r); const c = new THREE.Mesh(G.cyl, dark); c.scale.set(.18, 1.3, .18); c.rotation.z = Math.PI / 2; r.add(c); for(let i = 0; i < 12; i++){ const a = i / 12 * 6.28; const t = new THREE.Mesh(G.cone, steel); t.scale.set(.05, .12, .05); t.position.set(-.55 + (i % 6) * .22, Math.cos(a) * .2, Math.sin(a) * .2); t.rotation.x = a; r.add(t); } return r; });
+  // screen, output tray, gears, warning light, pipes
+  add(G.plane, new THREE.MeshBasicMaterial({ map: grScreenT }), 0, .75, .915, 1.4, .7, 1); add(G.box, dark, 0, .75, .9, 1.5, .8, .02);
+  add(G.box, dark, 1.25, .35, .3, .4, .25, .6); add(G.box, basic(0x7fe8ff), 1.25, .48, .3, .3, .02, .5);
+  GR.gears = [[-1.12, .7, .4, .32], [-1.12, .45, -.3, .22]].map(([x, y, z, r]) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.PI / 2; grinder.add(g); const d = new THREE.Mesh(G.cyl, yel); d.scale.set(r, .06, r); d.rotation.x = Math.PI / 2; g.add(d); for(let i = 0; i < 8; i++){ const a = i / 8 * 6.28; const tt = new THREE.Mesh(G.box, yel); tt.scale.set(.08, .08, .06); tt.position.set(Math.cos(a) * r, Math.sin(a) * r, 0); tt.rotation.z = a; g.add(tt); } return g; });
+  add(G.cyl6, dark, .95, 2.3, -.75, .03, .6, .03); GR.light = add(G.sph, basic(0x3a0a0a), .95, 2.65, -.75, .1, .1, .1);
+  add(G.cyl, red, -1.15, 1.0, -.7, .08, 1.9, .08, Math.PI / 2, 0, 0);
+  const sg = sign('ORE GRINDER', 1.8, .45, '#1a2a1a', '#5dff9a', 100, 'pour ores in the top!'); sg.position.set(0, 3.0, 0); grinder.add(sg);
+  addBox(GR.x - 1.1, 0, GR.z - .9, GR.x + 1.1, 1.2, GR.z + .9, null); drawGrinderScreen(); }
+function inHopper(p){ return Math.abs(p.x - GR.x) < .78 && Math.abs(p.z - GR.z) < .62 && p.y < GR.top + .45 && p.y > 1.0; }
+function grindPiece(pc){ scene.remove(pc.m); const i = pieces.indexOf(pc); if(i >= 0) pieces.splice(i, 1); const v = oreValue(pc.t, pc.s); addGems(v); GR.spin = 1.2; GR.shake = .35; GR.last = (GR.lastT > 0 ? GR.last : 0) + v; GR.lastT = 3; drawGrinderScreen();
+  noise(.25, 2400, 300, .25); tone(120, .2, 'sawtooth', .12, 60); chipBurst(new V3(GR.x + 1.25, .6, GR.z + .3), 8); }
+function takeOneOre(){ for(const [k, n] of Object.entries(prof.bag)){ if(n > 0){ prof.bag[k] = n - 1; if(!prof.bag[k]) delete prof.bag[k]; saveProf(); hudKey = ''; const [t, s] = k.split('_').map(Number); return [t, s]; } } return null; }
+function pourIntoGrinder(){ const n = bagCount(); if(!n){ sfx.nope(); showMsg('Your backpack is empty! Mine some ores first.', 1.8); return; } let shown = 0;
+  while(bagCount() && shown < 30){ const o = takeOneOre(); const at = new V3(GR.x + rnd(-.5, .5), 2.4 + shown * .12, GR.z + rnd(-.35, .35)); dropPiece(o[0], o[1], at); const pc = pieces[pieces.length - 1]; pc.v.set(0, -.5, 0); shown++; }
+  if(bagCount()){ const v = bagValue(); prof.bag = {}; saveProf(); addGems(v); GR.last = (GR.lastT > 0 ? GR.last : 0) + v; GR.lastT = 3; drawGrinderScreen(); } sfx.sell(); showMsg('Pouring ' + n + ' ores into the GRINDER!', 2); }
+function grinderTick(dt){ GR.lastT = Math.max(0, (GR.lastT || 0) - dt); if(GR.spin > 0){ GR.spin -= dt; GR.rollers[0].rotation.x += dt * 14; GR.rollers[1].rotation.x -= dt * 14; GR.gears.forEach((g, i) => g.rotation.z += dt * (i ? -6 : 4)); GR.light.material.color.setHex(Math.floor(GR.spin * 8) % 2 ? 0xff2020 : 0xffd23f); } else GR.light.material.color.setHex(0x3a0a0a);
+  if(GR.shake > 0){ GR.shake -= dt; grinder.position.set(GR.x + rnd(-.015, .015), 0, GR.z + rnd(-.015, .015)); } else grinder.position.set(GR.x, 0, GR.z); }
+// ---------- your backpack: reach behind your back + grip to take it off, put ores in, put it back ----------
+function makePack(k){ const g = new THREE.Group(); const col = k === 'inf' ? 0x4a1a8a : k === 'large' ? 0x1f5a8a : 0x7a4a24; const m = toon(col, { emissive: k === 'inf' ? 0x3a10a0 : 0, emissiveIntensity: .6 }), dk = toon(0x2a1a10);
+  const s = k === 'large' ? 1.25 : 1; const b = new THREE.Mesh(G.box, m); b.scale.set(.26 * s, .32 * s, .14 * s); g.add(b); const top = new THREE.Mesh(G.sph, m); top.scale.set(.13 * s, .06 * s, .07 * s); top.position.y = .16 * s; g.add(top);
+  const pk = new THREE.Mesh(G.box, toon(col === 0x7a4a24 ? 0x9a6a3a : 0x2f7ab0)); pk.scale.set(.18 * s, .12 * s, .04); pk.position.set(0, -.06 * s, .085 * s); g.add(pk);
+  for(const x of [-.07, .07]){ const st = new THREE.Mesh(G.box, dk); st.scale.set(.03, .3 * s, .02); st.position.set(x * s, 0, -.08 * s); g.add(st); }
+  const fl = new THREE.Mesh(G.box, toon(0xffd23f)); fl.scale.set(.2 * s, .02, .02); fl.position.set(0, .03 * s, .09 * s); g.add(fl); g.visible = false; scene.add(g); return g; }
+const packMeshes = Object.fromEntries(Object.keys(PACKS).map(k => [k, makePack(k)]));
+const bp = { hand: null, onFloor: false, pos: new V3(), v: new V3(), floorT: 0 };
+const gripPrev = [false, false], heldPiece = [null, null], pickHeld = [false, false];
+function behindBack(h){ const hp = h.grip.getWorldPosition(new V3()), hd = getHead(); const local = hp.clone().sub(hd).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()).invert()); return local.z > .02 && local.length() < .65 && local.y > -.55; }
+function packWorld(){ const m = packMeshes[curPack()]; return m.getWorldPosition(new V3()); }
+function returnPack(msg){ bp.hand = null; bp.onFloor = false; tone(500, .12, 'triangle', .15, 800); if(msg) showMsg(msg, 1.6); }
+function backpackTick(dt, mine){ const vr = state.mode === 'vr'; const show = vr && mine && !state.form; for(const k in packMeshes) packMeshes[k].visible = false; const pm = packMeshes[curPack()];
+  if(!show){ if(bp.hand || bp.onFloor){ bp.hand = null; bp.onFloor = false; } heldPiece.forEach((p, i) => { if(p){ p.held = null; heldPiece[i] = null; } }); return; }
+  hands.forEach((h, i) => { if(!h.side) return; const g = !!h.gripNow, pressed = g && !gripPrev[i], released = !g && gripPrev[i]; gripPrev[i] = g; const gp = h.grip.getWorldPosition(new V3());
+    if(pressed){ if(!bp.hand && !bp.onFloor && behindBack(h) && !heldPiece[i] && !pickHeld[i]){ bp.hand = h; buzz(h, .7, 80); tone(420, .1, 'triangle', .15, 620); showMsg('You took your backpack off! Grab ores with your other hand and put them in. Reach behind your back + let go to put it back on.', 3); }
+      else if(bp.onFloor && gp.distanceTo(bp.pos) < .35){ bp.onFloor = false; bp.hand = h; buzz(h, .6, 60); }
+      else if(bp.hand !== h){ let best = null, bd = .22; for(const pc of pieces){ if(pc.held) continue; const d = pc.m.position.distanceTo(gp); if(d < bd){ bd = d; best = pc; } } if(best){ best.held = h; heldPiece[i] = best; buzz(h, .5, 40); tone(700, .06, 'triangle', .12); } else pickHeld[i] = true; } }
+    if(released){ if(bp.hand === h){ if(behindBack(h)) returnPack('Backpack back on! ' + bagCount() + '/' + (bagCap() === Infinity ? '\u221E' : bagCap()) + ' ores'); else { bp.hand = null; bp.onFloor = true; bp.pos.copy(gp); bp.v.set(0, 0, 0); bp.floorT = 25; showMsg('You dropped your backpack! Grab it again (it zips back onto your back soon).', 2); } }
+      if(heldPiece[i]){ const pc = heldPiece[i]; heldPiece[i] = null; pc.held = null; if(bp.hand && pc.m.position.distanceTo(packWorld()) < .3) storePiece(pc); else { pc.v.copy(h.handVel || new V3()).clampLength(0, 6); pc.rest = false; } }
+      if(pickHeld[i]){ pickHeld[i] = false; refreshLooks(); } } });
+  for(const [i, pc] of heldPiece.entries()) if(pc){ const h = pc.held; pc.m.position.copy(h.grip.getWorldPosition(new V3())); if(bp.hand && pc.m.position.distanceTo(packWorld()) < .22){ heldPiece[i] = null; pc.held = null; storePiece(pc); } }
+  if(bp.hand){ pm.visible = true; pm.position.copy(bp.hand.grip.getWorldPosition(new V3())); pm.quaternion.copy(bp.hand.grip.getWorldQuaternion(new THREE.Quaternion())); pm.translateZ(-.02); pm.translateY(-.12);
+    const up = new V3(0, 1, 0).applyQuaternion(pm.quaternion); if(up.y < -.35 && bagCount()){ bp.pourT = (bp.pourT || 0) - dt; if(bp.pourT <= 0){ bp.pourT = .07; const o = takeOneOre(); const at = pm.position.clone().addScaledVector(up, .22); dropPiece(o[0], o[1], at); pieces[pieces.length - 1].v.copy(up).multiplyScalar(1.2).add(new V3(rnd(-.3, .3), 0, rnd(-.3, .3))); tone(700 + Math.random() * 300, .04, 'triangle', .08); if(!bp.pourMsg){ bp.pourMsg = true; showMsg('Your ores are POURING out! Pour them into the GRINDER to get gems!', 2.2); } } } else bp.pourMsg = false; }
+  else if(bp.onFloor){ pm.visible = true; bp.v.y -= 9 * dt; bp.pos.addScaledVector(bp.v, dt); if(bp.pos.y < .16){ bp.pos.y = .16; bp.v.set(0, 0, 0); } pm.position.copy(bp.pos); pm.rotation.set(0, 0, 0); bp.floorT -= dt; if(bp.floorT <= 0 || bp.pos.distanceTo(getHead()) > 10) returnPack('Your backpack zipped back onto your back!'); } }
+function piecesTick(dt, hd){ grinderTick(dt); for(const pc of pieces.slice()){ if(pc.held) continue; if(inHopper(pc.m.position)){ grindPiece(pc); continue; } pc.life -= dt; if(pc.life <= 0){ scene.remove(pc.m); pieces.splice(pieces.indexOf(pc), 1); continue; }
+    if(!pc.rest){ pc.v.y -= 9.5 * dt; pc.m.position.addScaledVector(pc.v, dt); pc.m.rotation.x += dt * 6; pc.m.rotation.z += dt * 4; const fl = ORE_PIECE[pc.s] * .5; if(pc.m.position.y < fl){ pc.m.position.y = fl; if(Math.abs(pc.v.y) < 1){ pc.rest = true; pc.m.rotation.set(0, Math.random() * 6, 0); } else { pc.v.y *= -.35; pc.v.x *= .6; pc.v.z *= .6; } } }
+    if(state.mode !== 'vr' && (pc.rest || pc.m.position.y < .35) && Math.hypot(pc.m.position.x - hd.x, pc.m.position.z - hd.z) < 1.4 && pc.m.position.y < 1.2){ if(!storePiece(pc)) pc.life = Math.max(pc.life, 30); } } }
+// ---------- THE PICKAXE MONSTER (lives in the rainbow caves... super scary) ----------
+function makeBigPick(){ const g = new THREE.Group(); const wood = toon(0x3a2416), iron = toon(0x5a5a62, { emissive: 0x200000, emissiveIntensity: .4 });
+  const st = new THREE.Mesh(G.cyl6, wood); st.scale.set(.035, 1.3, .035); st.position.y = -.4; g.add(st);
+  const hd = new THREE.Mesh(G.box, iron); hd.scale.set(.12, .16, .14); hd.position.y = .25; g.add(hd);
+  for(const s of [-1, 1]){ const c = new THREE.Mesh(G.cone, iron); c.scale.set(.06, .5, .06); c.rotation.z = s * Math.PI / 2 * 1.15; c.position.set(s * .32, .2, 0); g.add(c); }
+  const blood = new THREE.Mesh(G.box, toon(0xff3a6a, { emissive: 0xff2a5a, emissiveIntensity: .6 })); blood.scale.set(.1, .03, .145); blood.position.y = .2; g.add(blood); return g; }
+function makePickMon(shadow){ const m = makeMonkey({ fur: 0x16121a, face: 0x16121a, kind: 'pickaxe', scale: 1.25, shadow }); const ud = m.userData;
+  ud.head.children.forEach(c => { if(c.position.z > .15) c.visible = false; }); (ud.normalEyes || []).forEach(e => { e.visible = false; });
+  ud.head.scale.set(1.15, 1.35, 1.1); m.children[0].scale.set(.85, 1.25, .85);
+  const white = basic(0xf4f4ee), red = basic(0xff1a1a), black = basic(0x020202), pale = toon(0xb8b0a4), mask = new THREE.Mesh(G.sph, pale); mask.scale.set(.34, .4, .16); mask.position.set(0, -.02, .3); ud.head.add(mask);
+  for(const s of [-1, 1]){ const e = new THREE.Mesh(G.sph, black); e.scale.set(.1, .14, .06); e.position.set(s * .13, .07, .43); e.rotation.z = s * .35; ud.head.add(e); const p = new THREE.Mesh(G.sph, white); p.scale.setScalar(.03); p.position.set(s * .13, .06, .485); ud.head.add(p); const r = new THREE.Mesh(G.sph, red); r.scale.setScalar(.014); r.position.set(s * .13, .06, .51); ud.head.add(r); }
+  const mouth = new THREE.Mesh(G.box, black); mouth.scale.set(.4, .13, .05); mouth.position.set(0, -.2, .42); mouth.rotation.z = .06; ud.head.add(mouth);
+  for(let i = 0; i < 10; i++){ for(const s of [-1, 1]){ const t = new THREE.Mesh(G.cone, white); t.scale.set(.018, .065, .018); t.rotation.z = s > 0 ? Math.PI : 0; t.position.set(-.18 + i * .04, -.2 + s * .04, .45); ud.head.add(t); } }
+  for(const [x, y, rz] of [[-.2, .2, .5], [.1, .3, -.3], [.24, -.05, .2], [-.05, .17, -.1]]){ const cr = new THREE.Mesh(G.box, black); cr.scale.set(.012, .16, .01); cr.rotation.z = rz; cr.position.set(x, y, .455); ud.head.add(cr); }
+  for(let i = 0; i < 5; i++){ const d = new THREE.Mesh(G.cone, black); d.scale.set(.014, .08, .014); d.rotation.x = Math.PI; d.position.set(-.13 + (i % 2) * .26 + rnd(-.02, .02), -.04 - i * .01, .47); ud.head.add(d); }
+  // long spider legs
+  const legM = toon(0x0e0b12); for(let i = 0; i < 4; i++){ const a = (i < 2 ? -1 : 1) * (i % 2 ? .45 : 1.1), sx = i < 2 ? -1 : 1; const leg = new THREE.Group(); leg.position.set(sx * .25, .75, (i % 2 ? -.15 : .15)); m.add(leg);
+    const up = new THREE.Mesh(G.cyl6, legM); up.scale.set(.035, .7, .035); up.position.set(sx * .3, .25, 0); up.rotation.z = -sx * 1.0; leg.add(up); const lo = new THREE.Mesh(G.cyl6, legM); lo.scale.set(.03, 1.05, .03); lo.position.set(sx * .62, -.2, 0); lo.rotation.z = sx * .35; leg.add(lo); leg.rotation.y = a * .4; ud.legs = (ud.legs || []).concat(leg); }
+  const pk = makeBigPick(); pk.scale.setScalar(1.1); if(ud.arms[1]) { pk.position.set(0, -.75, .12); pk.rotation.set(Math.PI / 2, 0, 0); ud.arms[1].add(pk); } else { pk.position.set(.5, 1, .3); m.add(pk); } ud.bigPick = pk;
+  return m; }
+MON.pickaxe = { name: 'Pickaxe Monster', price: 0, make: (tx, sh = true) => makePickMon(sh), hand: 0x16121a, ability: 'pickaxe rage' };
+MON_BG.pickaxe = '#3a0a1a'; checkLevelUnlocks();
+// ---------- MONSTER BUNDLES ($9.99 each on the Meta Store later): monster + 2,500 bananas + a special hat ----------
+const BUNDLE_MONS = ['biter', 'smasher', 'banana', 'mimic', 'kebab', 'pickaxe'];
+if(!prof.bundles) prof.bundles = [];
+function bundleHatName(k){ return ({ biter: 'FANG CROWN', smasher: 'MINI HAMMER HAT', banana: 'BANANA HALO', mimic: 'MIMIC EYE HAT', kebab: 'KEBAB CHEF HAT', pickaxe: 'MINER HELMET' })[k] || 'BUNDLE HAT'; }
+function makeBundleHat(k){ const g = new THREE.Group(); const M_ = (c, e) => toon(c, e ? { emissive: c, emissiveIntensity: e } : {}); const add = (geo, m, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); g.add(o); return o; };
+  if(k === 'biter'){ add(new THREE.TorusGeometry(1, .18, 8, 24), M_(0x4d5a2a), 0, .36, 0, .3, .3, .3, Math.PI / 2); for(let i = 0; i < 8; i++){ const a = i / 8 * 6.28; add(G.cone, M_(0xf4f0e0), Math.cos(a) * .3, .47, Math.sin(a) * .3, .045, .18, .045); } }
+  else if(k === 'smasher'){ add(G.sph, M_(0x3d4a8a), 0, .3, 0, .4, .2, .4); add(G.box, M_(0x3d4a8a), 0, .3, .35, .32, .03, .18); add(G.cyl6, M_(0x6b4a1e), 0, .6, 0, .025, .35, .025); add(G.cyl, M_(0xffd23f, .3), 0, .78, 0, .08, .22, .08, 0, 0, Math.PI / 2); }
+  else if(k === 'banana'){ add(new THREE.TorusGeometry(1, .08, 8, 30), M_(0xffd23f, .6), 0, .66, 0, .28, .28, .28, Math.PI / 2); for(let i = 0; i < 6; i++){ const a = i / 6 * 6.28; const b = makeBanana(0xffd23f); b.scale.setScalar(.5); b.position.set(Math.cos(a) * .28, .7, Math.sin(a) * .28); b.rotation.y = -a; g.add(b); } }
+  else if(k === 'mimic'){ add(G.cyl, M_(0x55524e), 0, .38, 0, .36, .05, .36); add(G.cyl, M_(0x55524e), 0, .58, 0, .22, .4, .22); add(G.sph, M_(0xf4f4ee), 0, .58, .2, .1, .1, .06); add(G.sph, basic(0x111111), 0, .58, .255, .045, .045, .02); add(G.box, basic(0xd8262a), 0, .43, 0, .45, .05, .45); }
+  else if(k === 'kebab'){ add(G.cyl, M_(0xffffff), 0, .45, 0, .26, .2, .26); add(G.sph, M_(0xffffff), 0, .66, 0, .32, .2, .32); const sk = new THREE.Group(); sk.position.set(.18, .7, 0); sk.rotation.z = -.6; g.add(sk); const st = new THREE.Mesh(G.cyl6, M_(0xcfa86a)); st.scale.set(.012, .6, .012); sk.add(st); [0xd94a3a, 0x3fa35b, 0xffe14d].forEach((c, i) => { const b = new THREE.Mesh(G.box, M_(c)); b.scale.setScalar(.07); b.position.y = -.1 + i * .1; b.rotation.y = i; sk.add(b); }); }
+  else if(k === 'pickaxe'){ add(G.sph, M_(0xffc21a), 0, .32, 0, .4, .26, .4); add(G.cyl, M_(0xffc21a), 0, .3, 0, .48, .02, .48); add(G.cyl, M_(0x2a2a2a), 0, .38, .36, .07, .07, .07, Math.PI / 2); add(G.sph, basic(0xfff6c0), 0, .38, .42, .05, .05, .02); const p = new THREE.Mesh(G.cyl6, M_(0x7a5230)); p.scale.set(.015, .3, .015); p.position.set(-.32, .5, 0); p.rotation.z = .5; g.add(p); add(G.box, M_(0x9aa0a8), -.4, .64, 0, .2, .04, .04, 0, 0, .5); }
+  return g; }
+function bundleHatOn(model, k){ if(!model || !model.userData || !model.userData.head) return; const ud = model.userData; if(ud.bundleHatK === (k || null)) return; if(ud.bundleHat){ ud.head.remove(ud.bundleHat); ud.bundleHat = null; } ud.bundleHatK = k || null; if(k){ ud.bundleHat = makeBundleHat(k); ud.bundleHat.position.y = .12; ud.bundleHat.scale.setScalar(1.15); ud.head.add(ud.bundleHat); if(ud.hat) ud.hat.visible = false; } }
+function giveBundle(k, from){ if(!BUNDLE_MONS.includes(k)) return false; const first = !prof.bundles.includes(k); if(!prof.owned.includes(k)) prof.owned.push(k); if(first) prof.bundles.push(k); prof.bh = k; addBananas(2500); saveProf(); hudKey = ''; refreshLooks(); try { sendLook(); } catch(e){}
+  sfx.win(); showMsg('You got the ' + MON[k].name.toUpperCase() + ' BUNDLE' + (from ? ' from the owner' : '') + '! The monster + 2,500 bananas + the ' + bundleHatName(k) + '!', 4.5); return true; }
+
+const pxm = { mesh: makePickMon(true), cell: null, path: [], think: 0, chase: false, cool: 0, step: 0, seen: false };
+const RB_ROW = (() => { let r = 0; while(MINE.band(r) < MINE.n - 1) r++; return r; })();
+{ const c = MINE.center(MINE.R - 2, 2); pxm.mesh.position.copy(c); pxm.home = c.clone(); scene.add(pxm.mesh); }
+const pxScare = makePickMon(false); pxScare.visible = false; pxScare.scale.multiplyScalar(.9); camera.add(pxScare); let pxScareT = 0;
+function pxmTick(dt, hd){ const m = pxm.mesh; pxm.cool = Math.max(0, pxm.cool - dt);
+  if(pxScareT > 0){ pxScareT -= dt; pxScare.position.set(rnd(-.04, .04), -1.95 + rnd(-.03, .03), -.75); pxScare.rotation.set(0, Math.PI, rnd(-.08, .08)); if(pxScareT <= 0) pxScare.visible = false; }
+  const playerIn = state.play === 'runner' && !mpRound && inMine(hd) && hd.z < MINE.z0 && Math.floor((MINE.z0 - hd.z) / MINE.cell) >= RB_ROW && !state.form;
+  pxm.think -= dt; if(pxm.think <= 0){ pxm.think = .4; const me = MINE.cellOf(m.position); let want = null;
+    if(playerIn && pxm.cool <= 0){ const pc = MINE.cellOf(hd); const path = MINE.path(me, pc); if(path && path.length <= 8 && path.every(([r]) => r >= RB_ROW)){ want = path; if(!pxm.chase){ pxm.chase = true; tone(1400, .9, 'sawtooth', .22, 200); noise(1, 3500, 300, .4); showMsg('...something is coming...', 1.6); } } }
+    if(!want){ pxm.chase = false; if(!pxm.path.length){ const tr = RB_ROW + Math.floor(Math.random() * (MINE.R - RB_ROW)), tc = Math.floor(Math.random() * MINE.C); pxm.path = MINE.path(me, [tr, tc]) || []; } } else pxm.path = want; }
+  let target = null; if(pxm.chase && MINE.cellOf(m.position).join() === MINE.cellOf(hd).join()) target = new V3(hd.x, 0, hd.z); else { while(pxm.path.length && MINE.center(...pxm.path[0]).distanceTo(new V3(m.position.x, 0, m.position.z)) < .6) pxm.path.shift(); if(pxm.path.length) target = MINE.center(...pxm.path[0]); }
+  const sp = pxm.chase ? 4.0 : 1.4; if(target){ const to = target.clone().sub(new V3(m.position.x, 0, m.position.z)); const d = to.length(); if(d > .01){ m.position.addScaledVector(to.normalize(), Math.min(d, sp * dt)); m.rotation.y = Math.atan2(to.x, to.z); } }
+  pxm.step += dt * (pxm.chase ? 9 : 4); m.position.y = Math.abs(Math.sin(pxm.step)) * .08; (m.userData.legs || []).forEach((l, i) => { l.rotation.x = Math.sin(pxm.step + i * 1.6) * .5; }); if(m.userData.bigPick) m.userData.bigPick.rotation.x = Math.PI / 2 + Math.sin(pxm.step * .5) * (pxm.chase ? .8 : .2);
+  const dist = m.position.distanceTo(new V3(hd.x, 0, hd.z)); if(inMine(hd) && dist < 18 && Math.floor(pxm.step / Math.PI) !== Math.floor((pxm.step - dt * (pxm.chase ? 9 : 4)) / Math.PI)) tone(55, .18, 'sine', Math.max(.02, .3 - dist * .015), 35);
+  if(playerIn && pxm.cool <= 0 && dist < 1.3){ pxm.cool = 6; pxm.chase = false; pxm.path = []; pxScare.visible = true; pxScareT = 1.1; state.flashT = 1.4; noise(1.4, 5000, 100, .7); tone(220, 1.2, 'sawtooth', .35, 40); tone(1800, .6, 'square', .2, 300); hands.forEach(h => buzz(h, 1, 700));
+    const lost = bagCount(); prof.bag = {}; saveProf(); hudKey = ''; heldPiece.forEach((p, i) => { if(p){ p.held = null; heldPiece[i] = null; } }); returnPack();
+    setTimeout(() => { tpTo(MINE.spawn.clone()); m.position.copy(pxm.home); showMsg('THE PICKAXE MONSTER GOT YOU!' + (lost ? ' You dropped all ' + lost + ' ores from your backpack...' : '') + ' Be careful in the rainbow caves!', 4); }, 900); } }
+// ---------- Smasher hammer + Pickaxe Monster: swing to SMASH monkes ----------
+const bigPickHand = hands.map(h => { const g = makeBigPick(); g.rotation.set(-Math.PI / 2, 0, 0); g.position.z = -.15; g.scale.setScalar(.8); g.visible = false; h.aim.add(g); return g; });
+const bigPickDesk = (() => { const g = makeBigPick(); g.scale.setScalar(.6); g.position.set(.35, -.35, -.6); g.rotation.set(-1.1, 0, .2); g.visible = false; camera.add(g); return g; })();
+const smashPrev = [null, null], smashCool = new Map(); let deskSmashT = 0;
+function smashTargets(){ return mpRound ? (state.play === 'monster' ? remoteTargets() : []) : state.play === 'monster' ? bots : state.play === 'sandbox' ? practice : []; }
+function smashAt(p, r, h){ let n = 0; for(const tg of smashTargets()){ if(!tg.alive || tg.held || !tg.mesh) continue; if((smashCool.get(tg) || 0) > performance.now()) continue; const s = tg.mesh.scale.x; const c = tg.mesh.position.clone(); c.y += .8 * s; if(c.distanceTo(p) > r) continue; smashCool.set(tg, performance.now() + 800); bananaBurst(c, true); sfx.pop(); if(h) buzz(h, 1, 120); catchTarget(tg); n++; } if(n) showMsg('SMASH! +' + n, 1); return n; }
+function smashTick(dt){ const f = state.form, on = (f === 'smasher' || f === 'pickaxe') && (state.play === 'monster' || state.play === 'sandbox');
+  hands.forEach((h, i) => { bigPickHand[i].visible = state.mode === 'vr' && f === 'pickaxe' && h.side === 'right'; }); bigPickDesk.visible = state.mode === 'desk' && f === 'pickaxe';
+  if(deskSmashT > 0){ deskSmashT = Math.max(0, deskSmashT - dt); const k = Math.sin((1 - deskSmashT / .3) * Math.PI); bigPickDesk.rotation.set(-1.1 - k * 1.2, 0, .2); }
+  if(!on || state.mode !== 'vr') return;
+  hands.forEach((h, i) => { if(h.side !== 'right') return; let tip = null; if(f === 'pickaxe') tip = bigPickHand[i].localToWorld(new V3(0, .25, 0)); else { const hm = [h.hammer, h.hammerT, h.hammerB].find(x => x && x.visible); if(hm) tip = hm.localToWorld(new V3(0, 0, -.68)); }
+    if(!tip){ smashPrev[i] = null; return; } const prev = smashPrev[i]; smashPrev[i] = tip.clone(); if(!prev) return; const sp = tip.distanceTo(prev) / Math.max(dt, 1e-3); if(sp > 2.2) smashAt(tip, .6, h); }); }
+renderer.domElement.addEventListener('mousedown', () => { if(state.mode !== 'desk' || document.pointerLockElement !== renderer.domElement) return; const f = state.form; if(!(f === 'smasher' || f === 'pickaxe') || !(state.play === 'monster' || state.play === 'sandbox')) return;
+  deskSmashT = .3; const hd = getHead().clone(), dir = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); dir.y = 0; dir.normalize(); smashAt(hd.clone().addScaledVector(dir, 1.3).setY(Math.max(.6, hd.y - .6)), 1.4, null); });
 // ---------- per frame ----------
 let xPrev = false, wasMineEnv = false, minePrevTip = [null, null], mineHitCool = [0, 0];
 function v117Tick(dt, t){ const hd = getHead(); hudKey = hudKey;
   // X button (left controller) = MONKE MENU
   if(state.mode === 'vr'){ const L = hands.find(h => h.side === 'left' && h.gamepad); const x = !!(L && L.gamepad.buttons[4] && L.gamepad.buttons[4].pressed); if(x && !xPrev) toggleMM(); xPrev = x; }
   // the hole in the lobby
-  if(Math.hypot(hd.x - MINE_HOLE.x, hd.z - MINE_HOLE.z) < .85 && hd.y < 2.6 && state.play !== 'monster' && !state.form){ tpTo(MINE.spawn.clone()); tone(400, .6, 'sine', .2, 80); noise(.6, 1500, 200, .25); hands.forEach(h => buzz(h, .9, 250)); showMsg('You jumped into THE MINES! Swing your pickaxe at the glowing ores. The deeper you go, the better they get!', 4); }
+  if(Math.hypot(hd.x - MINE_HOLE.x, hd.z - MINE_HOLE.z) < .85 && hd.y < 2.6 && state.play !== 'monster' && !state.form){ tpTo(MINE.spawn.clone()); tone(400, .6, 'sine', .2, 80); noise(.6, 1500, 200, .25); hands.forEach(h => buzz(h, .9, 250)); showMsg(state.mode === 'vr' ? 'You jumped into THE MINES! Hold GRIP to hold your pickaxe and swing at the glowing ores. Follow the RAILS back out - the caves are a maze!' : 'You jumped into THE MINES! Click to swing your pickaxe at the glowing ores. Follow the RAILS back out - the caves are a maze!', 4.5); }
   for(const p of minePads){ p.cool = Math.max(0, p.cool - dt); if(p.cool <= 0 && Math.hypot(hd.x - p.p.x, hd.z - p.p.z) < .6 && Math.abs(hd.y - 1.4) < 1.4){ p.cool = 2; p.go(); sfx.transform(); } }
   // pickaxe in the mines
-  const mine = inMine(hd) && !state.form, pk = curPick();
-  hands.forEach((h, i) => { for(const k in handPicks[i]) handPicks[i][k].visible = state.mode === 'vr' && mine && h.side === 'right' && k === pk; });
+  const mine = inMine(hd) && !state.form && state.play === 'runner' && !mpRound, pk = curPick();
+  backpackTick(dt, mine); hands.forEach((h, i) => { const on = state.mode === 'vr' && mine && pickHeld[i]; for(const k in handPicks[i]) handPicks[i][k].visible = on && k === pk; if(on && h.items) for(const k in h.items) if(h.items[k]) h.items[k].visible = false; });
   for(const k in deskPicks) deskPicks[k].visible = state.mode === 'desk' && mine && k === pk;
   if(pickSwingT > 0){ pickSwingT = Math.max(0, pickSwingT - dt); } { const sw = pickSwingT > 0 ? Math.sin((1 - pickSwingT / .25) * Math.PI) : 0; for(const k in deskPicks) deskPicks[k].rotation.set(.5 - sw * 1.5, -.1, 0); }
   rainbowMat.color.setHSL((t * .25) % 1, .9, .6); rainbowMat.emissive.copy(rainbowMat.color); oreMats[10].color.setHSL((t * .25 + .5) % 1, .9, .62); oreMats[10].emissive.copy(oreMats[10].color);
-  if(mine && state.mode === 'vr') hands.forEach((h, i) => { mineHitCool[i] = Math.max(0, mineHitCool[i] - dt); if(h.side !== 'right') return; const tip = handPicks[i][pk].localToWorld(PICK_TIP.clone()); const prev = minePrevTip[i]; minePrevTip[i] = tip.clone(); if(!prev || mineHitCool[i] > 0) return; const sp = tip.distanceTo(prev) / Math.max(dt, 1e-3); if(sp < 1.4) return;
+  if(mine && state.mode === 'vr') hands.forEach((h, i) => { mineHitCool[i] = Math.max(0, mineHitCool[i] - dt); if(!pickHeld[i]){ minePrevTip[i] = null; return; } const tip = handPicks[i][pk].localToWorld(PICK_TIP.clone()); const prev = minePrevTip[i]; minePrevTip[i] = tip.clone(); if(!prev || mineHitCool[i] > 0) return; const sp = tip.distanceTo(prev) / Math.max(dt, 1e-3); if(sp < 1.4) return;
     let best = null, bd = 1e9; for(const o of ores){ if(!o.alive || Math.abs(o.p.z - tip.z) > 3) continue; const d = oreCenter(o).distanceTo(tip); if(d < ORE_SIZE[o.s][1] * 1.1 + .16 && d < bd){ bd = d; best = o; } } if(best){ hitOre(best, h); mineHitCool[i] = .22; } });
   for(const o of ores) if(!o.alive){ o.rt -= dt; if(o.rt <= 0){ o.alive = true; o.hp = 1 + o.t; oreMatrix(o); } }
   for(const c of chips) if(c.t > 0){ c.t -= dt; c.v.y -= 9 * dt; c.m.position.addScaledVector(c.v, dt); c.m.rotation.x += dt * 9; if(c.t <= 0) c.m.visible = false; }
@@ -3443,16 +3608,16 @@ function v117Tick(dt, t){ const hd = getHead(); hudKey = hudKey;
   if(bagCount() && state.play === 'runner'){ const pts = state.mode === 'vr' ? hands.filter(h => h.side).map(h => h.grip.getWorldPosition(new V3())) : [rig.position.clone().add(new V3(0, 1, 0))]; if(pts.some(p => sellZone.containsPoint(p))) sellBag(); }
   // the black door in the big backrooms wing
   blackDoorCool = Math.max(0, blackDoorCool - dt); if(!lvRun && blackDoorCool <= 0 && hd.x > BLACK_DOOR.x - 1.1 && Math.abs(hd.z - BLACK_DOOR.z) < .9 && hd.y < 2.8 && !state.form && canTeleportNow()){ blackDoorCool = 3; startLevelBang(); }
-  lvTick(dt, hd); kebabTick(dt); }
+  piecesTick(dt, hd); pxmTick(dt, hd); smashTick(dt); lvTick(dt, hd); kebabTick(dt); }
 // lighting + fog for the mines and Level ! (runs after the normal fog code)
 const _mineFog = new THREE.Color(), _lvFog = new THREE.Color(0x2a0306);
 function v117Env(hd, dt){ const r = Math.min(1, dt * 3);
   if(inMine(hd)){ const k = mineSec(hd.z); _mineFog.setHex(k < 0 ? 0x1a140e : 0x0c0a08).lerp(new THREE.Color(k < 0 ? 0x1a140e : MINE_GLOW[k]), .06); scene.fog.color.lerp(_mineFog, r); scene.background.copy(scene.fog.color); scene.fog.near += (3 - scene.fog.near) * r; scene.fog.far += (30 - scene.fog.far) * r;
     hemi.color.lerp(new THREE.Color(0xffe2b0), r); hemi.groundColor.lerp(new THREE.Color(0x2a2018), r); hemi.intensity += (.9 - hemi.intensity) * r; sun.intensity += (.15 - sun.intensity) * r; wasMineEnv = true; return; }
-  if(inLevelBang(hd)){ scene.fog.color.lerp(_lvFog, r); scene.background.copy(scene.fog.color); scene.fog.near += (2 - scene.fog.near) * r; scene.fog.far += (24 - scene.fog.far) * r; hemi.color.lerp(new THREE.Color(0xff4040), r); const fl = Math.random() < .08 ? .35 : 1; hemi.intensity = (lvRun && lvRun.go ? .75 : 1.0) * fl; sun.intensity += (.1 - sun.intensity) * r; wasMineEnv = true; return; }
+  if(inLevelBang(hd)){ scene.fog.color.lerp(_lvFog, r); scene.background.copy(scene.fog.color); scene.fog.near += (2 - scene.fog.near) * r; scene.fog.far += (24 - scene.fog.far) * r; hemi.color.lerp(new THREE.Color(0xff2020), r); hemi.groundColor.lerp(new THREE.Color(0x200000), r); const fl = Math.random() < .08 ? .3 : 1; hemi.intensity = .6 * fl; sun.intensity += (.1 - sun.intensity) * r; wasMineEnv = true; return; }
   if(wasMineEnv){ wasMineEnv = false; if(!GFX_HIGH){ hemi.intensity = HEMI0; sun.intensity = SUN0; hemi.color.copy(HEMI_BASE.sky); hemi.groundColor.copy(HEMI_BASE.ground); } } }
 function v117WristLine(){ const cap = PACKS[curPack()].cap; return 'LV ' + fmt(prof.level) + ' · ' + fmt(gems) + ' gems' + (inMine(getHead()) || bagCount() ? ' · bag ' + bagCount() + '/' + (cap === Infinity ? '\u221E' : cap) : ''); }
-window.__v117 = { get gems(){ return gems; }, setGems(v){ gems = v; saveGems(); }, addXP, setLevel, buyXP, buyLevel, xpNeed, lvlCost, ores, hitOre, sellBag, bagCount, bagValue, pickTap, packTap, curPick, curPack, toggleMM, get mmOpen(){ return mmOpen; }, set mmTab(v){ mmTab = v; }, mmItems, MINE, MINE_HOLE, ANNEX, LVB, BLACK_DOOR, startLevelBang, get lvRun(){ return lvRun; }, lvMon, kebabStuck, deskMine, inMine, v117Grant, teleportTo, TP_SPOTS };
+window.__v117 = { GR, pourIntoGrinder, grindPiece, inHopper, takeOneOre, giveBundle, bundleHatOn, makeBundleHat, BUNDLE_MONS, pieces, dropPiece, storePiece, pxm, get pxScareT(){ return pxScareT; }, smashAt, makePickMon, RB_ROW, bp, get gems(){ return gems; }, setGems(v){ gems = v; saveGems(); }, addXP, setLevel, buyXP, buyLevel, xpNeed, lvlCost, ores, hitOre, sellBag, bagCount, bagValue, pickTap, packTap, curPick, curPack, toggleMM, get mmOpen(){ return mmOpen; }, set mmTab(v){ mmTab = v; }, mmItems, MINE, MINE_HOLE, ANNEX, LVB, BLACK_DOOR, startLevelBang, get lvRun(){ return lvRun; }, lvMon, kebabStuck, deskMine, inMine, v117Grant, teleportTo, TP_SPOTS };
 
 // ---------- toxic waste traps ----------
 const traps = [];
@@ -3781,7 +3946,7 @@ function playerCount(){ return NET.players.size; }
 function nameOf(id){ const p = NET.players.get(id); return p ? p.name : 'Monke'; }
 function hasBan(){ return !!(prof.owner || prof.banHammer); }
 function banSkinOn(){ return hasBan() && !!prof.banSkin; }
-function myLook(){ return { team: state.team, bcrown: !!(prof.royalBlue && prof.bcrownOn), crown: !!(prof.crown && prof.crownOn !== false), pab: prof.petOn ? petAbs(prof.petOn) : [], rp: state.ripped && (state.ripped[0] || state.ripped[1]) ? state.ripped : null, bd: myBadges(), bh: banSkinOn(), bn: hasBan(), fur: prof.rainbow ? 'rainbow' : prof.fur, suit: prof.suit, hat: !!prof.hat, bob: !!(prof.mommy && prof.bob), fx: prof.furFx || null, glow: !!prof.glow, pet: prof.petOn && prof.pets[prof.petOn] ? prof.petOn : null, hl: infMe() ? null : prof.holdL, hr: infMe() ? null : prof.holdR, form: infMe() ? 'lava' : state.form, disg: state.disguised, tox: isToxic(state.form || 'monke'), sk: skinOf(state.form || 'monke') }; }
+function myLook(){ return { bh: prof.bh || null, team: state.team, bcrown: !!(prof.royalBlue && prof.bcrownOn), crown: !!(prof.crown && prof.crownOn !== false), pab: prof.petOn ? petAbs(prof.petOn) : [], rp: state.ripped && (state.ripped[0] || state.ripped[1]) ? state.ripped : null, bd: myBadges(), bh: banSkinOn(), bn: hasBan(), fur: prof.rainbow ? 'rainbow' : prof.fur, suit: prof.suit, hat: !!prof.hat, bob: !!(prof.mommy && prof.bob), fx: prof.furFx || null, glow: !!prof.glow, pet: prof.petOn && prof.pets[prof.petOn] ? prof.petOn : null, hl: infMe() ? null : prof.holdL, hr: infMe() ? null : prof.holdR, form: infMe() ? 'lava' : state.form, disg: state.disguised, tox: isToxic(state.form || 'monke'), sk: skinOf(state.form || 'monke') }; }
 async function getMic(){
   if(!uiVoice) return null;
   try{ return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
@@ -4069,7 +4234,7 @@ function makeAvatar(id){
     const e = new THREE.Euler().setFromQuaternion(a.q, 'YXZ'); const yawA = e.y;
     root.position.set(a.head.x, a.head.y - 1.5, a.head.z); a.model.rotation.y = yawA + Math.PI;
     a.model.userData.head.rotation.x = -e.x * .6;
-    const ud = a.model.userData; if(ud.hat) ud.hat.visible = kind === 'normal' && !!L.hat; if(ud.bob) ud.bob.visible = kind === 'normal' && !!L.bob; if(ud.crown) ud.crown.visible = !!L.crown && !L.bcrown; if(ud.bcrown) ud.bcrown.visible = !!L.bcrown; teamMark(ud, L.team); const furCol = L.fur === 'rainbow' ? new THREE.Color().setHSL((t * .25) % 1, .8, .55) : null;
+    bundleHatOn(a.model, kind === 'normal' ? L.bh : null); const ud = a.model.userData; if(ud.hat) ud.hat.visible = kind === 'normal' && !!L.hat && !L.bh; if(ud.bob) ud.bob.visible = kind === 'normal' && !!L.bob; if(ud.crown) ud.crown.visible = !!L.crown && !L.bcrown; if(ud.bcrown) ud.bcrown.visible = !!L.bcrown; teamMark(ud, L.team); const furCol = L.fur === 'rainbow' ? new THREE.Color().setHSL((t * .25) % 1, .8, .55) : null;
     const baseFur = typeof L.fur === 'number' ? L.fur : 0x7a4a2b;
     if(sk === 'legacy'){ a.armM.color.set(0xffd86a); a.handM2.color.set(0xfff3c0); }
     else if(sk === 'devil'){ ud.suit && (ud.suit.visible = kind === 'normal' && !!L.suit); a.armM.color.set(0xc0262f); a.handM2.color.set(0x8a1018); }
@@ -4191,7 +4356,7 @@ const adminSign = place(sign('ADMIN · pick a monke, then tap what to give', 2.8
 let giftPage = 0, giftOpen = false, giftTab = 'mon', giftStyle = 'toxic', giftRar = 'c', giftMut = null;
 const giftGroup = new THREE.Group(); giftGroup.visible = false; scene.add(giftGroup);
 { const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.2), new THREE.MeshBasicMaterial({ color: 0x15181e, transparent: true, opacity: .92 })); bg.position.set(0, .1, -.02); bg.raycast = () => {}; giftGroup.add(bg); }
-const GIFT_COS = [['suit', 'SUIT'], ['hat', 'BANANA HAT'], ['mod', 'MOD MENU'], ['nana', 'BANANA'], ['tube', 'TEST TUBE']];
+const GIFT_COS = [['suit', 'SUIT'], ['hat', 'BANANA HAT'], ['mod', 'MOD MENU'], ['nana', 'BANANA'], ['tube', 'TEST TUBE'], ['bundle:biter', 'BITER BUNDLE'], ['bundle:smasher', 'SMASHER BUNDLE'], ['bundle:banana', 'BANANA MON BUNDLE'], ['bundle:mimic', 'MIMIC BUNDLE'], ['bundle:kebab', 'KEBAB BUNDLE'], ['bundle:pickaxe', 'PICKAXE MON BUNDLE']];
 const GIFT_WPN = [['sword', 'DIAMOND SWORD'], ['bomb', 'BANANA BOMB'], ['pistol', 'BANANA PISTOL'], ['rifle', 'BANANA RIFLE'], ['minigun', 'BANANA MINIGUN'], ['tpistol', 'TOXIC PISTOL'], ['banhammer', 'BAN HAMMER'], ['ggun', 'GOLDEN GUN'], ['lsword', 'LEGACY SWORD'], ['lgun', 'LEGACY GUN'], ['dsword', 'DEVIL SWORD'], ['dgun', 'DEVIL GUN'], ['bsmg', 'PEEL SMG'], ['icegun', 'ICE BLASTER'], ['bshotgun', 'BANANA SHOTGUN'], ['bsniper', 'BANANA SNIPER'], ['rocket', 'BANANA ROCKET']];
 function giftList(){ if(giftTab === 'badge') return GIFT_BADGES; if(giftTab === 'pet' && giftRar === 'tag') return Object.entries(TAG_PETS).map(([k, v]) => ['tg:' + k, v]); if(giftTab === 'pet' && giftRar === 'monp') return MON_PET_KEYS.map(k => ['mn:' + k, MON[k].name.toUpperCase()]).concat(genPetsOf('bm:').map(k => [k, GEN_PETS[k][0]])); if(giftTab === 'pet' && giftRar === 'bfp') return genPetsOf('bf:').map(k => [k, GEN_PETS[k][0]]); if(giftTab === 'pet' && giftRar === 'pvp') return genPetsOf('pv:').map(k => [k, GEN_PETS[k][0]]); if(giftTab === 'pet' && giftRar === 'wild') return genPetsOf('wd:').map(k => [k, GEN_PETS[k][0]]); if(giftTab === 'pet' && giftRar === 'br') return [['claude', 'CLAUDE'], ['chest', 'CHEST']].concat(Object.entries(BR_PETS).map(([k, v]) => ['br:' + k, v[0]])); if(giftTab === 'pet') return giftRar === 'c' || giftRar === 'r' || giftRar === 'g' ? FUR_COLORS.map(([n]) => [giftRar + ':' + n, (giftRar === 'r' ? 'GLOWING ' : giftRar === 'g' ? 'GEM ' : '') + n]) : [[giftRar, { epic: 'GALAXY', gold: 'GOLDEN', rainbow: 'RAINBOW', dream: 'CORRUPTED', twisted: 'TWISTED' }[giftRar]]]; if(giftTab === 'mon') return Object.keys(MON).map(k => [k, MON[k].name.toUpperCase()]); if(giftTab === 'skin') return giftStyle === 'legacy' ? [['dream', 'LEGACY DREAM']] : SKIN_KINDS; if(giftTab === 'cos') return GIFT_COS; return GIFT_WPN; }
 const gbtn = (x, y, w, h, label, press, vis) => { const b = addUIButton(0, 0, 0, 0, w, h, label, press, () => giftOpen && (!vis || vis())); scene.remove(b.mesh); giftGroup.add(b.mesh); b.mesh.position.set(x, y, 0); return b; };
@@ -4302,7 +4467,7 @@ function equipItems(){ const out = [];
     if(prof.legacyEscape || prof.legacyDreamOwned){ const on = prof.skins.dream === 'legacy'; out.push({ t: 'LEGACY DREAM', s: on ? 'WEARING - tap for normal' : 'tap to wear', bg: on ? '#c9a227' : '#2a2f39', fg: '#ffffff', go: () => { prof.skins.dream = on ? null : 'legacy'; } }); }
     if(prof.owned.includes('petmon')) for(const id of myPetList()){ const on = prof.skins.petmon === id; out.push({ t: 'PET MON: ' + petShort(id), s: on ? 'PET MONSTER SKIN' : 'tap to use', bg: on ? '#c2408f' : '#3a1f3a', fg: '#ffffff', go: () => { prof.skins.petmon = id; } }); } }
   else if(equipTab === 'cos'){ const T = (on, t, owned, go, col) => owned && out.push({ t, s: on ? 'ON - tap for off' : 'tap to wear', bg: on ? col : '#2a2f39', fg: '#ffffff', go });
-    T(prof.suit, 'SUIT', prof.suitOwned, () => { prof.suit = !prof.suit; }, '#1d2230'); T(prof.hat, 'BANANA HAT', prof.hatOwned, () => { prof.hat = !prof.hat; }, '#b8860b');
+    T(prof.suit, 'SUIT', prof.suitOwned, () => { prof.suit = !prof.suit; }, '#1d2230'); for(const bk of (prof.bundles || [])) T(prof.bh === bk, bundleHatName(bk), true, () => { prof.bh = prof.bh === bk ? null : bk; refreshLooks(); try { sendLook(); } catch(e){} }, '#7a2aa0'); T(prof.hat, 'BANANA HAT', prof.hatOwned, () => { prof.hat = !prof.hat; }, '#b8860b');
     T(prof.mommy && prof.bob, "MOMMY'S BOB", prof.mommy, () => { prof.bob = !prof.bob; }, '#3a2418'); T(prof.crown && prof.crownOn !== false, 'GOLDEN CROWN', prof.crown, () => { prof.crownOn = prof.crownOn === false; }, '#b8860b');
     T(prof.furFx === 'brbtoken', 'BANANA TOKEN FUR', prof.bananaToken, () => { prof.furFx = prof.furFx === 'brbtoken' ? null : 'brbtoken'; prof.rainbow = false; if(skinOf('monke')) prof.skins.monke = null; }, '#b88a00');
     T(prof.royalBlue && prof.bcrownOn, 'DIAMOND CROWN', prof.royalBlue, () => { prof.bcrownOn = !prof.bcrownOn; }, '#1f4ad0'); T(prof.furFx === 'brroyal', 'ROYAL BLUE FUR', prof.royalBlue, () => { prof.furFx = prof.furFx === 'brroyal' ? null : 'brroyal'; prof.rainbow = false; if(skinOf('monke')) prof.skins.monke = null; }, '#1f4ad0');
