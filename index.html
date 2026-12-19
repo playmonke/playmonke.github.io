@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A = monster ability. X (left controller) = MONKE MENU: levels, gems, teleport, mechs, mod menu. Be the Monster (as a monkey): grab your own wrist and PULL to rip your arm off (it grows back!), hold your head with both grips to SACRIFICE yourself for your team (computer: R / K). Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, X = MONKE menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.21 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.22 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · B secret · M mute · Esc mouse</div>
@@ -547,7 +547,7 @@ function makeMonkey({ fur = 0x7a4a2b, face = 0xe8c39e, kind = 'normal', scale = 
   S(hg, .09, faceM, -.45, .02, .04, 1, 1, .4); S(hg, .09, faceM, .45, .02, .04, 1, 1, .4);
   S(hg, .19, faceM, -.11, .05, .27, 1, 1.15, .6); S(hg, .19, faceM, .11, .05, .27, 1, 1.15, .6);
   S(hg, .24, faceM, 0, -.14, .3, 1.15, .8, .75);
-  if(kind !== 'banana' && kind !== 'lava' && kind !== 'kebab' && kind !== 'smasher'){ Cn(hg, .08, .22, furM, 0, .44, -.02, -.3); Cn(hg, .07, .18, furM, -.08, .42, .02, -.2, .4); Cn(hg, .07, .18, furM, .08, .42, .02, -.2, -.4); }
+  if(kind !== 'banana' && kind !== 'lava' && kind !== 'kebab' && kind !== 'smasher'){ ud.tuft = [Cn(hg, .08, .22, furM, 0, .44, -.02, -.3), Cn(hg, .07, .18, furM, -.08, .42, .02, -.2, .4), Cn(hg, .07, .18, furM, .08, .42, .02, -.2, -.4)]; ud.tuft.forEach(p => ud.keepHead.add(p)); }
   S(hg, .022, black, -.045, -.07, .52); S(hg, .022, black, .045, -.07, .52);
   const mouthGeo = new THREE.TorusGeometry(.085, .014, 6, 14, Math.PI);
   if(kind === 'lava'){
@@ -1849,6 +1849,7 @@ function refreshLooks(){
     ud.holdItems.forEach((set, i) => { addExtras(set); const it = i === 0 ? prof.holdL : prof.holdR; for(const k in set) set[k].visible = k === it; }); }
   if(!prof.rainbow) mannequinN.userData.furM.color.set(prof.fur);
   applyFurFx(mannequinN.userData.furM, prof.furFx, prof.glow, prof.fur);
+  if(window.__v123) applyMe(mannequinN, myMe());
   if(!form && !skinOf('monke')){ if(prof.furFx === 'galaxy'){ handMat.color.set(0x3a1670); if(!prof.suit) cuffMat.color.set(0x5a2a9a); } else if(prof.furFx === 'golden'){ handMat.color.set(0xd9a520); if(!prof.suit) cuffMat.color.set(0xffc83a); } }
   { const xs = prof.skins.monke; if(xs === 'glass' || xs === 'master' || xs === 'gem'){ if(!window.__mq) window.__mq = {}; if(!window.__mq[xs]){ const mq = makeMonkey({ scale: .8, shadow: false, toxic: xs }); place(mq, 5.4, .3, -1.4, -Math.PI / 2 - .4); window.__mq[xs] = mq; } [mannequinN, mannequinT, mannequinC, mannequinB, mannequinD, mannequinX].forEach(m => m.visible = false); Object.entries(window.__mq).forEach(([k, m]) => m.visible = k === xs); mannequin = window.__mq[xs]; } else if(window.__mq) Object.values(window.__mq).forEach(m => m.visible = false); }
   refreshMonDisplay();
@@ -3420,6 +3421,8 @@ function mmItems(){ const out = [];
     for(const [k, L] of Object.entries(LEVEL_MON).sort((a, b) => a[1] - b[1])){ const own = prof.owned.includes(k); out.push({ t: MON[k].name.toUpperCase(), s: own ? 'UNLOCKED' : 'LEVEL ' + L, bg: own ? '#2e7d4f' : '#2a2f39', go: () => { if(own){ prof.equipped = k; showMsg(MON[k].name + ' equipped for Be the Monster!', 1.8); } else { sfx.nope(); showMsg('Reach LEVEL ' + L + ' to unlock the ' + MON[k].name + '!', 2); } } }); }
     out.push({ t: 'TELEPORT MENU', s: tpOK() ? 'UNLOCKED' : 'LEVEL 100', bg: tpOK() ? '#2e7d4f' : '#2a2f39', go: () => { mmTab = 'tp'; mmPage = 0; } }); }
   else if(mmTab === 'tp'){ if(!tpOK()) out.push({ t: 'LOCKED', s: 'the teleport menu unlocks at LEVEL 100', bg: '#5a1a1a', go: () => { sfx.nope(); } }); else for(const [n, c, f] of TP_SPOTS()) out.push({ t: n, s: 'tap to teleport', bg: c, go: () => teleportTo(n, f) }); }
+  else if(mmTab === 'me'){ for(const it of meItems()) out.push(it); }
+  else if(mmTab === 'plush'){ for(const it of plushTiles()) out.push(it); }
   else if(mmTab === 'wrist'){ for(const it of wristItems()) out.push(it); }
   else if(mmTab === 'windex'){ for(const it of wristIndexItems()) out.push(it); }
   else if(mmTab === 'mechs'){ for(const it of mechMenuItems()) out.push(it); }
@@ -3431,10 +3434,10 @@ function mmItems(){ const out = [];
   return out; }
 mbtn(-.12, .62, 1.12, .13, () => ['MONKE MENU', state.mode === 'desk' ? 'press X to close · aim + click (or E)' : 'press X again to close · tap a tab', '#7a2aa0', '#ffffff'], () => {});
 mbtn(.6, .62, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => closeMM());
-[['lvl', 'LEVEL + XP'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['mod', 'MOD MENU']].forEach(([k, l], i) => mbtn(-.62 + i * .205, .47, .19, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
+[['me', 'ME (LOOKS)'], ['lvl', 'LEVEL + XP'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['plush', 'PLUSHIES'], ['mod', 'MOD MENU']].forEach(([k, l], i) => mbtn(-.62 + i * .155, .47, .148, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
   mbtn(-.5 + c * .335, .32 - r * .15, .32, .13, () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return ['', '', '#120c1e', '#120c1e']; return [it.t, it.s, it.bg, '#ffffff']; },
-    () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return; it.go(); saveProf(); sfx.click(); }, () => !!mmItems()[mmPage * 16 + i]); }
+    () => { const it = mmItems()[mmPage * 16 + i]; if(!it || it.blank) return; it.go(); saveProf(); sfx.click(); }, () => { const it = mmItems()[mmPage * 16 + i]; return !!it && !it.blank; }); }
 mbtn(-.5, -.45, .3, .1, () => ['< PREV', '', '#2a2f39', '#ffffff'], () => { mmPage = Math.max(0, mmPage - 1); sfx.click(); }, () => mmPage > 0);
 mbtn(.5, -.45, .3, .1, () => ['NEXT >', '', '#2a2f39', '#ffffff'], () => { mmPage++; sfx.click(); }, () => mmItems().length > (mmPage + 1) * 16);
 function closeMM(){ mmOpen = false; mmGroup.visible = false; }
@@ -3718,11 +3721,11 @@ function makeClaw(tier){ const g = new THREE.Group(); const c = MECH_COLS[Math.m
 const mechBody = new THREE.Group(); mechBody.visible = false; rig.add(mechBody); let mechBodyTier = 0;
 const claws = hands.map(h => { const g = new THREE.Group(); g.visible = false; h.grip.add(g); return g; }); let clawTier = 0;
 const deskClaws = [-.3, .3].map(x => { const g = new THREE.Group(); g.position.set(x, -.32, -.55); g.visible = false; camera.add(g); return g; });
-function rebuildMechLook(){ const t = mechTier(); if(t !== mechBodyTier){ mechBodyTier = t; mechBody.clear(); const mb = makeMech(t, true); mb.position.y = -.12; mechBody.add(mb); } const ck = t + '|' + (prof.mini ? prof.mini.l + ',' + prof.mini.r : '') + '|' + (prof.armCos || '') + '|' + hands.map(h => h.side).join(); if(ck !== clawTier){ clawTier = ck; [claws[0], claws[1], deskClaws[0], deskClaws[1]].forEach((g, i) => { g.clear(); g.add(makeMechHand(i < 2 ? (hands[i].side === 'left' ? 'l' : 'r') : (i === 2 ? 'l' : 'r'), t)); }); } }
-function enterMech(){ if(prof.level < 200 && !prof.owner){ sfx.nope(); showMsg('Your MECH unlocks at LEVEL 200! (you are level ' + fmt(prof.level) + ')', 2.6); return; } if(state.play !== 'runner' || mpRound || state.form){ sfx.nope(); showMsg('You can\'t pilot your mech right now!', 1.6); return; }
+function rebuildMechLook(){ const t = mechTier(); const bk = MECH.fromMini && prof.mini ? 'm' + [prof.mini.t, prof.mini.g, prof.mini.l, prof.mini.r].join() : t; if(bk !== mechBodyTier){ mechBodyTier = bk; mechBody.clear(); const mb = MECH.fromMini && prof.mini ? makeMini2({ h: null, t: prof.mini.t, g: prof.mini.g, l: null, r: null }) : makeMech(t, true); if(MECH.fromMini){ mb.scale.setScalar(4.6); mb.position.y = -.05; } else mb.position.y = -.12; mechBody.add(mb); } const ck = t + '|' + (prof.mini ? prof.mini.l + ',' + prof.mini.r : '') + '|' + (prof.armCos || '') + '|' + hands.map(h => h.side).join(); if(ck !== clawTier){ clawTier = ck; [claws[0], claws[1], deskClaws[0], deskClaws[1]].forEach((g, i) => { g.clear(); g.add(makeMechHand(i < 2 ? (hands[i].side === 'left' ? 'l' : 'r') : (i === 2 ? 'l' : 'r'), t)); }); } }
+function enterMech(viaMini){ MECH.fromMini = !!viaMini; if(!viaMini && prof.level < 200 && !prof.owner){ sfx.nope(); showMsg('Your MECH unlocks at LEVEL 200! (you are level ' + fmt(prof.level) + ')', 2.6); return; } if(state.play !== 'runner' || mpRound || state.form){ sfx.nope(); showMsg('You can\'t pilot your mech right now!', 1.6); return; }
   rebuildMechLook(); MECH.on = true; MECH.hp = 3 + prof.mech.core * 2; rig.scale.setScalar(3); mechBody.visible = true; MECH.hidden = []; hands.forEach(h => h.grip.children.forEach(c => { if(!claws.includes(c) && c.visible){ c.visible = false; MECH.hidden.push(c); } }));
-  tone(90, .8, 'sawtooth', .25, 300); noise(.6, 800, 100, .3); hands.forEach(h => buzz(h, 1, 400)); showMsg('MECH ONLINE! You are piloting your mech! Squeeze grip near a monkey to pick it up. X menu > MECHS to get out.', 4); try { sendLook(); } catch(e){} }
-function exitMech(){ if(!MECH.on) return; MECH.on = false; for(let i = 0; i < 2; i++) mechDrop(i); rig.scale.setScalar(1); mechBody.visible = false; MECH.hidden.forEach(c => c.visible = true); MECH.hidden = []; claws.concat(deskClaws).forEach(g => g.visible = false); refreshLooks(); tone(300, .5, 'sawtooth', .2, 60); showMsg('You climbed out of your mech.', 1.8); try { sendLook(); } catch(e){} }
+  tone(90, .8, 'sawtooth', .25, 300); noise(.6, 800, 100, .3); hands.forEach(h => buzz(h, 1, 400)); showMsg(viaMini ? 'YOU ARE ' + miniName2(prof.mini) + '! Squeeze grip near a monkey to pick it up. X menu > MECHS to change back.' : 'MECH ONLINE! You are piloting your mech! Squeeze grip near a monkey to pick it up. X menu > MECHS to get out.', 4); try { sendLook(); } catch(e){} }
+function exitMech(){ if(!MECH.on) return; MECH.on = false; MECH.fromMini = false; for(let i = 0; i < 2; i++) mechDrop(i); rig.scale.setScalar(1); mechBody.visible = false; MECH.hidden.forEach(c => c.visible = true); MECH.hidden = []; claws.concat(deskClaws).forEach(g => g.visible = false); refreshLooks(); tone(300, .5, 'sawtooth', .2, 60); showMsg('You climbed out of your mech.', 1.8); try { sendLook(); } catch(e){} }
 function mechDrop(i){ const H = MECH.held[i]; if(!H) return; MECH.held[i] = null; if(H.remote) relay(H.id, 'mdrop'); else if(H.tg){ H.tg.held = false; H.tg.mesh.position.y = H.y0; } }
 function clawPos(i){ return state.mode === 'vr' ? claws[i].getWorldPosition(new V3()) : deskClaws[i].getWorldPosition(new V3()); }
 // mech dock + helmet + arena pad in the mine entrance hall
@@ -3786,7 +3789,7 @@ renderer.domElement.addEventListener('mousedown', () => { if(state.mode !== 'des
 // desktop: held thing rides in front of you
 function mechDeskHold(){ if(!MECH.on || state.mode !== 'desk') return; const H = MECH.held[1]; if(H && H.tg){ const p = deskClaws[1].getWorldPosition(new V3()); H.tg.mesh.position.copy(p).add(new V3(0, -.6, 0)); } }
 // remote players: show other pilots as big mechs
-function v119Avatar(a, L, yawA, vis){ const on = !!(L && L.mech); if(on && (!a.mechG || a.mechT !== L.mech)){ if(a.mechG) scene.remove(a.mechG); a.mechT = L.mech; a.mechG = makeMech(L.mech); a.mechG.scale.setScalar(3); scene.add(a.mechG); a.clawG = [0, 1].map(() => { const c = makeClaw(L.mech); c.scale.setScalar(3); scene.add(c); return c; }); }
+function v119Avatar(a, L, yawA, vis){ const on = !!(L && L.mech); const mk = on ? L.mech + '|' + (L.mmd ? [L.mmd.h, L.mmd.t, L.mmd.g, L.mmd.l, L.mmd.r].join() : '') : ''; if(on && (!a.mechG || a.mechT !== mk)){ if(a.mechG){ scene.remove(a.mechG); (a.clawG || []).forEach(c => scene.remove(c)); } a.mechT = mk; const md = L.mmd && typeof L.mmd === 'object' ? { h: L.mmd.h | 0, t: L.mmd.t | 0, g: L.mmd.g | 0, l: L.mmd.l | 0, r: L.mmd.r | 0 } : null; a.mechG = md ? makeMini2(md) : makeMech(L.mech); a.mechG.scale.setScalar(md ? 14 : 3); scene.add(a.mechG); a.clawG = [0, 1].map(() => { const c = makeClaw(L.mech); c.scale.setScalar(3); scene.add(c); return c; }); }
   if(a.mechG){ a.mechG.visible = on && vis; a.clawG.forEach(c => c.visible = on && vis); }
   if(!on) return; a.root.visible = false; a.arms.forEach(m => m.visible = false); a.hs.forEach(m => m.visible = false); if(a.pet) a.pet.visible = false;
   a.mechG.position.set(a.head.x, Math.max(0, a.head.y - 4.35), a.head.z); a.mechG.rotation.y = yawA + Math.PI; a.clawG[0].position.copy(a.lh); a.clawG[1].position.copy(a.rh); a.clawG.forEach(c => c.rotation.y = yawA + Math.PI); a.tag.position.y = a.head.y + 1.2; }
@@ -3811,7 +3814,7 @@ const MCAT = (() => { const rng = v117rng(5005); const PRE = ['SCRAP', 'ZAP', 'B
 const mser = id => MCAT[id] || MCAT[0];
 const galaxyMat = toon(0x2a1060, { map: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#1a0838'; g.fillRect(0, 0, w, h); for(let i = 0; i < 160; i++){ g.fillStyle = ['#ffffff', '#b8a0ff', '#7fe8ff', '#ff9ae0'][i % 4]; g.fillRect(Math.random() * w, Math.random() * h, Math.random() < .2 ? 3 : 1.5, Math.random() < .2 ? 3 : 1.5); } }), emissive: 0x2a0a60, emissiveIntensity: .7 });
 const gemMat = new THREE.MeshPhongMaterial({ color: 0x3fffd0, shininess: 120, specular: 0xffffff, emissive: 0x0a5040, transparent: true, opacity: .9 });
-const beamGlowMat = basic(0x5dfcff);
+const beamGlowMat = basic(0x5dfcff); const sapphGlowMat = basic(0xffb020);
 const mmatCache = new Map(); function mmat(c, rar){ const k = c + rar; if(mmatCache.has(k)) return mmatCache.get(k); const m = rar === 'GALAXY' ? galaxyMat : rar === 'GEM' ? gemMat : rar === 'RAINBOW' ? rainbowMat : toon(c, rar === 'LEGENDARY' || rar === 'MYTHIC' || rar === 'EXCLUSIVE' ? { emissive: c, emissiveIntensity: .25 } : {}); mmatCache.set(k, m); return m; }
 function mmBox(g, m, x, y, z, sx, sy, sz){ const o = new THREE.Mesh(G.box, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; }
 function mmSph(g, m, x, y, z, sx, sy, sz){ const o = new THREE.Mesh(G.sph, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; }
@@ -3820,6 +3823,7 @@ function makeArmPart(id, side){ const S = mser(id), g = new THREE.Group(), m = m
   if(st === 'claw' || st === 'pincer'){ mmBox(g, acc, -.015, -.13, 0, .012, .05, .014).rotation.z = .35; mmBox(g, acc, .015, -.13, 0, .012, .05, .014).rotation.z = -.35; }
   else if(st === 'hammer') mmBox(g, acc, 0, -.13, 0, .08, .045, .045);
   else if(st === 'drill'){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.028, .08, .028); c.rotation.x = Math.PI; c.position.y = -.14; g.add(c); }
+  else if(st === 'sapph'){ const c = new THREE.Mesh(G.cyl, toon(0x1f4fd0, { emissive: 0x1f4fd0, emissiveIntensity: .25 })); c.scale.set(.034, .07, .034); c.position.y = -.13; g.add(c); const r = new THREE.Mesh(new THREE.TorusGeometry(.03, .008, 6, 14), toon(0xffc83a, { emissive: 0x6a4a00 })); r.rotation.x = Math.PI / 2; r.position.y = -.12; g.add(r); mmSph(g, sapphGlowMat, 0, -.17, 0, .022, .022, .022); }
   else if(st === 'blaster' || st === 'beam' || st === 'rocket'){ const c = new THREE.Mesh(G.cyl, st === 'beam' ? dk : acc); c.scale.set(.03, .07, .03); c.position.y = -.13; g.add(c); mmSph(g, st === 'beam' ? beamGlowMat : basic(0xff8a2a), 0, -.17, 0, .022, .022, .022); }
   else if(st === 'saw'){ const s = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .008, 10), acc); s.rotation.z = Math.PI / 2; s.position.y = -.14; g.add(s); }
   else if(st === 'banana'){ const b = makeBanana(0xffd23f); b.scale.setScalar(.35); b.position.y = -.14; g.add(b); }
@@ -3829,13 +3833,14 @@ function makeArmPart(id, side){ const S = mser(id), g = new THREE.Group(), m = m
   else if(st === 'spike'){ for(const a of [-.4, 0, .4]){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.012, .05, .012); c.rotation.set(Math.PI, 0, a); c.position.set(a * .03, -.13, 0); g.add(c); } }
   else if(st === 'galaxy' || st === 'gem' || st === 'rainbow'){ const o = new THREE.Mesh(new THREE.OctahedronGeometry(.04, 0), st === 'galaxy' ? galaxyMat : st === 'gem' ? gemMat : rainbowMat); o.position.y = -.14; o.scale.y = 1.4; g.add(o); }
   return g; }
-function makeHeadPart(id){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'), eye = basic(S.excl === 'volt' ? 0x5dfcff : S.rar === 'MYTHIC' ? 0xff2a5a : 0x5dfcff); const hs = S.head;
+function makeHeadPart(id){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'), eye = basic(S.excl === 'sapph' ? 0xffb020 : S.excl === 'volt' ? 0x5dfcff : S.rar === 'MYTHIC' ? 0xff2a5a : 0x5dfcff); const hs = S.head;
   if(hs % 3 === 0) mmBox(g, m, 0, .04, 0, .11, .08, .1); else if(hs % 3 === 1) mmSph(g, m, 0, .045, 0, .065, .055, .06); else { const c = new THREE.Mesh(G.cyl, m); c.scale.set(.055, .08, .055); c.position.y = .04; g.add(c); }
   if(hs < 4) mmBox(g, eye, 0, .05, .052, .08, .018, .01); else { mmSph(g, eye, -.025, .05, .055, .014, .014, .01); mmSph(g, eye, .025, .05, .055, .014, .014, .01); }
   if(hs === 5 || hs === 9){ const a = new THREE.Mesh(G.cyl6, acc); a.scale.set(.006, .05, .006); a.position.set(.03, .1, 0); g.add(a); mmSph(g, basic(0xff2a2a), .03, .125, 0, .01, .01, .01); }
   if(hs === 7) for(const s of [-1, 1]){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.012, .04, .012); c.position.set(s * .04, .1, 0); g.add(c); }
   if(hs === 9){ mmBox(g, beamGlowMat, 0, .05, .056, .09, .012, .008); const bolt = mmBox(g, beamGlowMat, 0, .09, .05, .012, .04, .006); bolt.rotation.z = .5; }
   if(hs === 8) mmBox(g, acc, 0, .09, 0, .12, .012, .11);
+  if(S.excl === 'sapph'){ mmBox(g, sapphGlowMat, -.025, .05, .057, .03, .016, .008); mmBox(g, sapphGlowMat, .025, .05, .057, .03, .016, .008); for(let k = 0; k < 5; k++){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.012, .035, .012); c.position.set(-.04 + k * .02, .1 + (k === 2 ? .01 : 0), 0); g.add(c); } }
   return g; }
 function makeTopPart(id){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'); const ts = S.top;
   if(ts % 2 === 0) mmBox(g, m, 0, .07, 0, .16, .14, .12); else mmSph(g, m, 0, .07, 0, .09, .08, .07);
@@ -3922,11 +3927,12 @@ const twLast = {}; function timeWarn(k, t, dt){ for(const s of [180, 120, 60, 30
 function v119Tick(dt, t){ const hd = getHead(); limbsTick(dt); sacrificeTick(dt); mechTick(dt, hd); mechDeskHold(); miniTick(dt); miniEditTick(dt); huntTick19(dt, hd); if(state.play === 'monster' || state.play === 'btmrun' || mpRound) timeWarn('btm', state.btmTime, dt); }
 // X menu: MECHS tab items
 function mechMenuItems(){ const out = [];
-  out.push({ t: MECH.on ? 'EXIT MECH' : 'YOUR MECH', s: MECH.on ? 'climb out' : prof.level >= 200 || prof.owner ? 'helmet at the MECH DOCK (mine entrance)' : 'unlocks at LEVEL 200', bg: MECH.on ? '#5a1a1a' : '#1f4a8a', go: () => { if(MECH.on) exitMech(); } });
+  if(prof.mini && !MECH.on) out.push({ t: 'TRANSFORM!', s: 'turn into your mini mech (VR: hold it + pull its trigger)', bg: '#ff3b6a', go: () => startTransform(null) });
+  out.push({ t: MECH.on ? (MECH.fromMini ? 'CHANGE BACK' : 'EXIT MECH') : 'YOUR MECH', s: MECH.on ? 'climb out' : prof.level >= 200 || prof.owner ? 'helmet at the MECH DOCK (mine entrance)' : 'unlocks at LEVEL 200', bg: MECH.on ? '#5a1a1a' : '#1f4a8a', go: () => { if(MECH.on) exitMech(); } });
   out.push({ t: 'MECH PARTS', s: 'ARMS ' + prof.mech.arms + ' · LEGS ' + prof.mech.legs + ' · CORE ' + prof.mech.core, bg: '#2a2f39', go: () => {} });
   out.push({ t: 'LET MECHS GRAB ME', s: prof.mechGrab !== false ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.mechGrab !== false ? '#2e7d4f' : '#5a1a1a', go: () => { prof.mechGrab = prof.mechGrab === false; if(prof.mechGrab === false && MECH.grabbedBy) MECH.grabbedBy = null; } });
   out.push({ t: 'STICK WALKING', s: prof.mechStick !== false ? 'ON - left stick walks your mech' : 'OFF - swing your arms', bg: prof.mechStick !== false ? '#2e7d4f' : '#2a2f39', go: () => { prof.mechStick = prof.mechStick === false; } });
-  out.push({ t: 'PLAY MECH HUNT', s: '5 minutes · catch little mechs', bg: '#a24bff', go: startMechHunt }, { t: 'MECH EGG', s: '25,000 gems', bg: '#13897f', go: buyMechEgg }, { t: 'MECH INDEX', s: prof.mown.filter(i => i < 500).length + '/500 · at the mine entrance', bg: '#15181e', go: () => {} });
+  out.push({ t: 'PLAY MECH HUNT', s: '5 minutes · catch little mechs', bg: '#a24bff', go: startMechHunt }, { t: 'MECH EGG', s: '25,000 gems', bg: '#13897f', go: buyMechEgg }, { t: 'MECH INDEX', s: prof.mown.filter(i => i < 500).length + '/500 · robot stand in the LOBBY', bg: '#15181e', go: () => {} });
   out.push({ t: prof.mini ? 'PUT AWAY MINI' : 'NO MINI MECH', s: prof.mini ? miniName2(prof.mini) : 'pick one at the MECH INDEX', bg: '#2a2f39', go: () => { if(prof.mini){ prof.mini = null; refreshMini(); } } });
   if(prof.mini) for(const [k, nm] of [['h', 'HEAD'], ['t', 'TOP'], ['g', 'BOTTOM'], ['l', 'LEFT ARM'], ['r', 'RIGHT ARM']]) out.push({ t: nm + ': ' + mser(prof.mini[k]).name, s: 'tap to swap to your next one', bg: MRAR[mser(prof.mini[k]).rar][1], go: () => { const own = idxOwned(); const i = own.indexOf(prof.mini[k]); prof.mini[k] = own[(i + 1) % own.length]; refreshMini(); } });
   return out; }
@@ -3941,7 +3947,7 @@ const SPECIAL_B = { volt: { name: 'VOLTSTRIKE', mini: 500, arms: 'volt', hat: 'v
 const MON_MINI = { biter: 502, smasher: 503, banana: 504, mimic: 505, kebab: 506, pickaxe: 507 };
 if(!prof.armsOwned) prof.armsOwned = [];
 function giveSpecial(k, from){ const B = SPECIAL_B[k]; if(!B) return false; const first = !prof.bundles.includes(k); if(first) prof.bundles.push(k); if(!prof.armsOwned.includes(B.arms)) prof.armsOwned.push(B.arms); prof.armCos = B.arms; if(B.hat) prof.bh = B.hat; addBananas(2500); saveProf(); hudKey = ''; refreshLooks(); try { sendLook(); } catch(e){}
-  giveMech(B.mini, 'BUNDLE MECH!'); sfx.win(); showMsg('You got the ' + B.name + ' BUNDLE' + (from ? ' from the owner' : '') + '! ' + B.name + ' mini mech + ' + B.name + ' arms that shoot BEAMS' + (B.hat ? ' + the ' + B.name + ' HELMET' : '') + ' + 2,500 bananas!', 5); return true; }
+  giveMech(B.mini, 'BUNDLE MECH!'); sfx.win(); showMsg('You got the ' + B.name + ' BUNDLE' + (from ? ' from the owner' : '') + '! ' + B.name + ' mini mech + ' + B.name + ' arms that shoot BEAMS' + (B.eyes ? ' + LASER EYES (hold B while you are a mech!)' : '') + (B.hat ? ' + the ' + B.name + ' HELMET' : '') + ' + 2,500 bananas!', 5); return true; }
 function v120Grant(what, n, from){ if(what === 'credit'){ const c = Math.round(Number(n) || 0); prof.credit = Math.max(0, prof.credit + c); saveProf(); hudKey = ''; sfx.sell(); showMsg((c >= 0 ? 'You got $' + (c / 100).toFixed(2) + ' of MONKE CREDIT' : 'Removed $' + (-c / 100).toFixed(2) + ' of MONKE CREDIT') + (from ? ' from the owner' : '') + '! Spend it in the X menu > BUNDLES or the BANANA SHOP.', 4); return true; } return false; }
 // ---------- MONKE CREDIT: spend it on bundles + banana packs (tap twice to buy) ----------
 const money = c => '$' + (c / 100).toFixed(2); let buyConfirm = { k: null, t: 0 };
@@ -3950,26 +3956,26 @@ function creditBuy(key, cents, label, give){ if(prof.credit < cents){ sfx.nope()
   buyConfirm = { k: null, t: 0 }; prof.credit -= cents; saveProf(); hudKey = ''; give(); }
 function buyPack(i){ const P = [[99, 300], [499, 1700], [999, 3500], [2999, 10000]][i]; creditBuy('pack' + i, P[0], fmt(P[1]) + ' BANANAS', () => { addBananas(P[1]); sfx.sell(); showMsg('+' + fmt(P[1]) + ' bananas! (' + money(prof.credit) + ' credit left)', 3); }); }
 function bundleTiles(){ const out = [{ t: 'BUNDLES · $9.99 EACH', s: 'MONKE CREDIT: ' + money(prof.credit) + ' · tap a bundle twice to buy', bg: '#a24bff', go: () => {} }];
-  for(const [k, B] of Object.entries(SPECIAL_B)){ const own = prof.bundles.includes(k); out.push({ t: B.name + ' BUNDLE', s: own ? 'OWNED' : 'mini mech + BEAM arms' + (B.hat ? ' + helmet' : '') + ' · $9.99', bg: own ? '#2e7d4f' : B.color, go: () => { if(!own) creditBuy('b:' + k, 999, 'the ' + B.name + ' BUNDLE', () => giveSpecial(k)); } }); }
+  for(const [k, B] of Object.entries(SPECIAL_B)){ const own = prof.bundles.includes(k); out.push({ t: B.name + ' BUNDLE', s: own ? 'OWNED' : 'mini mech + BEAM arms' + (B.eyes ? ' + LASER EYES' : '') + (B.hat ? ' + helmet' : '') + ' · $9.99', bg: own ? '#2e7d4f' : B.color, go: () => { if(!own) creditBuy('b:' + k, 999, 'the ' + B.name + ' BUNDLE', () => giveSpecial(k)); } }); }
   for(const k of ['biter', 'smasher', 'banana', 'mimic', 'kebab', 'pickaxe']){ const own = (prof.bundles || []).includes(k); out.push({ t: MON[k].name.toUpperCase(), s: own ? 'BUNDLE OWNED' : 'monster + mini mech + ' + bundleHatName(k) + ' · $9.99', bg: own ? '#2e7d4f' : MON_BG[k] || '#2a2f39', go: () => { if(!own) creditBuy('b:' + k, 999, 'the ' + MON[k].name.toUpperCase() + ' BUNDLE', () => giveBundle(k)); } }); }
   if(prof.armsOwned.length){ out.push({ t: 'MECH ARMS: ' + (prof.armCos ? prof.armCos.toUpperCase() : 'OFF'), s: 'tap to change your arms cosmetic', bg: '#2a6fdb', go: () => { const o = [null].concat(prof.armsOwned); prof.armCos = o[(o.indexOf(prof.armCos || null) + 1) % o.length]; refreshLooks(); try { sendLook(); } catch(e){} } }); }
   return out; }
 // ---------- mech hands: your mini mech's arms (or your bundle arms) ----------
 function makeMechHand(side, tier){ const g = new THREE.Group(); const base = makeClaw(tier); base.scale.setScalar(.7); g.add(base);
-  if(prof.armCos === 'volt' || prof.armCos === 'rainbow'){ const m = prof.armCos === 'volt' ? new THREE.MeshPhongMaterial({ color: 0x15181e, shininess: 90 }) : rainbowMat; const can = new THREE.Mesh(G.cyl, m); can.scale.set(.05, .14, .05); can.rotation.x = Math.PI / 2; can.position.z = -.06; g.add(can); const tip = new THREE.Mesh(G.sph, prof.armCos === 'volt' ? beamGlowMat : rainbowMat); tip.scale.setScalar(.045); tip.position.z = -.14; g.add(tip); return g; }
+  if(prof.armCos === 'volt' || prof.armCos === 'rainbow' || prof.armCos === 'sapph'){ const m = prof.armCos === 'volt' ? new THREE.MeshPhongMaterial({ color: 0x15181e, shininess: 90 }) : prof.armCos === 'sapph' ? new THREE.MeshPhongMaterial({ color: 0x1f4fd0, shininess: 100, specular: 0xffc83a }) : rainbowMat; const can = new THREE.Mesh(G.cyl, m); can.scale.set(.05, .14, .05); can.rotation.x = Math.PI / 2; can.position.z = -.06; g.add(can); if(prof.armCos === 'sapph'){ const ring = new THREE.Mesh(new THREE.TorusGeometry(.055, .014, 6, 16), toon(0xffc83a, { emissive: 0x6a4a00 })); ring.position.z = -.1; g.add(ring); } const tip = new THREE.Mesh(G.sph, prof.armCos === 'volt' ? beamGlowMat : prof.armCos === 'sapph' ? sapphGlowMat : rainbowMat); tip.scale.setScalar(.045); tip.position.z = -.14; g.add(tip); return g; }
   if(prof.mini){ const a = makeArmPart(prof.mini[side], side === 'l' ? -1 : 1); a.scale.setScalar(1.3); a.rotation.x = -Math.PI / 2; a.position.z = -.04; g.add(a); } return g; }
 // ---------- BEAMS: pilot your mech with VOLTSTRIKE or RAINBOW arms, pull the trigger (computer: F) ----------
 const beams = []; const beamTrig = [false, false];
-function fireBeam19(from, dir){ const col = prof.armCos === 'rainbow' ? new THREE.Color().setHSL(Math.random(), .9, .6) : new THREE.Color(0x5dfcff); const len = 40; const m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, len, 8, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }));
+function fireBeam19(from, dir){ const col = prof.armCos === 'rainbow' ? new THREE.Color().setHSL(Math.random(), .9, .6) : prof.armCos === 'sapph' ? new THREE.Color(0xffc83a) : new THREE.Color(0x5dfcff); const len = 40; const m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, len, 8, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }));
   m.position.copy(from).addScaledVector(dir, len / 2); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir); scene.add(m); beams.push({ m, t: .25 }); tone(1600, .25, 'sawtooth', .12, 300); noise(.2, 6000, 1500, .15);
   // hit bot mechs + other mech pilots along the beam
-  for(let d = 2; d < len; d += 1.5){ const p = from.clone().addScaledVector(dir, d); if(inArena(p) && mechPunchAt(p, 2)) break; for(const tg of practice.concat(bots)){ if(tg.alive && tg.mesh.visible && tg.mesh.position.clone().add(new V3(0, .5, 0)).distanceTo(p) < 1){ bananaBurst(tg.mesh.position.clone().add(new V3(0, .6, 0)), true); tg.alive = false; tg.t = 3; tg.mesh.visible = false; setTimeout(() => { tg.alive = true; tg.mesh.visible = true; }, 3000); } } } }
+  for(let d = 2; d < len; d += 1.5){ const p = from.clone().addScaledVector(dir, d); if(inArena(p) && mechPunchAt(p, prof.armCos === 'sapph' ? 3 : 2)) break; for(const tg of practice.concat(bots)){ if(tg.alive && tg.mesh.visible && tg.mesh.position.clone().add(new V3(0, .5, 0)).distanceTo(p) < 1){ bananaBurst(tg.mesh.position.clone().add(new V3(0, .6, 0)), true); tg.alive = false; tg.t = 3; tg.mesh.visible = false; setTimeout(() => { tg.alive = true; tg.mesh.visible = true; }, 3000); } } } }
 function beamTick(dt){ for(const b of beams.slice()){ b.t -= dt; b.m.material.opacity = Math.max(0, b.t * 3.4); if(b.t <= 0){ scene.remove(b.m); b.m.geometry.dispose(); beams.splice(beams.indexOf(b), 1); } }
-  if(!MECH.on || !(prof.armCos === 'volt' || prof.armCos === 'rainbow') || state.mode !== 'vr') return;
+  if(!MECH.on || !(prof.armCos === 'volt' || prof.armCos === 'rainbow' || prof.armCos === 'sapph') || state.mode !== 'vr') return;
   hands.forEach((h, i) => { const tr = !!(h.gamepad && h.gamepad.buttons[0] && h.gamepad.buttons[0].pressed); if(tr && !beamTrig[i]){ const from = claws[i].getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(h.grip.getWorldQuaternion(new THREE.Quaternion())).normalize(); fireBeam19(from, dir); buzz(h, 1, 120); } beamTrig[i] = tr; }); }
-addEventListener('keydown', e => { if(e.code !== 'KeyF' || e.repeat || state.mode !== 'desk' || !MECH.on || !(prof.armCos === 'volt' || prof.armCos === 'rainbow')) return; const from = deskClaws[1].getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); fireBeam19(from, dir); });
+addEventListener('keydown', e => { if(e.code !== 'KeyF' || e.repeat || state.mode !== 'desk' || !MECH.on || !(prof.armCos === 'volt' || prof.armCos === 'rainbow' || prof.armCos === 'sapph')) return; const from = deskClaws[1].getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); fireBeam19(from, dir); });
 // ---------- your own FULL ARMS in VR (shoulder to hand), with your bundle arms cosmetic ----------
-const myArmMat = toon(0x7a4a2b, { map: furTex }); const voltArmMat = new THREE.MeshPhongMaterial({ color: 0x1a1e26, shininess: 90, specular: 0x5dfcff });
+const myArmMat = toon(0x7a4a2b, { map: furTex }); const sapphArmMat = new THREE.MeshPhongMaterial({ color: 0x1f4fd0, shininess: 100, specular: 0xffc83a }); const voltArmMat = new THREE.MeshPhongMaterial({ color: 0x1a1e26, shininess: 90, specular: 0x5dfcff });
 const myArms = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.045, .038, 1, 10), myArmMat); m.visible = false; m.frustumCulled = false; scene.add(m); const stripe = new THREE.Mesh(new THREE.CylinderGeometry(.047, .04, .6, 10, 1, true), beamGlowMat); stripe.visible = false; m.add(stripe); m.userData.stripe = stripe; return m; });
 function myArmsTick(){ const on = state.mode === 'vr' && !MECH.on; const hd = getHead(); const q = camera.getWorldQuaternion(new THREE.Quaternion()); const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); const yq = new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), e.y); const s = rig.scale.x;
   myArmMat.color.copy(handMat.color); const cos = prof.armCos;
@@ -3977,10 +3983,10 @@ function myArmsTick(){ const on = state.mode === 'vr' && !MECH.on; const hd = ge
     if(!on || si < 0 || !h.grip.visible && st === 0 || st === 1){ arm.visible = false; return; }
     const sh = hd.clone().add(new V3(si ? .19 : -.19, -.3 - (state.mode === 'vr' ? prof.lift : 0), .06).multiplyScalar(s).applyQuaternion(yq)); const hp = h.grip.localToWorld(new V3(0, 0, .05)); const len = sh.distanceTo(hp); if(len < .05 || len > 1.4 * s){ arm.visible = false; return; }
     arm.visible = true; arm.position.copy(sh).add(hp).multiplyScalar(.5); arm.scale.set(s, len, s); arm.quaternion.setFromUnitVectors(new V3(0, 1, 0), hp.clone().sub(sh).normalize());
-    arm.material = st === 2 ? boneM : st === 3 ? fleshM : st === 4 ? robotM : cos === 'rainbow' ? rainbowMat : cos === 'volt' ? voltArmMat : myArmMat; arm.userData.stripe.visible = cos === 'volt' && st === 0; }); }
-function v120ArmCos(a, L, i, arm){ if(!L || !L.ac || (L.rs && L.rs[i])) return; arm.material = L.ac === 'rainbow' ? rainbowMat : voltArmMat; a.hs[i].material = L.ac === 'rainbow' ? rainbowMat : robotM; }
+    arm.material = st === 2 ? boneM : st === 3 ? fleshM : st === 4 ? robotM : cos === 'rainbow' ? rainbowMat : cos === 'volt' ? voltArmMat : cos === 'sapph' ? sapphArmMat : myArmMat; arm.userData.stripe.visible = (cos === 'volt' || cos === 'sapph') && st === 0; arm.userData.stripe.material = cos === 'sapph' ? sapphGlowMat : beamGlowMat; }); }
+function v120ArmCos(a, L, i, arm){ if(!L || !L.ac || (L.rs && L.rs[i])) return; arm.material = L.ac === 'rainbow' ? rainbowMat : L.ac === 'sapph' ? sapphArmMat : voltArmMat; a.hs[i].material = L.ac === 'rainbow' ? rainbowMat : robotM; }
 // ---------- per frame ----------
-function v120Tick(dt, t){ if(MECH.on) rebuildMechLook(); beamTick(dt); myArmsTick(); try { v121Tick(dt); } catch(e){ console.warn(e); } try { v122Tick(dt, t); } catch(e){ console.warn(e); } }
+function v120Tick(dt, t){ if(MECH.on) rebuildMechLook(); beamTick(dt); myArmsTick(); try { v121Tick(dt); } catch(e){ console.warn(e); } try { v122Tick(dt, t); } catch(e){ console.warn(e); } try { v123Tick(dt, t); } catch(e){ console.warn(e); } try { v124Tick(dt, t); } catch(e){ console.warn(e); } }
 function v120StickWalk(){ try { return MECH.on && prof.mechStick !== false; } catch(e){ return false; } }
 function v120LookAc(){ try { return prof.armCos || null; } catch(e){ return null; } }
 window.__v120 = { giveSpecial, creditBuy, buyPack, bundleTiles, fireBeam19, beams, myArms, makeMechHand, v120Grant, SPECIAL_B };
@@ -4145,8 +4151,8 @@ function wristOnArm(){ hands.forEach((h, i) => { const arm = myArms[i], g = myWr
     if(!on) return; const w = h.grip.localToWorld(new V3(0, 0, .06)); const toSh = new V3(0, 1, 0).applyQuaternion(arm.quaternion).multiplyScalar(-1); g.position.copy(w).addScaledVector(toSh, .02); g.quaternion.setFromUnitVectors(new V3(0, 0, 1), toSh); }); }
 // thumbs rest out to the side where you can see them, and bend when you press
 function thumbTick(dt){ for(const h of hands){ const T = h.thumbF, gp = h.gamepad; if(!T || !gp) continue; const b = gp.buttons; const pressed = [3, 4, 5].some(i => b[i] && b[i].pressed) ? 1 : 0, touched = [3, 4, 5].some(i => b[i] && b[i].touched) || Math.hypot(gp.axes[2] || 0, gp.axes[3] || 0) > .25 ? 1 : 0;
-    const want = pressed ? 1 : touched ? .35 : 0; T.v = (T.v || 0) + (want - (T.v || 0)) * Math.min(1, dt * 16); if(!T.moved){ T.moved = true; T.k1.position.set(T.sx * .07, .02, -.03); }
-    T.k1.rotation.set(-.2 - T.v * .5, T.sx * (.55 - T.v * .45), T.sx * .15); T.k2.rotation.x = -T.v * 1.1; } }
+    const want = pressed ? 1 : touched ? .4 : 0; T.v = (T.v || 0) + (want - (T.v || 0)) * Math.min(1, dt * 16); if(!T.moved){ T.moved = true; T.k1.position.set(T.sx * .066, .028, -.012); T.k1.scale.set(1.1, 1.1, 1.2); }
+    T.k1.rotation.set(.18 - T.v * .5, -T.sx * (.32 + T.v * .3), -T.sx * .45); T.k2.rotation.x = -.05 - T.v * .7; } }
 // buttons: they push in, light up and buzz when you press them
 function buttonFeedback(b){ b.fbT = .22; const n = new V3(0, 0, 1).applyQuaternion(b.mesh.quaternion); b.mesh.position.addScaledVector(n, -.014); b.fbN = n; if(b.mesh.material && b.mesh.material.color) b.mesh.material.color.setScalar(.62);
   let best = null, bd = .4; for(const h of hands){ if(!h.side) continue; const d = h.grip.getWorldPosition(new V3()).distanceTo(b.mesh.getWorldPosition(new V3())); if(d < bd){ bd = d; best = h; } } if(best) buzz(best, 1, 70); tone(1100, .05, 'square', .07); }
@@ -4163,6 +4169,238 @@ function wristPreviewTick(dt, t){ const show = mmOpen && (mmTab === 'wrist' || m
 function wrMatTick(t){ ledMat.color.setHSL((t * .5) % 1, 1, .55); moodMat.color.setHSL(.55 + Math.sin(t * .4) * .3, .8, .5); holoMat.opacity = .35 + Math.sin(t * 4) * .15; neonMat.color.setHSL(.85 + Math.sin(t) * .08, 1, .55); }
 function v122Tick(dt, t){ liftTick(); wristOnArm(); thumbTick(dt); buttonFbTick(dt); wristPreviewTick(dt, t); wrMatTick(t); }
 window.__v122 = { liftTick, buttonFeedback, wrPrev, cuffs };
+
+// ---------- v1.22 MONKE ME: pick your fur, face, eyes + hair, and see yourself in the X menu ----------
+const ME_FACE = [['CREAM', 0xe8c39e], ['PEACH', 0xf6c9b0], ['TAN', 0xc99a6e], ['COCOA', 0x7a5236], ['PINK', 0xf7b3c8], ['SNOW', 0xf3f1ec]];
+const ME_EYES = ['CLASSIC', 'SPARKLY', 'DOT', 'HAPPY', 'SLEEPY', 'ANIME', 'LASHES', 'STARRY'];
+const ME_ECOL = [['BROWN', 0x5a3518], ['BLUE', 0x2f7fe0], ['GREEN', 0x2fa84f], ['PURPLE', 0x8e4cd9], ['PINK', 0xff5aa8], ['GOLD', 0xe0a800], ['RED', 0xd02a2a], ['TEAL', 0x13a2a0]];
+const ME_HAIR = ['CLASSIC', 'NONE', 'SPIKY', 'MOHAWK', 'BUN', 'CURLY', 'SWOOP', 'PIGTAILS', 'BOW'];
+const ME_HCOL = [['LIKE FUR', -1], ['BLACK', 0x1e1a18], ['BROWN', 0x5a3518], ['BLONDE', 0xf2cf63], ['GINGER', 0xd9622a], ['PINK', 0xff7ac8], ['BLUE', 0x3f7fd9], ['GREEN', 0x4caf50], ['PURPLE', 0x8e5cd9], ['WHITE', 0xf2f2f2]];
+if(!prof.me || typeof prof.me !== 'object') prof.me = { f: 0, e: 0, ec: 0, h: 0, hc: 0 };
+const meClamp = me => { const c = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0; return me && typeof me === 'object' ? { f: c(me.f, ME_FACE.length), e: c(me.e, ME_EYES.length), ec: c(me.ec, ME_ECOL.length), h: c(me.h, ME_HAIR.length), hc: c(me.hc, ME_HCOL.length) } : null; };
+function myMe(){ return meClamp(prof.me); }
+// build the face + hair pieces onto a monkey model (only plain monkes)
+function applyMe(model, meIn){ const ud = model && model.userData; if(!ud || !ud.head || ud.kind !== 'normal') return; const me = meClamp(meIn) || { f: 0, e: 0, ec: 0, h: 0, hc: 0 };
+  const key = me.f + '.' + me.e + '.' + me.ec + '.' + me.h + '.' + me.hc; if(ud.meKey === key) return; ud.meKey = key;
+  if(ud.meG){ ud.head.remove(ud.meG); ud.meG.traverse(o => { if(o.geometry && o.geometry !== SG && o.geometry !== G.cone) o.geometry.dispose(); }); } const g = new THREE.Group(); ud.meG = g; ud.head.add(g);
+  if(ud.faceM && ud.faceM.color && !ud.faceKeep) ud.faceM.color.set(ME_FACE[me.f][1]);
+  const S = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const s = new THREE.Mesh(SG, m); s.position.set(x, y, z); s.scale.set(r * sx, r * sy, r * sz); g.add(s); return s; };
+  const blk = basic(0x1b1b1b), wht = toon(0xffffff), shn = basic(0xffffff), iris = toon(ME_ECOL[me.ec][1]);
+  // eyes
+  const eyes = (ud.normalEyes || []).slice(0, 6); eyes.forEach(p => p.visible = me.e === 0);
+  for(const sx of [-1, 1]){ const x = sx * .13;
+    if(me.e === 1){ S(.095, wht, x, .06, .35); S(.06, iris, x, .055, .41, 1, 1.1, .5); S(.032, blk, x, .055, .44, 1, 1.1, .5); S(.02, shn, x + .025, .085, .46); S(.01, shn, x - .02, .03, .46); }
+    else if(me.e === 2){ S(.038, blk, x, .06, .4, 1, 1.15, .6); S(.009, shn, x + .012, .075, .43); }
+    else if(me.e === 3 || me.e === 4){ const a = new THREE.Mesh(new THREE.TorusGeometry(.055, .013, 6, 14, Math.PI), blk); a.position.set(x, me.e === 3 ? .04 : .07, .4); if(me.e === 4) a.rotation.z = Math.PI; a.rotation.x = -.25; g.add(a); if(me.e === 4){ const lid = new THREE.Mesh(new THREE.TorusGeometry(.05, .008, 5, 10, Math.PI), blk); lid.position.set(x, .045, .405); lid.rotation.set(-.25, 0, Math.PI); g.add(lid); } }
+    else if(me.e === 5){ S(.085, wht, x, .06, .35, .9, 1.25, 1); S(.055, iris, x, .05, .41, .85, 1.35, .45); S(.03, blk, x, .045, .435, .85, 1.35, .45); S(.022, shn, x + .02, .1, .45); S(.012, shn, x - .02, .02, .45); }
+    else if(me.e === 6){ S(.08, wht, x, .06, .35); S(.045, iris, x, .06, .415, 1, 1, .5); S(.025, blk, x, .06, .44, 1, 1, .5); S(.012, shn, x + .018, .08, .45);
+      for(let k = 0; k < 3; k++){ const l = new THREE.Mesh(G.cone, blk); l.scale.set(.012, .05, .012); l.position.set(x + sx * (.03 + k * .03), .13 - k * .012, .38); l.rotation.z = -sx * (.3 + k * .35); g.add(l); } }
+    else if(me.e === 7){ S(.08, wht, x, .06, .35); const st = new THREE.Mesh(new THREE.ConeGeometry(.05, .02, 5), iris); st.rotation.x = Math.PI / 2; st.position.set(x, .06, .425); g.add(st); S(.012, shn, x + .02, .085, .45); } }
+  // hair
+  if(ud.tuft) ud.tuft.forEach(p => p.visible = me.h === 0);
+  const hm = ME_HCOL[me.hc][1] < 0 ? ud.furM : toon(ME_HCOL[me.hc][1]);
+  const cone = (r, l, x, y, z, rx = 0, rz = 0) => { const c = new THREE.Mesh(G.cone, hm); c.scale.set(r, l, r); c.position.set(x, y, z); c.rotation.set(rx, 0, rz); g.add(c); return c; };
+  const spike = (n, r, l) => { n.normalize(); const c = new THREE.Mesh(G.cone, hm); c.scale.set(r, l, r); c.position.copy(n).multiplyScalar(.36 + l * .42); c.quaternion.setFromUnitVectors(new V3(0, 1, 0), n); g.add(c); };
+  if(me.h === 2){ spike(new V3(0, 1, 0), .09, .3); for(let k = 0; k < 7; k++){ const a = k / 7 * Math.PI * 2; spike(new V3(Math.cos(a) * .6, .85, Math.sin(a) * .6 - .15), .08, .26); } for(let k = 0; k < 6; k++){ const a = k / 6 * Math.PI * 2 + .5; spike(new V3(Math.cos(a), .35, Math.sin(a) - .3), .07, .2); } }
+  else if(me.h === 3){ for(let k = 0; k < 7; k++){ const a = -.5 + k * .38; spike(new V3(0, Math.cos(a), Math.sin(-a) * 1.0 + .05), .065, .3 - Math.abs(k - 2) * .025); } }
+  else if(me.h === 4){ S(.4, hm, 0, .08, -.03, 1.04, .92, 1.04).position.y = .1; S(.15, hm, 0, .5, -.06); const tie = new THREE.Mesh(new THREE.TorusGeometry(.1, .025, 6, 16), toon(0xff5aa8)); tie.rotation.x = Math.PI / 2; tie.position.set(0, .42, -.06); g.add(tie); }
+  else if(me.h === 5){ for(let k = 0; k < 22; k++){ const a = k * 2.39996, yy = 1 - (k / 22) * .9, rr = Math.sqrt(Math.max(0, 1 - yy * yy)); const n = new V3(Math.cos(a) * rr, yy, Math.sin(a) * rr); if(n.z > .45 && n.y < .55) continue; S(.1, hm, n.x * .43, n.y * .43 + .04, n.z * .43); } }
+  else if(me.h === 6){ S(.4, hm, 0, .12, -.02, 1.05, .78, 1.05); const sw = S(.2, hm, -.1, .3, .25, 1.4, .55, .8); sw.rotation.z = .5; }
+  else if(me.h === 7){ S(.4, hm, 0, .1, -.02, 1.04, .85, 1.04); for(const sx of [-1, 1]){ S(.13, hm, sx * .4, .12, -.12, .9, 1.3, .9); cone(.07, .2, sx * .48, -.05, -.12, 0, sx * .4).rotation.x = Math.PI; const t = new THREE.Mesh(new THREE.TorusGeometry(.06, .02, 6, 12), toon(0xffd23f)); t.position.set(sx * .4, .26, -.12); t.rotation.x = Math.PI / 2; g.add(t); } }
+  else if(me.h === 8){ const bm = ME_HCOL[me.hc][1] < 0 ? toon(0xff5aa8) : hm; for(const sx of [-1, 1]){ const w = new THREE.Mesh(G.cone, bm); w.scale.set(.09, .16, .09); w.rotation.z = sx * Math.PI / 2; w.position.set(.22 + sx * .09, .36, .08); g.add(w); } const k = new THREE.Mesh(SG, bm); k.scale.setScalar(.05); k.position.set(.22, .36, .08); g.add(k); ud.tuft && ud.tuft.forEach(p => p.visible = true); }
+}
+// ---- the ME tab ----
+const meCycle = (k, n) => { prof.me = myMe(); prof.me[k] = (prof.me[k] + 1) % n; saveProf(); refreshLooks(); };
+function meFurIdx(){ const i = FUR_COLORS.findIndex(c => c[1] === prof.fur); return prof.rainbow ? -1 : i; }
+function meItems(){ const me = myMe(), B = { blank: true, t: '', s: '', bg: '#120c1e', go: () => {} }, out = [];
+  const fi = meFurIdx(); const row = (a, b) => out.push(B, B, a, b);
+  row({ t: 'FUR: ' + (fi < 0 ? (prof.rainbow ? 'RAINBOW' : 'SPECIAL') : FUR_COLORS[fi][0]), s: 'tap for next color', bg: '#' + ((fi < 0 ? 0x7a4a2b : FUR_COLORS[fi][1]) >>> 0).toString(16).padStart(6, '0'), go: () => { const n = FUR_COLORS[(meFurIdx() + 1) % FUR_COLORS.length]; prof.fur = n[1]; prof.rainbow = false; prof.furFx = null; if(skinOf('monke')) prof.skins.monke = null; refreshLooks(); } },
+      { t: 'FACE: ' + ME_FACE[me.f][0], s: 'tap for next', bg: '#8a5a3a', go: () => meCycle('f', ME_FACE.length) });
+  row({ t: 'EYES: ' + ME_EYES[me.e], s: (me.e + 1) + '/' + ME_EYES.length + ' · tap for next', bg: '#2a4f8a', go: () => meCycle('e', ME_EYES.length) },
+      { t: 'EYE COLOR: ' + ME_ECOL[me.ec][0], s: 'tap for next', bg: '#' + ME_ECOL[me.ec][1].toString(16).padStart(6, '0'), go: () => meCycle('ec', ME_ECOL.length) });
+  row({ t: 'HAIR: ' + ME_HAIR[me.h], s: (me.h + 1) + '/' + ME_HAIR.length + ' · tap for next', bg: '#6a2a8a', go: () => meCycle('h', ME_HAIR.length) },
+      { t: 'HAIR COLOR: ' + ME_HCOL[me.hc][0], s: 'tap for next', bg: ME_HCOL[me.hc][1] < 0 ? '#5a3a24' : '#' + ME_HCOL[me.hc][1].toString(16).padStart(6, '0'), go: () => meCycle('hc', ME_HCOL.length) });
+  row({ t: 'SURPRISE ME!', s: 'random look', bg: '#c2408f', go: () => { const r = n => Math.floor(Math.random() * n); prof.me = { f: r(ME_FACE.length), e: r(ME_EYES.length), ec: r(ME_ECOL.length), h: r(ME_HAIR.length), hc: r(ME_HCOL.length) }; const c = FUR_COLORS[r(FUR_COLORS.length)]; prof.fur = c[1]; prof.rainbow = false; prof.furFx = null; if(skinOf('monke')) prof.skins.monke = null; refreshLooks(); } },
+      { t: 'RESET', s: 'back to classic monke', bg: '#2a2f39', go: () => { prof.me = { f: 0, e: 0, ec: 0, h: 0, hc: 0 }; prof.fur = 0x7a4a2b; prof.rainbow = false; prof.furFx = null; refreshLooks(); } });
+  return out; }
+// live preview of you, on the left side of the menu
+let mePrev = null, mePrevFur = null; const mePrevG = new THREE.Group(); mePrevG.position.set(-.34, -.4, .1); mmGroup.add(mePrevG);
+const meLabel = sign('THIS IS YOU!', .4, .07, '#120c1e', '#ffd23f', 40); meLabel.position.set(-.34, -.45, .01); mmGroup.add(meLabel);
+function mePrevTick(dt, t){ const on = mmOpen && mmTab === 'me'; mePrevG.visible = on; meLabel.visible = on; if(!on) return;
+  if(!mePrev){ mePrev = makeMonkey({ scale: .27, shadow: false }); mePrevG.add(mePrev); }
+  const ud = mePrev.userData; if(prof.rainbow) ud.furM.color.setHSL((t * .25) % 1, .8, .55); else if(mePrevFur !== prof.fur){ mePrevFur = prof.fur; ud.furM.color.set(prof.fur); }
+  applyMe(mePrev, myMe()); mePrev.rotation.y = Math.sin(t * .6) * .7; }
+function v123Tick(dt, t){ mePrevTick(dt, t); }
+window.__v123 = { applyMe, meItems, myMe, ME_HAIR, ME_EYES, setTab: k => { mmTab = k; mmPage = 0; }, setMe: m => { prof.me = m; refreshLooks(); } };
+applyMe(mannequinN, myMe());
+
+// ===================== v1.22: TRANSFORM INTO YOUR MINI MECH, SAPPHIRE SOVEREIGN (laser eyes), PLUSHIES, MECH INDEX ROBOT STAND =====================
+// ---------- SAPPHIRE SOVEREIGN bundle mech: blue + gold, LASER EYES (hold B) + gold hand beams ----------
+MCAT.push({ id: 508, name: 'SAPPHIRE SOVEREIGN', rar: 'EXCLUSIVE', col: 0x1f4fd0, acc: 0xffc83a, head: 0, top: 4, leg: 0, arm: 'sapph', excl: 'sapph' });
+SPECIAL_B.sapph = { name: 'SAPPHIRE SOVEREIGN', mini: 508, arms: 'sapph', hat: null, color: '#1f4fd0', eyes: true };
+const hasLaserEyes = () => MECH.on && (prof.armCos === 'sapph' || (MECH.fromMini && prof.mini && prof.mini.h === 508));
+const LE = { on: false, t: 0, hit: 0, beams: [] };
+for(let i = 0; i < 2; i++){ const m = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; m.frustumCulled = false; scene.add(m); const core = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1, 6, 1, true), basic(0xfff4c0)); m.add(core); LE.beams.push(m); }
+function laserEyesFrom(head, q, sc){ const f = new V3(0, 0, -1).applyQuaternion(q).normalize(), r = new V3(1, 0, 0).applyQuaternion(q).normalize(); const tgt = head.clone().addScaledVector(f, 22 * sc); return [-1, 1].map(s => { const p = head.clone().addScaledVector(f, .4 * sc).addScaledVector(r, s * .2 * sc).add(new V3(0, -.26 * sc, 0)); return { p, d: tgt.clone().sub(p).normalize() }; }); }
+function drawBeam(m, p, d, len, t){ m.visible = true; m.position.copy(p).addScaledVector(d, len / 2); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), d); m.scale.set(1 + Math.sin(t * 40) * .25, len, 1 + Math.sin(t * 40) * .25); }
+function laserTick(dt, t){ const vr = state.mode === 'vr'; const R = hands.find(h => h.side === 'right'); const want = hasLaserEyes() && (vr ? !!(R && R.gamepad && R.gamepad.buttons[5] && R.gamepad.buttons[5].pressed) : !!keysDown19.KeyL);
+  if(want && !LE.on) showMsg('LASER EYES!', .8); LE.on = want; if(!LE.on){ LE.beams.forEach(b => b.visible = false); return; }
+  const hd = getHead(), q = camera.getWorldQuaternion(new THREE.Quaternion()), len = 45; const E = laserEyesFrom(hd, q, rig.scale.x); E.forEach((e, i) => drawBeam(LE.beams[i], e.p, e.d, len, t));
+  LE.hit -= dt; if(LE.hit <= 0){ LE.hit = .25; tone(900 + Math.random() * 200, .2, 'sawtooth', .07, 500); if(R) buzz(R, .5, 60); const from = E[0].p.clone().lerp(E[1].p, .5), dir = E[0].d;
+    for(let d = 2; d < len; d += 1.5){ const p = from.clone().addScaledVector(dir, d); if(inArena(p) && mechPunchAt(p, 2)){ chipBurst(p, 6); break; } for(const tg of practice.concat(bots)){ if(tg.alive && tg.mesh.visible && tg.mesh.position.clone().add(new V3(0, .5, 0)).distanceTo(p) < 1){ bananaBurst(tg.mesh.position.clone().add(new V3(0, .6, 0)), true); tg.alive = false; tg.mesh.visible = false; setTimeout(() => { tg.alive = true; tg.mesh.visible = true; }, 3000); } } } } }
+const keysDown19 = {}; addEventListener('keydown', e => { keysDown19[e.code] = true; }); addEventListener('keyup', e => { keysDown19[e.code] = false; });
+// ---------- TRANSFORM: hold your mini mech + pull the trigger on that hand -> cutscene -> you ARE that mech ----------
+const TF = { on: false, t: 0, origin: null, parts: [], fx: [], boomed: false, flash: null, label: null };
+{ const fl = new THREE.Mesh(new THREE.SphereGeometry(.4, 16, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false })); fl.renderOrder = 999; fl.visible = false; camera.add(fl); TF.flash = fl; }
+const trigPrev24 = [false, false];
+function startTransform(h){ if(TF.on) return; if(!prof.mini){ sfx.nope(); showMsg('Get a MINI MECH first! (MECH HUNT or a MECH EGG)', 2.4); return; } if(MECH.on || state.play !== 'runner' || mpRound || state.form){ sfx.nope(); showMsg('You can\'t transform right now!', 1.6); return; }
+  try { closeMM(); } catch(e){} if(miniGrab.hand) releaseMini(); TF.on = true; TF.t = 0; TF.boomed = false; TF.origin = rig.position.clone(); TF.hand = h; const md = prof.mini; const S = mser(md.t); const acc = new THREE.Color(S.acc);
+  const mk = { h: () => makeHeadPart(md.h), t: () => makeTopPart(md.t), g: () => makeLegPart(md.g), l: () => makeArmPart(md.l, -1), r: () => makeArmPart(md.r, 1) };
+  Object.keys(mk).forEach((k, i) => { const g = new THREE.Group(); const p = mk[k](); g.add(p); g.scale.setScalar(6); scene.add(g); TF.parts.push({ g, a: i / 5 * Math.PI * 2, y: .6 + i * .45, spin: (Math.random() - .5) * 8 }); });
+  const add = m => { scene.add(m); TF.fx.push(m); return m; };
+  const pil = add(new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 16, 24, 1, true), new THREE.MeshBasicMaterial({ color: acc, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))); pil.userData.k = 'pillar';
+  for(let i = 0; i < 3; i++){ const r = add(new THREE.Mesh(new THREE.TorusGeometry(1.8 - i * .3, .05, 6, 40), new THREE.MeshBasicMaterial({ color: i === 1 ? 0xffffff : acc, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }))); r.rotation.x = Math.PI / 2; r.userData.k = 'ring'; r.userData.i = i; }
+  const wave = add(new THREE.Mesh(new THREE.RingGeometry(.5, .8, 40), new THREE.MeshBasicMaterial({ color: acc, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))); wave.rotation.x = -Math.PI / 2; wave.userData.k = 'wave';
+  const head = getHead(), f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize(); const lab = add(sign('TRANSFORM!', 1.6, .4, '#15181e', '#' + acc.getHexString(), 110, S.name)); lab.position.copy(head).addScaledVector(f, 2.2).add(new V3(0, .5, 0)); lab.lookAt(head); lab.userData.k = 'label';
+  if(miniMesh) miniMesh.visible = false; tone(110, 2.6, 'sawtooth', .18, 880); noise(2.4, 300, 3000, .12); showMsg('TRANSFORMING INTO ' + S.name + '!', 2.6); }
+function transformTick(dt, t){ // VR: hold your mini (grip) + top trigger on THAT hand
+  if(state.mode === 'vr' && miniGrab.hand && !TF.on) hands.forEach((h, i) => { const tr = !!(h.gamepad && h.gamepad.buttons[0] && h.gamepad.buttons[0].pressed); if(tr && !trigPrev24[i] && h === miniGrab.hand) startTransform(h); trigPrev24[i] = tr; }); else trigPrev24[0] = trigPrev24[1] = false;
+  if(miniMesh && !miniGrab.hand) miniMesh.visible = !TF.on && !(MECH.on && MECH.fromMini);
+  if(!TF.on) return; TF.t += dt; const T = TF.t, o = TF.origin; vel.set(0, 0, 0); if(!TF.boomed) rig.position.copy(o);
+  const cl = Math.min(1, T / 2.5), rad = 3.2 * (1 - cl * cl) + .2, sc = rig.scale.x;
+  TF.parts.forEach(P => { P.a += dt * (1.5 + T * 3.5); P.g.position.set(o.x + Math.cos(P.a) * rad * sc, o.y + (P.y + Math.sin(T * 3 + P.a) * .3) * (1 - cl * .4) * sc, o.z + Math.sin(P.a) * rad * sc); P.g.rotation.set(T * P.spin, T * P.spin * .7, 0); P.g.visible = T < 2.65; });
+  TF.fx.forEach(m => { const k = m.userData.k; m.position.x = o.x; m.position.z = o.z;
+    if(k === 'pillar'){ m.position.y = o.y + 8; m.material.opacity = T < 2.6 ? Math.min(.35, T * .2) * (.8 + Math.sin(T * 30) * .2) : Math.max(0, .35 - (T - 2.6) * .6); m.scale.set(1 - cl * .4, 1, 1 - cl * .4); }
+    else if(k === 'ring'){ m.position.y = o.y + ((T * 1.4 + m.userData.i * .9) % 3.2); m.rotation.z = T * (2 + m.userData.i); m.material.opacity = T < 2.6 ? .9 : Math.max(0, .9 - (T - 2.6) * 2); }
+    else if(k === 'wave'){ m.position.y = o.y + .05; if(T > 2.7){ const s = 1 + (T - 2.7) * 14; m.scale.set(s, s, 1); m.material.opacity = Math.max(0, .9 - (T - 2.7) * 1.2); } }
+    else if(k === 'label'){ m.visible = T < 2.6; m.scale.setScalar(1 + Math.sin(T * 12) * .04); } });
+  if(Math.floor(T * 5) !== Math.floor((T - dt) * 5) && T < 2.6){ chipBurst(o.clone().add(new V3((Math.random() - .5) * 2, 1 + Math.random() * 2, (Math.random() - .5) * 2)), 4); hands.forEach(h => buzz(h, Math.min(1, .2 + T * .3), 80)); }
+  TF.flash.visible = T > 2.3; TF.flash.material.opacity = T < 2.75 ? Math.min(1, (T - 2.3) * 2.5) : Math.max(0, 1 - (T - 2.75) * 1.6);
+  if(T >= 2.75 && !TF.boomed){ TF.boomed = true; TF.parts.forEach(P => scene.remove(P.g)); TF.parts = []; enterMech(true); noise(.8, 2400, 60, .35); tone(60, 1, 'square', .25, 40); hands.forEach(h => buzz(h, 1, 500)); for(let i = 0; i < 8; i++) setTimeout(() => chipBurst(o.clone().add(new V3((Math.random() - .5) * 6, 1 + Math.random() * 6, (Math.random() - .5) * 6)), 6), i * 60); }
+  if(T > 3.6){ TF.on = false; TF.flash.visible = false; TF.fx.forEach(m => { scene.remove(m); if(m.geometry) m.geometry.dispose(); }); TF.fx = []; } }
+addEventListener('keydown', e => { if(e.code !== 'KeyU' || e.repeat || state.mode !== 'desk' || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return; if(MECH.on && MECH.fromMini) exitMech(); else startTransform(null); });
+// ---------- PLUSHIES: a floppy plush of ANY pet (or a monke, or a mech) that follows you, copies you, and you can throw ----------
+const PLUSH_MECH = { 'mech:volt': 500, 'mech:sapph': 508, 'mech:rbmech': 501 };
+let PLUSH_IDS = null; function plushIds(){ if(PLUSH_IDS) return PLUSH_IDS; const L = ['monke', 'mech:volt', 'mech:sapph', 'mech:rbmech', 'c:PINK', 'c:BLUE', 'epic', 'gold', 'rainbow', 'dream', 'claude', 'chest'];
+  try { Object.keys(GEN_PETS).forEach(k => L.push(k)); } catch(e){} try { Object.keys(TAG_PETS).forEach(k => L.push('tg:' + k)); } catch(e){} try { Object.keys(BR_PETS).forEach(k => L.push('br:' + k)); } catch(e){} try { MON_PET_KEYS.forEach(k => L.push('mn:' + k)); } catch(e){}
+  PLUSH_IDS = L; return L; }
+function plushName(id){ if(id === 'monke') return 'MONKE'; if(PLUSH_MECH[id] != null) return mser(PLUSH_MECH[id]).name; try { return petName(id).replace(/ pet$/i, '').toUpperCase(); } catch(e){ return 'PLUSH'; } }
+if(!Array.isArray(prof.plush)) prof.plush = []; if(prof.plushOn === undefined) prof.plushOn = null;
+const plushCache = new Map();
+function makePlush(id){ const g = new THREE.Group(); let head = null; try { head = id === 'monke' ? (() => { const m = makeMonkey({ scale: 1, shadow: false }); return m.userData.head; })() : PLUSH_MECH[id] != null ? makeHeadPart(PLUSH_MECH[id]) : makePetHead(id); } catch(e){ head = null; } if(!head){ head = new THREE.Mesh(SG, toon(0xd9a066)); head.scale.setScalar(.2); }
+  if(head.parent) head.parent.remove(head); head.position.set(0, 0, 0); head.rotation.set(0, 0, 0); const hw = new THREE.Group(); hw.add(head); const box = new THREE.Box3().setFromObject(hw); const sz = box.getSize(new V3()); const k = .19 / Math.max(.001, sz.x, sz.y, sz.z); head.scale.multiplyScalar(k); const c2 = new THREE.Box3().setFromObject(hw).getCenter(new V3()); head.position.sub(c2);
+  let col = 0xd9a066; hw.traverse(o => { if(col === 0xd9a066 && o.isMesh && o.material && o.material.color && !o.material.isMeshBasicMaterial) col = o.material.color.getHex(); }); if(PLUSH_MECH[id] != null) col = mser(PLUSH_MECH[id]).col; if(id === 'monke') col = 0x7a4a2b;
+  const fab = toon(col, { map: furTex }), fab2 = toon(new THREE.Color(col).lerp(new THREE.Color(0xffffff), .45).getHex());
+  const body = new THREE.Mesh(SG, fab); body.scale.set(.085, .095, .075); body.position.y = .12; g.add(body); const belly = new THREE.Mesh(SG, fab2); belly.scale.set(.06, .07, .03); belly.position.set(0, .115, .055); g.add(belly);
+  const stitch = new THREE.Mesh(new THREE.TorusGeometry(.04, .004, 4, 16), basic(0x3a2a1a)); stitch.position.set(0, .115, .086); g.add(stitch);
+  hw.position.set(0, .27, 0); g.add(hw);
+  const limb = (x, y, len, r) => { const p = new THREE.Group(); p.position.set(x, y, 0); const c = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 3, 8), fab); c.position.y = -len / 2 - r * .3; p.add(c); const paw = new THREE.Mesh(SG, fab2); paw.scale.setScalar(r * 1.15); paw.position.y = -len - r * .5; p.add(paw); g.add(p); return { p, a: 0, v: 0, b: 0, bv: 0 }; };
+  const L = { la: limb(-.08, .17, .07, .028), ra: limb(.08, .17, .07, .028), ll: limb(-.045, .06, .05, .032), rl: limb(.045, .06, .05, .032) };
+  const tag = new THREE.Mesh(G.box, basic(0xff5aa8)); tag.scale.set(.03, .02, .004); tag.position.set(.07, .07, .06); g.add(tag);
+  g.userData = { head: hw, limbs: L }; return g; }
+const PL = { mesh: null, id: null, pos: new V3(), vel: new V3(), mode: 'follow', hand: null, spin: new V3(), hop: 0, floorY: 0, deskHeld: false };
+function plushSet(id){ if(PL.mesh){ scene.remove(PL.mesh); PL.mesh = null; } PL.id = id; if(id){ PL.mesh = makePlush(id); PL.mesh.scale.setScalar(1.5); scene.add(PL.mesh); const hd = getHead(); PL.pos.copy(hd).setY(rig.position.y); PL.mode = 'follow'; } }
+function limbSpring(Lm, target, accel, dt, tb = 0){ Lm.v += ((target - Lm.a) * 60 - Lm.v * 7 - accel * 9) * dt; Lm.a += Lm.v * dt; Lm.bv += ((tb - Lm.b) * 50 - Lm.bv * 6) * dt; Lm.b += Lm.bv * dt; }
+function plushPose(mesh, dt, arms, accel, legs, headTilt){ const L = mesh.userData.limbs; limbSpring(L.la, arms[0], accel.y, dt, accel.x * .05); limbSpring(L.ra, arms[1], accel.y, dt, -accel.x * .05); limbSpring(L.ll, legs[0], accel.y * .5, dt); limbSpring(L.rl, legs[1], accel.y * .5, dt);
+  L.la.p.rotation.set(L.la.b, 0, -L.la.a); L.ra.p.rotation.set(L.ra.b, 0, L.ra.a); L.ll.p.rotation.x = L.ll.a; L.rl.p.rotation.x = L.rl.a; const h = mesh.userData.head; h.rotation.z += ((headTilt ? headTilt[0] : 0) - h.rotation.z) * Math.min(1, dt * 8); h.rotation.x += ((headTilt ? headTilt[1] : 0) - h.rotation.x) * Math.min(1, dt * 8); }
+const plVelPrev = new V3(); let plGripPrev = [false, false];
+function plushTick(dt, t){ if((prof.plushOn || null) !== PL.id) plushSet(prof.plushOn && prof.plush.includes(prof.plushOn) ? prof.plushOn : null); const m = PL.mesh; if(!m) return; const hd = getHead(), s = rig.scale.x; const q = camera.getWorldQuaternion(new THREE.Quaternion()); const eul = new THREE.Euler().setFromQuaternion(q, 'YXZ');
+  const fwd = new V3(-Math.sin(eul.y), 0, -Math.cos(eul.y)), right = new V3(Math.cos(eul.y), 0, -Math.sin(eul.y)); const floor = rig.position.y; const prevV = PL.vel.clone();
+  // grab (VR grip) + throw
+  if(state.mode === 'vr') hands.forEach((h, i) => { if(!h.side) return; const g = !!h.gripNow, pr = g && !plGripPrev[i]; plGripPrev[i] = g; const gp = h.grip.getWorldPosition(new V3());
+    if(pr && !PL.hand && !h.held && !miniGrab.hand && gp.distanceTo(PL.pos.clone().add(new V3(0, .2 * m.scale.x, 0))) < .28){ PL.hand = h; PL.mode = 'held'; buzz(h, .5, 50); tone(700, .08, 'sine', .1, 900); }
+    if(PL.hand === h && !g){ PL.hand = null; PL.mode = 'fly'; PL.flyT = 0; const hv = h.handVel ? h.handVel.clone() : new V3(); if(hv.length() > 14) hv.setLength(14); PL.vel.copy(hv); PL.spin.set((Math.random() - .5) * 10, (Math.random() - .5) * 10, (Math.random() - .5) * 10); PL.floorY = floor; if(hv.length() > 3){ tone(500, .15, 'sine', .1, 200); showMsg('WHEEE!', .8); } } });
+  let arms = [.35, .35], legs = [0, 0], tilt = null;
+  if(PL.mode === 'held' && PL.hand){ PL.pos.copy(PL.hand.grip.getWorldPosition(new V3())).add(new V3(0, -.28 * m.scale.x, 0)); m.quaternion.copy(PL.hand.grip.getWorldQuaternion(new THREE.Quaternion())); arms = [1.4, 1.4]; legs = [.5, .5]; PL.vel.set(0, 0, 0); }
+  else if(PL.mode === 'deskHeld'){ PL.pos.copy(hd).addScaledVector(fwd, .7).add(new V3(0, -.45, 0)); m.rotation.set(0, eul.y + Math.PI, 0); arms = [1.2, 1.2]; }
+  else if(PL.mode === 'fly'){ PL.flyT = (PL.flyT || 0) + dt; if(PL.flyT > 6){ PL.mode = 'follow'; PL.flyT = 0; } PL.vel.y -= 9.8 * dt; PL.pos.addScaledVector(PL.vel, dt); m.rotation.x += PL.spin.x * dt; m.rotation.y += PL.spin.y * dt; m.rotation.z += PL.spin.z * dt; arms = [2.4, 2.4]; legs = [.9, -.9];
+    if(inside(PL.pos.clone().add(new V3(0, .15, 0)), .05)){ PL.pos.addScaledVector(PL.vel, -dt * 1.5); PL.vel.x *= -.4; PL.vel.z *= -.4; tone(260, .05, 'sine', .08); }
+    if(PL.pos.y < PL.floorY){ PL.pos.y = PL.floorY; if(Math.abs(PL.vel.y) > 2){ PL.vel.y = -PL.vel.y * .45; PL.vel.x *= .6; PL.vel.z *= .6; PL.spin.multiplyScalar(.5); tone(180, .06, 'sine', .1, 120); } else { PL.mode = 'follow'; PL.vel.set(0, 0, 0); } }
+    if(PL.pos.distanceTo(hd) > 40 || PL.pos.y < floor - 20){ PL.mode = 'follow'; PL.pos.copy(hd).setY(floor); } }
+  if(PL.mode === 'follow'){ let want = hd.clone().addScaledVector(right, -.45 * s).addScaledVector(fwd, .75 * s); want.y = floor; want = safeFollow(want, hd); const d = Math.hypot(want.x - PL.pos.x, want.z - PL.pos.z); if(d > 14) PL.pos.copy(want);
+    const sp = Math.min(d, (1.2 + d * 2.4) * dt); if(d > .08){ const dir = new V3(want.x - PL.pos.x, 0, want.z - PL.pos.z).normalize(); PL.pos.addScaledVector(dir, sp); PL.hop += dt * 11; } else PL.hop = Math.round(PL.hop / Math.PI) * Math.PI + (PL.hop % Math.PI) * .8;
+    PL.pos.y += ((want.y + Math.abs(Math.sin(PL.hop)) * .07 * s) - PL.pos.y) * Math.min(1, dt * 14);
+    // face you + MIRROR you: your left hand up = its right arm up, your head tilt = its head tilt, you jump = it jumps
+    m.rotation.set(0, Math.atan2(hd.x - PL.pos.x, hd.z - PL.pos.z), 0); tilt = [-eul.z, eul.x * .6];
+    if(state.mode === 'vr'){ const up = side => { const h = hands.find(k => k.side === side); if(!h) return .35; const y = h.grip.getWorldPosition(new V3()).y; return Math.max(0, Math.min(2.9, (y - (hd.y - .75 * s)) / (.7 * s) * 2.9)); }; arms = [up('right'), up('left')]; }
+    else arms = d > .1 ? [.4 + Math.sin(PL.hop) * .5, .4 - Math.sin(PL.hop) * .5] : [.35, .35];
+    legs = d > .08 ? [Math.sin(PL.hop) * .6, -Math.sin(PL.hop) * .6] : [0, 0]; if(vel.y > 2 && PL.pos.y < floor + .02){ PL.mode = 'fly'; PL.vel.set(0, 3.2, 0); PL.spin.set(0, 0, 0); PL.floorY = floor; } }
+  m.position.copy(PL.pos); const acc = PL.vel.clone().sub(prevV).divideScalar(Math.max(dt, 1e-3)).multiplyScalar(.02); plushPose(m, Math.min(dt, .05), arms, acc, legs, tilt); }
+addEventListener('keydown', e => { if(e.code !== 'KeyY' || e.repeat || state.mode !== 'desk' || !PL.mesh) return; const hd = getHead(); if(PL.mode === 'deskHeld'){ const d = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); PL.mode = 'fly'; PL.vel.copy(d.multiplyScalar(8)).add(new V3(0, 3, 0)); PL.spin.set(6, 3, 2); PL.floorY = rig.position.y; showMsg('WHEEE!', .8); }
+  else if(PL.pos.distanceTo(hd) < 2.5){ PL.mode = 'deskHeld'; tone(700, .08, 'sine', .1, 900); } });
+// remote players' plushies (simple: follows them, mirrors their hands)
+function v124Avatar(a, L, yawA, vis){ const pid = L && typeof L.pl === 'string' && plushIds().includes(L.pl) ? L.pl : null; if(pid !== a.plId){ if(a.plM) scene.remove(a.plM); a.plM = null; a.plId = pid; if(pid){ a.plM = makePlush(pid); a.plM.scale.setScalar(1.5); scene.add(a.plM); a.plPos = a.head.clone(); } }
+  if(a.plM){ a.plM.visible = vis && !(L && L.mech); const fwd = new V3(-Math.sin(yawA), 0, -Math.cos(yawA)), rt = new V3(Math.cos(yawA), 0, -Math.sin(yawA)); const want = a.head.clone().addScaledVector(rt, -.45).addScaledVector(fwd, .75); want.y = a.head.y - 1.5; if(a.plPos.distanceTo(want) > 8) a.plPos.copy(want); a.plPos.lerp(want, .08); a.plM.position.copy(a.plPos); a.plM.position.y += Math.abs(Math.sin(performance.now() / 120)) * (a.plPos.distanceTo(want) > .15 ? .07 : 0); a.plM.rotation.y = Math.atan2(a.head.x - a.plPos.x, a.head.z - a.plPos.z);
+    const up = p => Math.max(0, Math.min(2.9, (p.y - (a.head.y - .75)) / .7 * 2.9)); plushPose(a.plM, .016, [a.rh ? up(a.rh) : .35, a.lh ? up(a.lh) : .35], new V3(), [0, 0], null); }
+  // laser eyes
+  const le = !!(L && L.le && L.mech) && vis; if(le && !a.leB){ a.leB = LE.beams.map(b => { const c = b.clone(); c.material = b.material; scene.add(c); return c; }); } if(a.leB){ if(!le) a.leB.forEach(b => b.visible = false); else { const E = laserEyesFrom(a.head, a.q, 3); E.forEach((e, i) => drawBeam(a.leB[i], e.p, e.d, 45, performance.now() / 1000)); } } }
+function v124Remove(a){ if(a.plM) scene.remove(a.plM); if(a.leB) a.leB.forEach(b => scene.remove(b)); }
+// X menu PLUSHIES tab
+function plushTiles(){ const out = [{ t: 'PLUSHIES · $4.99 EACH', s: 'MONKE CREDIT: ' + money(prof.credit) + ' · tap one twice to buy', bg: '#ff5aa8', go: () => {} }];
+  out.push({ t: 'MY PLUSH: ' + (prof.plushOn ? plushName(prof.plushOn) : 'NONE'), s: prof.plush.length ? 'tap to switch (' + prof.plush.length + ' owned) · grab + THROW it!' : 'buy one below!', bg: '#8a2a6a', go: () => { if(!prof.plush.length) return; const o = [null].concat(prof.plush); prof.plushOn = o[(o.indexOf(prof.plushOn || null) + 1) % o.length]; try { sendLook(); } catch(e){} } });
+  for(const id of plushIds()){ const own = prof.plush.includes(id); out.push({ pid: id, t: plushName(id) + ' PLUSH', s: own ? (prof.plushOn === id ? 'WITH YOU' : 'OWNED · tap to bring it') : '$4.99', bg: own ? (prof.plushOn === id ? '#2e7d4f' : '#1f5a3a') : '#3a2a4a', go: () => { if(own){ prof.plushOn = id; try { sendLook(); } catch(e){} return; } creditBuy('pl:' + id, 499, 'the ' + plushName(id) + ' PLUSH', () => { prof.plush.push(id); prof.plushOn = id; saveProf(); sfx.win(); showMsg('You got the ' + plushName(id) + ' PLUSH! It follows you and copies you. Grab it and THROW it!' + (state.mode === 'desk' ? ' (computer: press Y to pick up / throw)' : ''), 4); try { sendLook(); } catch(e){} }); } }); }
+  return out; }
+const plPrev = []; for(let i = 0; i < 16; i++){ const g = new THREE.Group(); g.visible = false; mmGroup.add(g); plPrev.push({ g, id: null }); }
+function plushPrevTick(t){ const show = mmOpen && mmTab === 'plush'; const items = show ? mmItems() : []; plPrev.forEach((P, i) => { const it = items[mmPage * 16 + i]; const id = it && it.pid ? it.pid : null; if(!id){ P.g.visible = false; return; } if(P.id !== id){ P.id = id; P.g.clear(); const m = makePlush(id); m.scale.setScalar(.45); P.g.add(m); } const c = i % 4, r = Math.floor(i / 4); P.g.position.set(-.5 + c * .335 - .125, .32 - r * .15 - .06, .03); P.g.rotation.y = Math.sin(t * 1.5 + i) * .6; P.g.visible = true; }); }
+// ---------- MECH INDEX ROBOT STAND (lobby): flip through pages of mechs + parts, filter by rarity, pick + use ----------
+const IX0 = Math.PI / 2; const IXS = { O: new V3(-5.6, 0, -10.2), tab: 'mech', rar: 'ALL', page: 0, sel: null, side: 'both', flip: null, prevKey: '' }; const IXA = .25, SPINE = IXS.O.clone().setY(1.38);
+const ixF = new V3(1, 0, 0), ixR = new V3(0, 0, -1);
+const ixTh = sd => sd < 0 ? IX0 + IXA : IX0 - IXA; const ixTan = sd => { const th = ixTh(sd); return new V3(Math.cos(th), 0, -Math.sin(th)); }; const ixNrm = sd => { const th = ixTh(sd); return new V3(Math.sin(th), 0, Math.cos(th)); };
+const ixPage = sd => SPINE.clone().addScaledVector(ixTan(sd), sd * .44);
+const ixAt = (sd, u, v, n = .014) => ixPage(sd).addScaledVector(ixTan(sd), u).add(new V3(0, v, 0)).addScaledVector(ixNrm(sd), n);
+const IX_TABS = [['mech', 'WHOLE MECHS'], ['h', 'HEADS'], ['t', 'TOPS'], ['g', 'LEGS'], ['arm', 'ARMS']];
+const ixList = () => MCAT.filter(S => IXS.rar === 'ALL' || S.rar === IXS.rar).sort((a, b) => MR_ORDER.indexOf(b.rar) - MR_ORDER.indexOf(a.rar) || a.id - b.id).map(S => S.id);
+const ixPages = () => Math.max(1, Math.ceil(ixList().length / 6));
+{ // the robot stand + the book
+  const dk = M.darkMetal, st = M.steel, glow = basic(0x5dfcff), gold = toon(0xffc83a, { emissive: 0x4a3000 }), cover = new THREE.MeshPhongMaterial({ color: 0x1a2a5a, shininess: 70 }), pg = new THREE.MeshBasicMaterial({ color: 0x0c1226 });
+  const P = (geo, m, p, sx, sy, sz, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.copy(p); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); scene.add(o); return o; };
+  const O = IXS.O; P(new THREE.CylinderGeometry(.55, .62, .12, 28), dk, O.clone().setY(.06), 1, 1, 1); P(new THREE.TorusGeometry(.56, .025, 6, 36), glow, O.clone().setY(.125), 1, 1, 1, Math.PI / 2);
+  P(new THREE.CylinderGeometry(.09, .11, .8, 14), st, O.clone().setY(.52), 1, 1, 1); for(let i = 0; i < 3; i++) P(new THREE.TorusGeometry(.1, .018, 6, 18), dk, O.clone().setY(.3 + i * .2), 1, 1, 1, Math.PI / 2);
+  P(new THREE.SphereGeometry(.13, 14, 10), dk, O.clone().setY(.95), 1, 1, 1);
+  for(const sd of [-1, 1]){ const tip = ixAt(sd, sd * .3, -.4, -.04); const sh = O.clone().setY(.95); const mid = sh.clone().lerp(tip, .5).add(new V3(0, -.06, 0)); for(const [a, b] of [[sh, mid], [mid, tip]]){ const len = a.distanceTo(b); const c = P(new THREE.CylinderGeometry(.035, .035, 1, 10), st, a.clone().lerp(b, .5), 1, len, 1); c.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); } P(new THREE.SphereGeometry(.055, 10, 8), dk, mid, 1, 1, 1); P(new THREE.SphereGeometry(.05, 10, 8), gold, tip, 1, 1, 1); }
+  for(const sd of [-1, 1]){ const c = ixPage(sd).addScaledVector(ixNrm(sd), -.025); P(G.box, cover, c, .9, .8, .03, 0, ixTh(sd)); const pp = new THREE.Mesh(new THREE.PlaneGeometry(.86, .76), pg); pp.position.copy(ixPage(sd).addScaledVector(ixNrm(sd), .002)); pp.rotation.y = ixTh(sd); scene.add(pp);
+    for(const v of [-.4, .4]) P(G.box, glow, ixPage(sd).add(new V3(0, v, 0)).addScaledVector(ixNrm(sd), -.005), .9, .012, .036, 0, ixTh(sd)); }
+  P(new THREE.CylinderGeometry(.035, .035, .82, 10), gold, SPINE, 1, 1, 1);
+  // little robot head on top of the book
+  const rh = SPINE.clone().add(new V3(0, 1.0, 0)).addScaledVector(ixF, .02); P(G.box, st, rh, .3, .2, .2); for(const s of [-1, 1]) P(G.sph, glow, rh.clone().addScaledVector(ixF, .1).addScaledVector(ixR, s * .07), .035, .035, .02); P(G.cyl6, dk, rh.clone().add(new V3(0, .17, 0)), .012, .14, .012); IXS.bulb = P(G.sph, basic(0xff3b3b), rh.clone().add(new V3(0, .26, 0)), .03, .03, .03);
+  P(G.box, dk, SPINE.clone().add(new V3(0, .62, 0)), .06, .5, .06);
+  addBox(O.x - .5, 0, O.z - .5, O.x + .5, .9, O.z + .5, null);
+  // the page that flips
+  const fp = new THREE.Group(); fp.position.copy(SPINE); fp.visible = false; scene.add(fp); const fpm = new THREE.Mesh(new THREE.PlaneGeometry(.86, .76), new THREE.MeshBasicMaterial({ color: 0x1c2a52, side: THREE.DoubleSide })); fpm.position.x = .44; fp.add(fpm); const fpe = new THREE.Mesh(G.box, glow); fpe.scale.set(.86, .01, .01); fpe.position.set(.44, .38, 0); fp.add(fpe); IXS.fp = fp;
+  // 3D preview on the left page
+  const pv = new THREE.Group(); pv.position.copy(ixAt(-1, 0, 0, .22)); scene.add(pv); IXS.pv = pv; const plate = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, .02, 24), glow); plate.position.copy(ixAt(-1, 0, -.2, .2)); scene.add(plate);
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(.16, .05, .4, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x5dfcff, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); cone.position.copy(ixAt(-1, 0, .01, .2)); cone.rotation.x = Math.PI; scene.add(cone); }
+const ixOwned = id => prof.mown.includes(id);
+// header, tabs, rarity filter (facing the room)
+const ixHead = (u, v) => SPINE.clone().addScaledVector(ixF, .14).addScaledVector(ixR, u).add(new V3(0, v, 0));
+{ const p = ixHead(0, .78); addUIButton(p.x, p.y, p.z, IX0, 1.5, .16, () => ['MECH INDEX', prof.mown.filter(i => i < 500).length + ' / 500 found' + (prof.mown.some(i => i >= 500) ? ' + ' + prof.mown.filter(i => i >= 500).length + ' exclusives' : '') + ' · flip the pages!', '#15181e', '#5dfcff'], () => {}); }
+IX_TABS.forEach(([k, l], i) => { const p = ixHead(-.75 + i * .3, .58); addUIButton(p.x, p.y, p.z, IX0, .28, .13, () => [l, '', IXS.tab === k ? '#2a6fdb' : '#2a2f39', '#ffffff'], () => { IXS.tab = k; IXS.sel = null; sfx.click(); }); });
+{ const p = ixHead(.82, .58); addUIButton(p.x, p.y, p.z, IX0, .3, .13, () => ['RARITY: ' + IXS.rar, 'tap to flip', IXS.rar === 'ALL' ? '#2a2f39' : MRAR[IXS.rar][1], '#ffffff'], () => { const o = ['ALL'].concat(MR_ORDER); IXS.rar = o[(o.indexOf(IXS.rar) + 1) % o.length]; IXS.page = 0; IXS.sel = null; ixFlip(1); }); }
+// right page: 6 entries
+for(let i = 0; i < 6; i++){ const c = i % 2, r = Math.floor(i / 2); const p = ixAt(1, -.2 + c * .4, .22 - r * .2); addUIButton(p.x, p.y, p.z, ixTh(1), .37, .17, () => { if(IXS.flip) return ['', '', '#0c1226', '#0c1226']; const id = ixList()[IXS.page * 6 + i]; if(id == null) return ['', '', '#0c1226', '#0c1226']; const S = mser(id), own = ixOwned(id); return own ? [S.name, S.rar + (IXS.sel === id ? ' · PICKED' : ''), IXS.sel === id ? '#2e7d4f' : MRAR[S.rar][1], '#ffffff'] : ['???', S.rar + ' · not found yet', '#1a1d24', MRAR[S.rar][1]]; },
+  () => { const id = ixList()[IXS.page * 6 + i]; if(id == null || IXS.flip) return; if(!ixOwned(id)){ sfx.nope(); showMsg('You haven\'t found that one yet! Play MECH HUNT or hatch MECH EGGS (X menu > MECHS).', 2.6); return; } IXS.sel = id; sfx.click(); }, () => ixList()[IXS.page * 6 + i] != null); }
+{ const a = ixAt(1, -.28, -.34), b = ixAt(1, .28, -.34), c = ixAt(1, 0, -.34);
+  addUIButton(a.x, a.y, a.z, ixTh(1), .22, .07, () => ['< FLIP', '', '#2a2f39', '#ffffff'], () => { if(IXS.page > 0){ IXS.page--; ixFlip(-1); } }, () => IXS.page > 0);
+  addUIButton(b.x, b.y, b.z, ixTh(1), .22, .07, () => ['FLIP >', '', '#2a2f39', '#ffffff'], () => { if(IXS.page < ixPages() - 1){ IXS.page++; ixFlip(1); } }, () => IXS.page < ixPages() - 1);
+  addUIButton(c.x, c.y, c.z, ixTh(1), .28, .07, () => ['page ' + (IXS.page + 1) + ' / ' + ixPages(), '', '#0c1226', '#c8ccd4'], () => {}); }
+// left page: name + USE
+{ const p = ixAt(-1, 0, .3); addUIButton(p.x, p.y, p.z, ixTh(-1), .78, .11, () => { const id = IXS.sel != null ? IXS.sel : prof.mini ? (IXS.tab === 'mech' || IXS.tab === 'arm' ? prof.mini.r : prof.mini[IXS.tab]) : null; if(id == null) return ['PICK ONE', 'tap a mech on the right page', '#15181e', '#ffffff']; const S = mser(id); return [S.name, (IXS.sel == null ? 'YOURS NOW · ' : '') + S.rar, MRAR[S.rar][1], '#ffffff']; }, () => {}); }
+{ const p = ixAt(-1, -.1, -.33); addUIButton(p.x, p.y, p.z, ixTh(-1), .52, .08, () => [IXS.tab === 'mech' ? 'MAKE IT FOLLOW ME' : 'PUT IT ON MY MINI', IXS.sel == null ? 'pick one first' : 'tap!', IXS.sel == null ? '#2a2f39' : '#2e7d4f', '#ffffff'], () => ixUse()); }
+{ const p = ixAt(-1, .3, -.33); addUIButton(p.x, p.y, p.z, ixTh(-1), .2, .08, () => ['ARM: ' + IXS.side.toUpperCase(), 'tap', '#2a6fdb', '#ffffff'], () => { const o = ['both', 'left', 'right']; IXS.side = o[(o.indexOf(IXS.side) + 1) % 3]; sfx.click(); }, () => IXS.tab === 'arm'); }
+function ixUse(){ const id = IXS.sel; if(id == null){ sfx.nope(); showMsg('Tap a mech on the right page first!', 1.6); return; } const S = mser(id);
+  if(IXS.tab === 'mech'){ prof.mini = miniOf(id); showMsg(S.name + ' is your mini mech now!', 2); }
+  else { if(!prof.mini) prof.mini = miniOf(id); if(IXS.tab === 'arm'){ if(IXS.side !== 'right') prof.mini.l = id; if(IXS.side !== 'left') prof.mini.r = id; } else prof.mini[IXS.tab] = id; showMsg('Put ' + S.name + ' ' + ({ h: 'HEAD', t: 'TOP', g: 'LEGS', arm: 'ARMS' })[IXS.tab] + ' on your mini mech!', 2); }
+  saveProf(); refreshMini(); sfx.win(); if(MECH.on && MECH.fromMini) rebuildMechLook(); }
+function ixFlip(dir){ IXS.flip = { t: 0, dir }; noise(.25, 3000, 800, .12); }
+function ixTick(dt, t){ if(IXS.bulb) IXS.bulb.visible = Math.sin(t * 4) > 0; const near = getHead().distanceTo(SPINE) < 14; if(!near){ IXS.pv.visible = false; return; } IXS.pv.visible = true;
+  if(IXS.flip){ IXS.flip.t += dt / .4; const s = Math.min(1, IXS.flip.t); const k = IXS.flip.dir > 0 ? s : 1 - s; IXS.fp.visible = true; IXS.fp.rotation.y = ixTh(1) - k * (Math.PI - 2 * IXA); if(IXS.flip.t >= 1){ IXS.flip = null; IXS.fp.visible = false; } }
+  const id = IXS.sel != null ? IXS.sel : prof.mini ? (IXS.tab === 'mech' || IXS.tab === 'arm' ? prof.mini.r : prof.mini[IXS.tab]) : null; const key = IXS.tab + ':' + id + (IXS.tab === 'mech' && IXS.sel == null && prof.mini ? [prof.mini.h, prof.mini.t, prof.mini.g, prof.mini.l, prof.mini.r].join() : '');
+  if(key !== IXS.prevKey){ IXS.prevKey = key; IXS.pv.clear(); if(id != null){ const m = IXS.tab === 'mech' ? makeMini2(IXS.sel == null && prof.mini ? prof.mini : miniOf(id)) : IXS.tab === 'h' ? makeHeadPart(id) : IXS.tab === 't' ? makeTopPart(id) : IXS.tab === 'g' ? makeLegPart(id) : makeArmPart(id, 1); m.scale.setScalar(IXS.tab === 'mech' ? 1.25 : IXS.tab === 'arm' ? 2.2 : 2.6); if(IXS.tab === 'mech') m.position.y = -.2; else if(IXS.tab === 'arm') m.position.y = .2; else m.position.y = -.08; IXS.pv.add(m); } }
+  IXS.pv.rotation.y = t * .8; }
+function v124Look(){ try { return { mmd: MECH.on && MECH.fromMini && prof.mini ? { h: prof.mini.h, t: prof.mini.t, g: prof.mini.g, l: prof.mini.l, r: prof.mini.r } : null, le: LE.on ? 1 : 0, pl: prof.plushOn || null }; } catch(e){ return {}; } }
+let leSent = false;
+function v124Tick(dt, t){ transformTick(dt, t); laserTick(dt, t); plushTick(dt, t); plushPrevTick(t); ixTick(dt, t); if(LE.on !== leSent){ leSent = LE.on; try { sendLook(); } catch(e){} } }
+window.__v124 = { test: { plush: id => { if(!prof.plush.includes(id)) prof.plush.push(id); prof.plushOn = id; }, special: k => giveSpecial(k), setMini: id => { prof.mini = miniOf(id); refreshMini(); }, prof: () => prof }, startTransform, TF, LE, PL, plushIds, makePlush, plushName, IXS, ixList, ixUse, ixFlip, hasLaserEyes, SPINE };
 
 // ---------- toxic waste traps ----------
 const traps = [];
@@ -4491,7 +4729,7 @@ function playerCount(){ return NET.players.size; }
 function nameOf(id){ const p = NET.players.get(id); return p ? p.name : 'Monke'; }
 function hasBan(){ return !!(prof.owner || prof.banHammer); }
 function banSkinOn(){ return hasBan() && !!prof.banSkin; }
-function myLook(){ return { fb: v121LookFb(), wr: v121LookWr(), ac: v120LookAc(), mech: v119LookMech(), rs: v119LookRs(), bht: prof.bh || null, team: state.team, bcrown: !!(prof.royalBlue && prof.bcrownOn), crown: !!(prof.crown && prof.crownOn !== false), pab: prof.petOn ? petAbs(prof.petOn) : [], rp: state.ripped && (state.ripped[0] || state.ripped[1]) ? state.ripped : null, bd: myBadges(), bh: banSkinOn(), bn: hasBan(), fur: prof.rainbow ? 'rainbow' : prof.fur, suit: prof.suit, hat: !!prof.hat, bob: !!(prof.mommy && prof.bob), fx: prof.furFx || null, glow: !!prof.glow, pet: prof.petOn && prof.pets[prof.petOn] ? prof.petOn : null, hl: infMe() ? null : prof.holdL, hr: infMe() ? null : prof.holdR, form: infMe() ? 'lava' : state.form, disg: state.disguised, tox: isToxic(state.form || 'monke'), sk: skinOf(state.form || 'monke') }; }
+function myLook(){ return { me: window.__v123 ? myMe() : null, ...(window.__v124 ? v124Look() : {}), fb: v121LookFb(), wr: v121LookWr(), ac: v120LookAc(), mech: v119LookMech(), rs: v119LookRs(), bht: prof.bh || null, team: state.team, bcrown: !!(prof.royalBlue && prof.bcrownOn), crown: !!(prof.crown && prof.crownOn !== false), pab: prof.petOn ? petAbs(prof.petOn) : [], rp: state.ripped && (state.ripped[0] || state.ripped[1]) ? state.ripped : null, bd: myBadges(), bh: banSkinOn(), bn: hasBan(), fur: prof.rainbow ? 'rainbow' : prof.fur, suit: prof.suit, hat: !!prof.hat, bob: !!(prof.mommy && prof.bob), fx: prof.furFx || null, glow: !!prof.glow, pet: prof.petOn && prof.pets[prof.petOn] ? prof.petOn : null, hl: infMe() ? null : prof.holdL, hr: infMe() ? null : prof.holdR, form: infMe() ? 'lava' : state.form, disg: state.disguised, tox: isToxic(state.form || 'monke'), sk: skinOf(state.form || 'monke') }; }
 async function getMic(){
   if(!uiVoice) return null;
   try{ return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
@@ -4788,7 +5026,7 @@ function makeAvatar(id){
     if(sk === 'legacy'){ a.armM.color.set(0xffd86a); a.handM2.color.set(0xfff3c0); }
     else if(sk === 'devil'){ ud.suit && (ud.suit.visible = kind === 'normal' && !!L.suit); a.armM.color.set(0xc0262f); a.handM2.color.set(0x8a1018); }
     else if(sk === 'concept' || sk === 'banana'){ ud.suit && (ud.suit.visible = kind === 'normal' && !!L.suit); a.armM.color.set(sk === 'banana' ? 0xffd84a : 0xf6efdf); a.handM2.color.set(sk === 'banana' ? 0xe8b92e : 0xece2cc); }
-    else if(kind === 'normal'){ if(!L.tox) ud.furM.color.set(furCol || baseFur); if(!sk) applyFurFx(ud.furM, L.fx, L.glow, furCol || baseFur); ud.suit.visible = !!L.suit; a.armM.color.set(L.tox ? TOX_FUR : furCol || (L.suit ? 0x1d2230 : baseFur)); a.handM2.color.set(L.tox ? TOX : furCol || darker(baseFur)); }
+    else if(kind === 'normal'){ if(!sk && !L.tox) applyMe(a.model, L.me); if(!L.tox) ud.furM.color.set(furCol || baseFur); if(!sk) applyFurFx(ud.furM, L.fx, L.glow, furCol || baseFur); ud.suit.visible = !!L.suit; a.armM.color.set(L.tox ? TOX_FUR : furCol || (L.suit ? 0x1d2230 : baseFur)); a.handM2.color.set(L.tox ? TOX : furCol || darker(baseFur)); }
     else { a.armM.color.copy(ud.furM.color); a.handM2.color.set(L.tox ? TOX : MON[kind].hand); }
     if(ud.rainbow) ud.rainbow.color.setHSL((t * .3) % 1, .85, .6);
     { const pid = L.pet || null; if(pid !== a.petId){ if(a.pet){ scene.remove(a.pet); a.pet = null; } a.petId = pid; if(pid && validPet(pid)){ a.pet = makePetHead(pid); a.pet.scale.setScalar(1.3); scene.add(a.pet); } }
@@ -4803,11 +5041,11 @@ function makeAvatar(id){
       arm.position.copy(mid); arm.scale.set(1, Math.max(.05, len), 1); const adir = hp.clone().sub(sh).normalize(); arm.quaternion.setFromUnitVectors(new V3(0, 1, 0), adir); v119ArmLook(a, L, i, arm); if((L.rp && L.rp[i]) || (a.rip && a.rip[i] && mpRound)){ a.hs[i].visible = false; arm.visible = false; }
       const hq = new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, -1), adir); for(const k of ['sword', 'skewer', 'hammer', 'hammerB', 'pistol', 'rifle', 'minigun', 'tpistol', 'banhammer', 'ggun', 'lsword', 'lgun', 'dsword', 'dgun']) if(a.hold[i][k]) a.hold[i][k].quaternion.copy(hq);
     }
-    a.tag.position.set(a.head.x, a.head.y + .55, a.head.z); a.tag.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); v119Avatar(a, L, yawA, vis);
+    a.tag.position.set(a.head.x, a.head.y + .55, a.head.z); a.tag.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); v119Avatar(a, L, yawA, vis); try { v124Avatar(a, L, yawA, vis); } catch(e){}
   };
   return a;
 }
-function removeAvatar(a){ if(a.mechG){ scene.remove(a.mechG); a.clawG.forEach(c => scene.remove(c)); } if(a.pet) scene.remove(a.pet); if(a.bubble) scene.remove(a.bubble); scene.remove(a.root); a.arms.forEach(m => scene.remove(m)); a.hs.forEach(m => scene.remove(m)); scene.remove(a.tag); if(a.voice){ try{ a.voice.el.srcObject = null; a.voice.src.disconnect(); }catch(e){} } }
+function removeAvatar(a){ try { v124Remove(a); } catch(e){} if(a.mechG){ scene.remove(a.mechG); a.clawG.forEach(c => scene.remove(c)); } if(a.pet) scene.remove(a.pet); if(a.bubble) scene.remove(a.bubble); scene.remove(a.root); a.arms.forEach(m => scene.remove(m)); a.hs.forEach(m => scene.remove(m)); scene.remove(a.tag); if(a.voice){ try{ a.voice.el.srcObject = null; a.voice.src.disconnect(); }catch(e){} } }
 function remoteTargets(){ return [...avatars.values()].filter(a => a.seen && a.alive && !isMonId(a.id)); }
 
 // ----- voice chat -----
