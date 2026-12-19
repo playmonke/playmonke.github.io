@@ -66,10 +66,10 @@ canvas{display:block}
     <button class="btn" id="vrBtn" disabled>Checking for VR…</button>
     <button class="btn alt" id="deskBtn">💻 Play on computer</button>
   </div>
-  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A or X = monster ability. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, B = Christmas level.</p>
+  <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A = monster ability. X (left controller) = MONKE MENU: levels, gems, teleport, mod menu. Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, X = MONKE menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.16 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.17 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · B secret · M mute · Esc mouse</div>
@@ -106,6 +106,10 @@ function isBananaSkin(k){ return prof.skins[k] === 'banana'; }
 function skinOf(k){ if(k === 'petmon'){ try{ const p = prof.skins.petmon; if(p && validPet(p) && prof.pets[p] > 0) return p; return prof.petOn && prof.pets[prof.petOn] ? prof.petOn : null; }catch(e){ return null; } } return ['toxic', 'concept', 'banana', 'legacy', 'devil', 'xmas', 'gem', 'glass', 'master', 'party'].includes(prof.skins[k]) ? prof.skins[k] : null; }
 const PAPER = 0xf6efdf, INK = 0x1c1c22;
 function saveProf(){ save('monke.profile', prof); }
+function v117Safe(){ try { return v117WristLine(); } catch(e){ return ''; } }
+const LEVEL_MON = { lava: 0, biter: 20, smasher: 40, banana: 60, mimic: 100, kebab: 120 };
+if(typeof prof.level !== 'number') prof.level = 0; if(typeof prof.xp !== 'number') prof.xp = 0;
+if(!prof.v117){ prof.v117 = true; prof.owned = (prof.owned || ['lava']).filter(k => LEVEL_MON[k] === undefined || k === 'lava'); if(!prof.owned.includes('lava')) prof.owned.unshift('lava'); if(LEVEL_MON[prof.equipped] !== undefined && prof.equipped !== 'lava') prof.equipped = 'lava'; saveProf(); }
 const DIFFS = {
   green: { label: 'Green Banana', speed: .7, chasers: ['lava', 'biter', 'water', 'dream'], throwT: 4, mimicSee: 5, chaseRange: 14 },
   ripe: { label: 'Ripe Banana', speed: 1, chasers: ['lava', 'biter', 'mimic', 'banana', 'kebab', 'smasher', 'golden', 'water', 'hacker', 'toxicm', 'dream', 'devil'], throwT: 2.4, mimicSee: 7, chaseRange: 999 },
@@ -261,7 +265,7 @@ addBox(-2.5, 0, -14.6, 2.5, 0.01, -15.1, M.hazard, { solid: false, unit: .6 });
 addBox(-7.5, 0, 0.5, -7, 6, -42, null); addBox(7, 0, 0.5, 7.5, 6, -42, null);
 addBox(-7.01, 0, 0.5, -7, 6, -14.3, M.safeWall, { solid: false, unit: 2 }); addBox(7, 0, 0.5, 7.01, 6, -14.3, M.safeWall, { solid: false, unit: 2 });
 addBox(-7.01, 0, -14.3, -7, 6, -42, M.labWall, { solid: false, unit: 2 }); addBox(7, 0, -14.3, 7.01, 6, -42, M.labWall, { solid: false, unit: 2 });
-addBox(-7.5, 0, -42, -7, 4, -82.5, M.wallpaper, { unit: 2 }); addBox(7, 0, -42, 7.5, 4, -82.5, M.wallpaper, { unit: 2 });
+addBox(-7.5, 0, -42, -7, 4, -82.5, M.wallpaper, { unit: 2 }); addBox(7, 0, -42, 7.5, 4, -46.5, M.wallpaper, { unit: 2 }); addBox(7, 3, -46.5, 7.5, 4, -49.8, M.wallpaper, { unit: 2 }); addBox(7, 0, -49.8, 7.5, 4, -67, M.wallpaper, { unit: 2 }); addBox(7, 3, -67, 7.5, 4, -70, M.wallpaper, { unit: 2 }); addBox(7, 0, -70, 7.5, 4, -82.5, M.wallpaper, { unit: 2 });
 addBox(-7, 0, 0.5, 7, 6, 1, M.safeWall, { unit: 2 });
 addBox(-7, 6, 0.5, 7, 6.3, -42, M.ceiling, { unit: 2 }); addBox(-7, 4, -42, 7, 4.3, -75.5, M.ceilingBR, { unit: 1.5 }); addBox(-7, 3, -75.5, 7, 3.3, -82.5, M.secret);
 addBox(-7, 0, -14.3, -2.5, 6, -14.7, M.steel); addBox(2.5, 0, -14.3, 7, 6, -14.7, M.steel); addBox(-2.5, 4.6, -14.3, 2.5, 6, -14.7, M.steel);
@@ -337,7 +341,7 @@ for(let i = 0; i < 8; i++) deco(G.plane, M.stain, rnd(-6, 6), 3.98, rnd(-43, -75
 for(const [x, z] of [[-1, -47], [5.5, -60], [-5.5, -68], [1.5, -73]]) deco(G.plane, M.black, x, 3.985, z, Math.PI / 2, 0, 0, 1.2, .6, 1);
 for(let z = -46; z > -75; z -= 7) for(const x of [-6.97, 6.97]) { deco(G.box, M.white, x, .35, z, 0, 0, 0, .04, .12, .08); }
 // safe zone: plants, benches, rug
-for(const [x, z] of [[-5.9, -2.5], [6.3, -12.8], [-6.3, -12.8]]){ deco(G.cyl, M.pot, x, .3, z, 0, 0, 0, .3, .6, .3); for(let k = 0; k < 6; k++){ const a = k / 6 * 6.28; deco(G.cone, M.leaf, x + Math.cos(a) * .15, .95, z + Math.sin(a) * .15, Math.cos(a) * .5, 0, -Math.sin(a) * .5, .14, .8, .14); } deco(G.cone, M.leaf, x, 1.15, z, 0, 0, 0, .16, 1, .16); }
+for(const [x, z] of [[-5.9, -2.5], [6.3, -10.8], [-6.3, -12.8]]){ deco(G.cyl, M.pot, x, .3, z, 0, 0, 0, .3, .6, .3); for(let k = 0; k < 6; k++){ const a = k / 6 * 6.28; deco(G.cone, M.leaf, x + Math.cos(a) * .15, .95, z + Math.sin(a) * .15, Math.cos(a) * .5, 0, -Math.sin(a) * .5, .14, .8, .14); } deco(G.cone, M.leaf, x, 1.15, z, 0, 0, 0, .16, 1, .16); }
 for(const [x, z] of [[-4.2, -12.6], [-1.2, -12.6]]){ deco(G.box, M.wood, x, .45, z, 0, 0, 0, 1.8, .1, .5); deco(G.box, M.darkMetal, x - .75, .22, z, 0, 0, 0, .08, .44, .4); deco(G.box, M.darkMetal, x + .75, .22, z, 0, 0, 0, .08, .44, .4); }
 deco(G.cyl, toon(0x3f8f5e), 0, .006, -7.5, 0, 0, 0, 1.8, .01, 1.8);
 // secret room rings
@@ -853,8 +857,8 @@ const DR = { z1: -135.5, z2: -200 };
 M.grass = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#9fe0a0'; g.fillRect(0, 0, w, h); speckle(g, w, h, 5000, ['#8fd391', '#b2ecb0', '#86c98a', '#c4f2c0'], 2); for(let i = 0; i < 26; i++){ g.fillStyle = ['#fff6a8', '#ffc4e6', '#ffffff'][i % 3]; g.beginPath(); g.arc(rnd(0, w), rnd(0, h), 3, 0, 7); g.fill(); } }));
 M.dreamWall = lam(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#cfe6ff'; g.fillRect(0, 0, w, h); for(let y = 0; y < h; y += 64) for(let x = 0; x < w; x += 64){ g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x + 32, y + 32, 14, 0, 7); g.fill(); } }));
 M.path = lam(tileTex('#f4ecff', '#d9c8f2', .02));
-addBox(-25, -1, DR.z1, 25, 0, DR.z2, M.grass, { unit: 4 });
-addBox(-25, 0, -135.5, -1.4, 8, -136, M.dreamWall, { unit: 3 }); addBox(1.4, 0, -135.5, 25, 8, -136, M.dreamWall, { unit: 3 }); addBox(-1.4, 2.8, -135.5, 1.4, 8, -136, M.dreamWall, { unit: 3 });
+addBox(-45, -1, DR.z1, 45, 0, DR.z2, M.grass, { unit: 4 });
+addBox(-45, 0, -135.5, -1.4, 8, -136, M.dreamWall, { unit: 3 }); addBox(1.4, 0, -135.5, 45, 8, -136, M.dreamWall, { unit: 3 }); addBox(-1.4, 2.8, -135.5, 1.4, 8, -136, M.dreamWall, { unit: 3 });
 deco(G.box, M.path, 0, .015, -167, 0, 0, 0, 3, .03, 62);
 const HOUSE_COLS = [0xffc4e0, 0xbff0d8, 0xd8c8ff, 0xbfe2ff, 0xffd8b8, 0xfff2a8];
 [[-12, -148, 1], [12, -152, -1], [-13, -169, 1], [12, -173, -1], [-11, -189, 1], [13, -190, -1]].forEach(([x, z, f], i) => { const w = 6, d = 6, h = 4.2;
@@ -869,10 +873,10 @@ const HOUSE_COLS = [0xffc4e0, 0xbff0d8, 0xd8c8ff, 0xbfe2ff, 0xffd8b8, 0xfff2a8];
   for(const dz of [-1.8, 1.8]) deco(G.plane, basic(0xfff0a0), fx, 2.6, z + dz, 0, ry, 0, 1.0, .9, 1);
   deco(G.plane, basic(0xfff0a0), x, 2.6, z + (z > -170 ? d / 2 + .01 : -d / 2 - .01), 0, 0, 0, 1.2, .9, 1); });
 for(const [x, z] of [[-6, -142], [6, -160], [-7, -180], [7, -184], [-19, -160], [19, -165], [-18, -194], [20, -142]]){ deco(G.cyl, M.wood, x, 1.2, z, 0, 0, 0, .18, 2.4, .18); deco(G.sph, toon([0xffb3d9, 0xb3f0c8, 0xd9c2ff][Math.abs(x | 0) % 3]), x, 3.1, z, 0, 0, 0, 1.4, 1.2, 1.4); addBox(x - .2, 0, z - .2, x + .2, 2.5, z + .2, null); }
-for(let i = 0; i < 9; i++){ const cx = rnd(-22, 22), cy = rnd(13, 22), cz = rnd(-140, -198); for(let k = 0; k < 5; k++) deco(G.sph, basic(0xffffff), cx + rnd(-2, 2), cy + rnd(-.6, .6), cz + rnd(-1.5, 1.5), 0, 0, 0, rnd(1.4, 2.4), rnd(1, 1.6), rnd(1.4, 2.2)); }
+for(let i = 0; i < 9; i++){ const cx = rnd(-42, 42), cy = rnd(13, 22), cz = rnd(-140, -198); for(let k = 0; k < 5; k++) deco(G.sph, basic(0xffffff), cx + rnd(-2, 2), cy + rnd(-.6, .6), cz + rnd(-1.5, 1.5), 0, 0, 0, rnd(1.4, 2.4), rnd(1, 1.6), rnd(1.4, 2.2)); }
 for(const [x, z, r] of [[-5, -158, .3], [7, -178, -.5], [-17, -182, .9]]){ deco(G.box, toon(0xffffff), x, 1.15, z, 0, r, 0, 1.2, 2.3, .12); deco(G.box, toon(0xf2d0ff), x, 1.1, z, 0, r, 0, 1.0, 2.1, .14); }
-for(let x = -24.5; x <= 24.5; x += 1.4){ deco(G.box, toon(0xffffff), x, .45, -199.6, 0, 0, 0, .14, .9, .08); }
-for(let z = -137; z >= -199; z -= 1.4) for(const x of [-24.6, 24.6]) deco(G.box, toon(0xffffff), x, .45, z, 0, 0, 0, .08, .9, .14);
+for(let x = -44.5; x <= 44.5; x += 1.4){ deco(G.box, toon(0xffffff), x, .45, -199.6, 0, 0, 0, .14, .9, .08); }
+for(let z = -137; z >= -199; z -= 1.4) for(const x of [-44.6, 44.6]) deco(G.box, toon(0xffffff), x, .45, z, 0, 0, 0, .08, .9, .14);
 // exit door
 addBox(-1.9, 0, -197.2, -1.5, 3.4, -196.8, toon(0xffffff)); addBox(1.5, 0, -197.2, 1.9, 3.4, -196.8, toon(0xffffff)); addBox(-1.9, 3.0, -197.2, 1.9, 3.4, -196.8, toon(0xffffff));
 const exitDoor = new THREE.Mesh(G.box, new THREE.MeshBasicMaterial({ color: 0x5dff9a })); exitDoor.scale.set(3.0, 3.0, .1); exitDoor.position.set(0, 1.5, -197); scene.add(exitDoor);
@@ -881,11 +885,11 @@ const EXIT_P = new V3(0, 1.3, -196.6);
 // ----- anti-void: thick invisible shell around the map -----
 for(const [z1, z2, top] of [[3, -42, 6], [-42, -75.5, 4], [-75.5, -82.5, 3]]) addBox(-12, top, z1, 12, top + 4, z2, null);
 addBox(-14, 5, -82.5, 14, 9, -115, null);
-addBox(-10, 0, 0.5, -7.4, 10, -82.5, null); addBox(7.4, 0, 0.5, 10, 10, -82.5, null);
+addBox(-10, 0, 0.5, -7.4, 10, -82.5, null); addBox(7.4, 0, 0.5, 10, 10, -42, null); addBox(7.5, 0, -42, 10, 10, -43.5, null); addBox(7.5, 0, -74.5, 10, 10, -82.5, null);
 addBox(-13, -3, -82.5, -10.4, 10, -115, null); addBox(10.4, -3, -82.5, 13, 10, -115, null);
 addBox(-12, -1, 0.9, 12, 10, 4, null);
 addBox(-14, -3, -112.6, -8.4, 10, -136, null); addBox(8.4, -3, -112.6, 14, 10, -136, null); addBox(-12, 4.2, -112.6, 12, 8, -135.6, null); addBox(-12, -4, -112.5, 12, -.9, -135.5, null);
-addBox(-30, -4, -135.6, 30, -.9, -205, null); addBox(-30, 0, -135.6, -24.9, 34, -205, null); addBox(24.9, 0, -135.6, 30, 34, -205, null); addBox(-30, 0, -199.9, 30, 34, -205, null); addBox(-30, 30, -136, 30, 34, -205, null);
+addBox(-50, -4, -135.6, 50, -.9, -205, null); addBox(-50, 0, -135.6, -44.9, 34, -205, null); addBox(44.9, 0, -135.6, 50, 34, -205, null); addBox(-50, 0, -199.9, 50, 34, -205, null); addBox(-50, 30, -136, 50, 34, -205, null);
 addBox(-12, -4, 0.5, 12, -.9, -82.5, null);
 if(GFX_HIGH){
   // soft "baked" shadows where walls and objects meet the floor and ceiling
@@ -1157,9 +1161,9 @@ M.moss = lam(canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#4f7f3a'; g.fillR
 M.waterMM = new THREE.MeshPhongMaterial({ color: 0x3fb8e0, transparent: true, opacity: .55, shininess: 120, specular: 0xffffff, depthWrite: false });
 const MAPS = {
   forest: { name: 'TAG FOREST', x1: 900, x2: 1040, z1: -40, z2: -180, spawn: [970, -48], hz: null, fog: 0x9cc8a0, extract: [[912, -52], [1028, -52], [912, -168], [1028, -168]] },
-  mlab: { name: 'MEGA LAB', x1: 1100, x2: 1172, z1: -40, z2: -112, spawn: [1109, -49], hz: -30, extract: [[1104, -44], [1168, -44], [1104, -108], [1168, -108]] },
-  mback: { name: 'MEGA BACKROOMS', x1: 1220, x2: 1310, z1: -40, z2: -130, spawn: [1229, -49], hz: -60, extract: [[1224, -44], [1306, -44], [1224, -126], [1306, -126]] },
-  mpool: { name: 'MEGA POOL', x1: 1360, x2: 1460, z1: -40, z2: -160, spawn: [1410, -45], hz: -95, extract: [[1364, -44], [1456, -44], [1364, -156], [1456, -156]] }
+  mlab: { name: 'MEGA LAB', x1: 1100, x2: 1190, z1: -40, z2: -150, spawn: [1109, -49], hz: -30, extract: [[1104, -44], [1186, -44], [1104, -146], [1186, -146]] },
+  mback: { name: 'MEGA BACKROOMS', x1: 1220, x2: 1345, z1: -40, z2: -205, spawn: [1229, -49], hz: -60, extract: [[1224, -44], [1341, -44], [1224, -201], [1341, -201]] },
+  mpool: { name: 'MEGA POOL', x1: 1360, x2: 1460, z1: -40, z2: -240, spawn: [1410, -45], hz: -95, extract: [[1364, -44], [1456, -44], [1364, -236], [1456, -236]] }
 };
 function mapAt(p){ for(const [k, m] of Object.entries(MAPS)) if(p.x > m.x1 - 2 && p.x < m.x2 + 2 && p.z < m.z1 + 2 && p.z > m.z2 - 2) return k; return null; }
 function shellMap(m, h, wallMat, floorMat, unit){ addBox(m.x1, -1, m.z1, m.x2, 0, m.z2, floorMat, { unit: unit || 4 });
@@ -1201,8 +1205,8 @@ function gridRooms(m, n, h, wallMat, door){ const cw = (m.x2 - m.x1) / n, cd = (
   place(sign('TAG FOREST', 2.6, .7, '#2f5a26', '#e8ffd8', 110, 'run, climb, tag! grab pets + extract'), m.spawn[0], 3.4, m.spawn[1] + 6.5, Math.PI); }
 
 // ---------- MEGA LAB ----------
-{ const m = MAPS.mlab; shellMap(m, 6, M.labWall, M.labFloor, 2); const R = gridRooms(m, 4, 6, M.labWall, 4.4); m.nodes = R.nodes;
-  for(let i = 0; i < 4; i++) for(let j = 0; j < 4; j++){ const x0 = m.x1 + i * R.cw, z0 = m.z1 - j * R.cd, k = i * 4 + j;
+{ const m = MAPS.mlab; shellMap(m, 6, M.labWall, M.labFloor, 2); const R = gridRooms(m, 5, 6, M.labWall, 4.4); m.nodes = R.nodes;
+  for(let i = 0; i < 5; i++) for(let j = 0; j < 5; j++){ const x0 = m.x1 + i * R.cw, z0 = m.z1 - j * R.cd, k = i * 5 + j;
     const cx = (a, b) => x0 + a * R.cw, cz = b => z0 - b * R.cd;
     addBox(cx(.12) - 1, 0, cz(.12) + .6, cx(.12) + 1, .9, cz(.12) - .6, M.crate, { unit: 1 }); if(k % 2) addBox(cx(.12) - .8, .9, cz(.12) + .5, cx(.12) + .8, 1.8, cz(.12) - .5, M.crate, { unit: 1 });
     addBox(cx(.84) - 1.4, .85, cz(.16) + .6, cx(.84) + 1.4, 1, cz(.16) - .6, M.table, { unit: 1 }); for(const dx of [-1.1, 1.1]) addBox(cx(.84) + dx - .08, 0, cz(.16) + .5, cx(.84) + dx + .08, .85, cz(.16) - .5, M.steel);
@@ -1210,14 +1214,14 @@ function gridRooms(m, n, h, wallMat, door){ const cw = (m.x2 - m.x1) / n, cd = (
     if(k % 3 === 0){ deco(G.cyl, M.glass, cx(.85), 1.6, cz(.84), 0, 0, 0, .8, 3.2, .8); deco(G.cyl, M.glowGreen, cx(.85), 1.4, cz(.84), 0, 0, 0, .7, 2.6, .7); addBox(cx(.85) - .85, 0, cz(.84) + .85, cx(.85) + .85, 3.2, cz(.84) - .85, null); }
     else addBox(cx(.15) - .6, 0, cz(.85) + .6, cx(.15) + .6, 2.4, cz(.85) - .6, M.metal, { unit: 1 });
     deco(G.box, M.hazard, cx(.5), .012, cz(.5), 0, 0, 0, 3, .02, .4); deco(G.box, basic(0xe8f4ff), cx(.5), 5.95, cz(.5), 0, 0, 0, 3, .05, .6); }
-  for(let i = 0; i < 6; i++){ deco(G.cyl, [M.pipeRed, M.pipeBlue, M.pipeGreen][i % 3], m.x1 + 12 * i + 6, 5.3, (m.z1 + m.z2) / 2, Math.PI / 2, 0, 0, .15, 72, .15); }
+  for(let i = 0; i < 6; i++){ deco(G.cyl, [M.pipeRed, M.pipeBlue, M.pipeGreen][i % 3], m.x1 + 15 * i + 7, 5.3, (m.z1 + m.z2) / 2, Math.PI / 2, 0, 0, .15, m.z1 - m.z2, .15); }
   place(sign('MEGA LAB', 2.4, .6, '#1f3a2a', '#9fffc0', 110, 'Be the Monster map'), m.spawn[0] + 4, 4.2, m.z1 - .3, Math.PI); }
 
 // ---------- MEGA BACKROOMS ----------
-{ const m = MAPS.mback; shellMap(m, 3.4, M.wallpaper, M.carpet, 2); const R = gridRooms(m, 5, 3.4, M.wallpaper, 3.6); m.nodes = R.nodes;
+{ const m = MAPS.mback; shellMap(m, 3.4, M.wallpaper, M.carpet, 2); const R = gridRooms(m, 7, 3.4, M.wallpaper, 3.6); m.nodes = R.nodes;
   deco(G.box, M.ceilingBR, (m.x1 + m.x2) / 2, 3.45, (m.z1 + m.z2) / 2, 0, 0, 0, m.x2 - m.x1, .1, m.z1 - m.z2);
   for(let x = m.x1 + 4; x < m.x2; x += 6) for(let z = m.z1 - 4; z > m.z2; z -= 6) deco(G.box, M.glowYellow, x, 3.38, z, 0, 0, 0, 1.2, .03, .6);
-  for(let i = 0; i < 5; i++) for(let j = 0; j < 5; j++){ const x0 = m.x1 + i * R.cw, z0 = m.z1 - j * R.cd; if((i + j) % 2) addBox(x0 + 2, 0, z0 - 2, x0 + 4.2, 3.4, z0 - 4.2, M.wallpaper, { unit: 2 }); else addBox(x0 + R.cw - 4.2, 0, z0 - R.cd + 4.2, x0 + R.cw - 2, 3.4, z0 - R.cd + 2, M.wallpaper, { unit: 2 });
+  for(let i = 0; i < 7; i++) for(let j = 0; j < 7; j++){ const x0 = m.x1 + i * R.cw, z0 = m.z1 - j * R.cd; if((i + j) % 2) addBox(x0 + 2, 0, z0 - 2, x0 + 4.2, 3.4, z0 - 4.2, M.wallpaper, { unit: 2 }); else addBox(x0 + R.cw - 4.2, 0, z0 - R.cd + 4.2, x0 + R.cw - 2, 3.4, z0 - R.cd + 2, M.wallpaper, { unit: 2 });
     if((i * 7 + j) % 4 === 0) deco(G.box, M.stain, x0 + R.cw * .7, .014, z0 - R.cd * .3, 0, 0, 0, 2.4, .02, 1.8); }
   place(sign('MEGA BACKROOMS', 2.6, .6, '#5a4a1a', '#fff3b0', 100, 'Be the Monster map'), m.spawn[0] + 4, 2.4, m.z1 - .3, Math.PI); }
 
@@ -1261,7 +1265,7 @@ MAPS.bf = { name: 'BANANA PLANTATION', x1: 1680, x2: 1790, z1: -40, z2: -150, sp
   { const rf = new THREE.Mesh(new THREE.ConeGeometry(6, 2.2, 4), toon(0xd8b860)); rf.rotation.y = Math.PI / 4; rf.position.set(cx, 5.2, cz); rf.updateMatrix(); decoList.push(rf); for(const [x, z] of [[cx - 3.6, cz - 3.6], [cx + 3.6, cz - 3.6], [cx - 3.6, cz + 3.6], [cx + 3.6, cz + 3.6]]) deco(G.box, M.bark, x, 3.6, z, 0, 0, 0, .3, 1.6, .3); }
   place(sign('BANANA FIGHT', 2.8, .7, '#8a6a00', '#fff6a0', 110, 'grab bananas · THROW them · last monke wins'), m.spawn[0], 3.4, m.z1 - .3, Math.PI); }
 
-const MEGA_POOLS = [{ x1: 1375, x2: 1405, z1: -62, z2: -100 }, { x1: 1420, x2: 1448, z1: -60, z2: -88 }, { x1: 1392, x2: 1442, z1: -118, z2: -148 }];
+const MEGA_POOLS = [{ x1: 1375, x2: 1405, z1: -62, z2: -100 }, { x1: 1420, x2: 1448, z1: -60, z2: -88 }, { x1: 1392, x2: 1442, z1: -118, z2: -148 }, { x1: 1375, x2: 1445, z1: -172, z2: -226 }];
 const SLIDES = [];
 { const m = MAPS.mpool; for(const [x1, z1, x2, z2] of [[m.x1 - 1, m.z1, m.x1, m.z2], [m.x2, m.z1, m.x2 + 1, m.z2], [m.x1 - 1, m.z1 + 1, m.x2 + 1, m.z1], [m.x1 - 1, m.z2, m.x2 + 1, m.z2 - 1]]) addBox(x1, 0, z1, x2, 16, z2, M.poolTile, { unit: .8 });
   addBox(m.x1 - 2, 16, m.z1 + 2, m.x2 + 2, 17, m.z2 - 2, null); deco(G.box, basic(0xdff6ff), (m.x1 + m.x2) / 2, 16.02, (m.z1 + m.z2) / 2, 0, 0, 0, m.x2 - m.x1, .05, m.z1 - m.z2);
@@ -1283,8 +1287,89 @@ const SLIDES = [];
   for(let k = 0; k < 10; k++){ const x = 1365 + (k % 5) * 4, z = -48 - Math.floor(k / 5) * 4; deco(G.box, toon(0xffffff), x, .35, z, 0, 0, 0, 1, .15, 2.2); deco(G.cyl6, toon(0xcccccc), x, 1.4, z + 1.5, 0, 0, 0, .05, 2.8, .05); deco(G.cone, toon([0xff4a4a, 0x3fa0ff, 0xffd23f][k % 3]), x, 2.9, z + 1.5, 0, 0, 0, 1.6, .5, 1.6); }
   addBox(1408, 0, -103, 1409, 2.4, -104, M.steel); addBox(1407.6, 2.4, -102.6, 1409.4, 2.6, -104.4, M.wood); deco(G.plane, basic(0xff4a4a), 1408.5, 3, -103.5, 0, 0, 0, 1.2, .5, 1);
   for(const [x, z] of [[1362, -60], [1362, -140], [1458, -60], [1458, -140]]){ deco(G.cyl, M.pot, x, .4, z, 0, 0, 0, .5, .8, .5); deco(G.cone, M.leaf, x, 2, z, 0, 0, 0, 1.2, 2.4, 1.2); }
-  m.nodes = [[1366, -50], [1390, -52], [1412, -52], [1440, -50], [1454, -56], [1454, -96], [1452, -110], [1446, -154], [1420, -156], [1390, -156], [1370, -150], [1368, -128], [1386, -110], [1410, -108], [1416, -100], [1412, -66]];
+  m.nodes = [[1366, -50], [1390, -52], [1412, -52], [1440, -50], [1454, -56], [1454, -96], [1452, -110], [1446, -154], [1452, -166], [1453, -236], [1420, -236], [1368, -236], [1366, -166], [1420, -156], [1390, -156], [1370, -150], [1368, -128], [1386, -110], [1410, -108], [1416, -100], [1412, -66]];
   place(sign('MEGA POOL', 2.4, .6, '#1f5a7a', '#dff6ff', 110, 'climb the towers + ride the slides!'), m.spawn[0], 4.6, m.z1 - .3, Math.PI); }
+
+// ===================== v1.17 MAPS: THE MINES, BIG BACKROOMS WING + LEVEL !, BIGGER DREAMCORE =====================
+function v117rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// ---------- THE MINES (you jump into the hole in the lobby) ----------
+const MINE = { cx: -600, hall: { x1: -612, x2: -588, z1: -30, z2: -52 }, z0: -52, len: 36, n: 11, spawn: new V3(-600, 0, -34) };
+MINE.secs = []; { const OX = [0, 3, -3, 2, -4, 4, -2, 3, -3, 1, 0]; for(let k = 0; k < MINE.n; k++){ const w = 14 + (k % 3) * 4, zA = MINE.z0 - k * MINE.len; MINE.secs.push({ k, zA, zB: zA - MINE.len, xL: MINE.cx + OX[k] - w / 2, xR: MINE.cx + OX[k] + w / 2 }); } }
+MINE.zEnd = MINE.secs[MINE.n - 1].zB;
+const MINE_TINT = [0x9a8f84, 0x6e665e, 0x8a6a52, 0x7a6e66, 0x8a92a0, 0x9a8448, 0x4f7a5e, 0x7a3a44, 0x4a6a8a, 0x3a2a66, 0x6a5a8a];
+const MINE_GLOW = [0xfff0b0, 0xffa84a, 0xff8a4a, 0xffd0a0, 0xe0f0ff, 0xffd23f, 0x5dff9a, 0xff3b5c, 0x7fe8ff, 0xb05cff, 0xff7ae0];
+M.mineRock = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h); speckle(g, w, h, 6000, ['#7a7a7a', '#9a9a9a', '#6a6a6a', '#a8a8a8'], 3); g.strokeStyle = 'rgba(40,40,40,.55)'; g.lineWidth = 2; for(let i = 0; i < 14; i++){ g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for(let k = 0; k < 5; k++){ x += rnd(-30, 30); y += rnd(-30, 30); g.lineTo(x, y); } g.stroke(); } });
+const mineRockM = MINE_TINT.map(c => lam(M.mineRock, c)), mineHallM = lam(M.mineRock, 0xa08a70);
+{ const H = MINE.hall, top = 8; addBox(H.x1, -1, H.z1, H.x2, 0, H.z2, mineHallM, { unit: 3 });
+  addBox(H.x1 - .5, 0, H.z1 + .5, H.x2 + .5, top, H.z1, mineHallM, { unit: 3 }); addBox(H.x1 - .5, 0, H.z1, H.x1, top, H.z2, mineHallM, { unit: 3 }); addBox(H.x2, 0, H.z1, H.x2 + .5, top, H.z2, mineHallM, { unit: 3 });
+  addBox(H.x1, 0, H.z2 + .25, -603, top, H.z2 - .25, mineHallM, { unit: 3 }); addBox(-597, 0, H.z2 + .25, H.x2, top, H.z2 - .25, mineHallM, { unit: 3 }); addBox(-603, 4.5, H.z2 + .25, -597, top, H.z2 - .25, mineHallM, { unit: 3 });
+  addBox(H.x1 - 1, top, H.z1 + 1, H.x2 + 1, top + 1, H.z2 - 1, null); deco(G.box, mineHallM, (H.x1 + H.x2) / 2, top - .02, (H.z1 + H.z2) / 2, 0, 0, 0, H.x2 - H.x1, .05, H.z1 - H.z2);
+  for(const z of [-36, -44]) { addBox(H.x1 + .2, 0, z - .2, H.x1 + .6, 7.4, z + .2, M.wood, { unit: 1 }); addBox(H.x2 - .6, 0, z - .2, H.x2 - .2, 7.4, z + .2, M.wood, { unit: 1 }); deco(G.box, M.wood, -600, 7.5, z, 0, 0, 0, 24, .4, .4); for(const x of [-606, -594]) deco(G.sph, basic(0xffd890), x, 7.1, z, 0, 0, 0, .18, .25, .18); }
+  for(let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2; deco(G.sph, mineHallM, -600 + Math.cos(a) * 1.6, 7.6, -33 + Math.sin(a) * 1.2, 0, 0, 0, .7, .5, .7); }
+  deco(G.cyl, basic(0x6a5a40), -600, 7.98, -33, 0, 0, 0, 1.3, .02, 1.0); }
+for(const S of MINE.secs){ const m = mineRockM[S.k], top = 7, glow = basic(MINE_GLOW[S.k]), R = v117rng(1700 + S.k * 31), rr = (a, b) => a + R() * (b - a);
+  addBox(S.xL, -1, S.zA, S.xR, 0, S.zB, m, { unit: 3 });
+  addBox(S.xL - .5, 0, S.zA, S.xL, top, S.zB, m, { unit: 3 }); addBox(S.xR, 0, S.zA, S.xR + .5, top, S.zB, m, { unit: 3 });
+  addBox(S.xL - 1, top, S.zA, S.xR + 1, top + 1, S.zB, null); deco(G.box, m, (S.xL + S.xR) / 2, top - .02, (S.zA + S.zB) / 2, 0, 0, 0, S.xR - S.xL, .05, MINE.len);
+  const cap = (z, open) => { if(open){ if(S.xL < -603) addBox(S.xL - .5, 0, z + .25, -603, top, z - .25, m, { unit: 3 }); if(S.xR > -597) addBox(-597, 0, z + .25, S.xR + .5, top, z - .25, m, { unit: 3 }); addBox(-603, 4.5, z + .25, -597, top, z - .25, m, { unit: 3 }); } else addBox(S.xL - .5, 0, z + .25, S.xR + .5, top, z - .25, m, { unit: 3 }); };
+  if(S.k > 0) cap(S.zA, true); cap(S.zB, S.k < MINE.n - 1);
+  // rails down the middle
+  deco(G.box, M.steel, -600.55, .05, (S.zA + S.zB) / 2, 0, 0, 0, .08, .08, MINE.len); deco(G.box, M.steel, -599.45, .05, (S.zA + S.zB) / 2, 0, 0, 0, .08, .08, MINE.len);
+  for(let z = S.zA - .5; z > S.zB; z -= 1.2) deco(G.box, M.wood, -600, .02, z, 0, 0, 0, 1.6, .05, .22);
+  // wooden support frames + lanterns
+  for(let z = S.zA - 6; z > S.zB + 2; z -= 10){ addBox(S.xL + .1, 0, z - .2, S.xL + .5, 6.2, z + .2, M.wood, { unit: 1 }); addBox(S.xR - .5, 0, z - .2, S.xR - .1, 6.2, z + .2, M.wood, { unit: 1 }); deco(G.box, M.wood, (S.xL + S.xR) / 2, 6.4, z, 0, 0, 0, S.xR - S.xL, .4, .4);
+    for(const x of [S.xL + .9, S.xR - .9]){ deco(G.sph, basic(0xffd890), x, 5.6, z, 0, 0, 0, .14, .2, .14); deco(G.cyl6, M.darkMetal, x, 5.85, z, 0, 0, 0, .05, .2, .05); } }
+  // bumpy walls, stalactites, stalagmites, glowing crystals
+  for(let i = 0; i < 16; i++){ const left = i % 2 === 0, x = left ? S.xL + rr(-.2, .3) : S.xR - rr(-.2, .3), z = rr(S.zB + 1, S.zA - 1); deco(G.sph, m, x, rr(.6, 6), z, 0, 0, 0, rr(.6, 1.4), rr(.8, 1.8), rr(1, 2.4)); }
+  for(let i = 0; i < 12; i++){ const x = rr(S.xL + 1, S.xR - 1), z = rr(S.zB + 1, S.zA - 1); if(Math.abs(x + 600) < 1.4) continue; deco(G.cone, m, x, top - .6, z, Math.PI, 0, 0, rr(.2, .45), rr(.8, 1.6), rr(.2, .45)); }
+  for(let i = 0; i < 8; i++){ const left = i % 2 === 0, x = left ? S.xL + rr(.4, 1.4) : S.xR - rr(.4, 1.4), z = rr(S.zB + 1, S.zA - 1); deco(G.cone, m, x, .45, z, 0, 0, 0, rr(.25, .5), rr(.7, 1.3), rr(.25, .5)); }
+  for(let i = 0; i < 7; i++){ const left = i % 2 === 0, x = left ? S.xL + .15 : S.xR - .15, z = rr(S.zB + 2, S.zA - 2), y = rr(2.8, 6.2); for(let c = 0; c < 3; c++) deco(G.cone, glow, x + (left ? .1 : -.1), y + c * .12, z + (c - 1) * .18, 0, 0, (left ? -1 : 1) * rr(.6, 1.1), .08, rr(.35, .6), .08); } }
+// lobby: the hole down to the mines (back right corner, next to the SELL machine)
+const MINE_HOLE = new V3(5.2, 0, -12.4);
+{ const x = MINE_HOLE.x, z = MINE_HOLE.z; deco(new THREE.CircleGeometry(1, 32), basic(0x050403), x, .013, z, -Math.PI / 2);
+  deco(new THREE.RingGeometry(.62, 1, 32), basic(0x1a120c), x, .014, z, -Math.PI / 2); deco(new THREE.RingGeometry(.82, 1, 32), basic(0x2e2014), x, .015, z, -Math.PI / 2);
+  deco(new THREE.TorusGeometry(1.04, .11, 8, 36), mineHallM, x, .04, z, Math.PI / 2, 0, 0);
+  for(let i = 0; i < 11; i++){ const a = i / 11 * Math.PI * 2; deco(G.sph, mineHallM, x + Math.cos(a) * 1.12, .08, z + Math.sin(a) * 1.12, 0, a, 0, rnd(.14, .24), rnd(.08, .16), rnd(.12, .2)); if(i % 3 === 0) deco(G.cone, basic(MINE_GLOW[(i * 3) % 11]), x + Math.cos(a) * 1.2, .16, z + Math.sin(a) * 1.2, 0, 0, rnd(-.4, .4), .05, .22, .05); }
+  for(const s of [-1, 1]) deco(G.box, M.wood, x + s * .25, -.4, z + .6, .35, 0, 0, .05, 1.2, .05); for(let i = 0; i < 3; i++) deco(G.box, M.wood, x, .02 - i * .3, z + .62 - i * .1, 0, 0, 0, .5, .04, .04); }
+// ---------- BIG BACKROOMS WING (through the doorways on the right side of the backrooms) ----------
+const ANNEX = { x1: 7.5, x2: 40, z1: -44, z2: -74 };
+{ const A = ANNEX; addBox(7, -1, A.z1 + .5, A.x2 + .5, 0, A.z2 - .5, M.carpet, { unit: 2.5 });
+  addBox(A.x1, 0, A.z1 + .5, A.x2 + .5, 4, A.z1, M.wallpaper, { unit: 2 }); addBox(A.x1, 0, A.z2, A.x2 + .5, 4, A.z2 - .5, M.wallpaper, { unit: 2 }); addBox(A.x2, 0, A.z1, A.x2 + .5, 4, A.z2, M.wallpaper, { unit: 2 });
+  addBox(7, 4, A.z1 + .5, A.x2 + .5, 4.3, A.z2 - .5, M.ceilingBR, { unit: 1.5 }); addBox(7, 4.3, A.z1 + 1, A.x2 + 1, 8, A.z2 - 1, null);
+  const R = gridRooms(A, 4, 4, M.wallpaper, 2.6); ANNEX.nodes = R.nodes;
+  for(let x = A.x1 + 3; x < A.x2; x += 6) for(let z = A.z1 - 3; z > A.z2; z -= 6) deco(G.box, M.glowYellow, x, 3.97, z, 0, 0, 0, 1.2, .03, .6);
+  for(let i = 0; i < 8; i++) deco(G.box, M.stain, rnd(A.x1 + 2, A.x2 - 2), .014, rnd(A.z2 + 2, A.z1 - 2), 0, rnd(0, 3), 0, rnd(1.2, 2.6), .02, rnd(1, 2)); }
+// the black door with EXIT arrows at the far end of the wing (no-clip through it...)
+const BLACK_DOOR = new V3(39.95, 0, -62.75);
+{ const t = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#d8c98a'; g.fillRect(0, 0, w, h); g.fillStyle = '#050505'; g.beginPath(); g.roundRect(146, 70, 220, 420, 10); g.fill();
+    g.fillStyle = '#c81818'; g.font = '900 54px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('EXIT', 256, 52); for(const [x, y, r] of [[70, 200, 0], [70, 330, 0], [442, 200, Math.PI], [442, 330, Math.PI]]){ g.save(); g.translate(x, y); g.rotate(r); g.font = '900 34px system-ui'; g.fillText('EXIT', 0, -26); g.beginPath(); g.moveTo(-40, -8); g.lineTo(30, -8); g.lineTo(30, -24); g.lineTo(60, 6); g.lineTo(30, 36); g.lineTo(30, 20); g.lineTo(-40, 20); g.fill(); g.restore(); } }, false);
+  deco(G.plane, new THREE.MeshBasicMaterial({ map: t }), BLACK_DOOR.x - .01, 1.75, BLACK_DOOR.z, 0, -Math.PI / 2, 0, 3.4, 3.4, 1); }
+// ---------- LEVEL ! : RUN FOR YOUR LIFE ----------
+const LVB = { x1: -904, x2: -896, z1: -40, z2: -330, spawn: new V3(-900, 0, -35), exitZ: -322 };
+{ const L = LVB, wm = M.wallpaper, top = 3.4; addBox(-906, -1, -30, -894, 0, L.z1, M.carpet, { unit: 2.5 }); addBox(L.x1, -1, L.z1, L.x2, 0, L.z2, M.carpet, { unit: 2.5 });
+  addBox(-906.5, 0, -29.5, -893.5, top, -30, wm, { unit: 2 }); addBox(-906.5, 0, -30, -906, top, L.z1, wm, { unit: 2 }); addBox(-894, 0, -30, -893.5, top, L.z1, wm, { unit: 2 });
+  addBox(-906, 0, L.z1 + .25, L.x1, top, L.z1 - .25, wm, { unit: 2 }); addBox(L.x2, 0, L.z1 + .25, -894, top, L.z1 - .25, wm, { unit: 2 });
+  addBox(L.x1 - .5, 0, L.z1, L.x1, top, L.z2, wm, { unit: 2 }); addBox(L.x2, 0, L.z1, L.x2 + .5, top, L.z2, wm, { unit: 2 }); addBox(L.x1 - .5, 0, L.z2, L.x2 + .5, top, L.z2 - .5, wm, { unit: 2 });
+  addBox(-906.5, top, -29.5, -893.5, top + .3, L.z2 - .5, M.ceilingBR, { unit: 1.5 }); addBox(-907, top + .3, -29, -893, top + 3, L.z2 - 1, null);
+  const red = basic(0xff2a2a); for(let z = -33; z > L.z2; z -= 6) deco(G.box, red, -900, top - .03, z, 0, 0, 0, 1.4, .03, .5);
+  const R = v117rng(4242); for(let i = 0; i < 15; i++){ const z = -52 - i * 18, left = i % 2 === 0; const x1 = left ? L.x1 : L.x2 - 4.5, x2 = left ? L.x1 + 4.5 : L.x2; addBox(x1, 0, z + .6, x2, .5 + R() * .6, z - .6, M.crate, { unit: 1 }); }
+  const t = canvasTex(1024, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#b30f0f'; g.font = '900 92px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RUN FOR YOUR LIFE', w / 2, h / 2 + 4); }, false);
+  const tm = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }); for(let z = -60; z > L.z2 + 10; z -= 30){ deco(G.plane, tm, L.x1 + .01, 2.2, z, 0, Math.PI / 2, 0, 5, .62, 1); deco(G.plane, tm, L.x2 - .01, 1.6, z - 15, 0, -Math.PI / 2, 0, 5, .62, 1); }
+  addBox(-901.6, 0, L.z2 + .55, -901.2, 2.8, L.z2 + .15, toon(0xffffff)); addBox(-898.8, 0, L.z2 + .55, -898.4, 2.8, L.z2 + .15, toon(0xffffff)); addBox(-901.6, 2.6, L.z2 + .55, -898.4, 2.9, L.z2 + .15, toon(0xffffff));
+  deco(G.box, basic(0x5dff9a), -900, 1.3, L.z2 + .3, 0, 0, 0, 2.4, 2.6, .05); }
+// ---------- BIGGER DREAMCORE: more houses + trees on the new sides ----------
+{ const cols = [0xffc4e0, 0xbff0d8, 0xd8c8ff, 0xbfe2ff, 0xffd8b8, 0xfff2a8], roofs = [0xe86a9a, 0x5fbf8f, 0x9a7ae0, 0x5f9fe0, 0xe0905f, 0xd9b83a];
+  [[-34, -150], [33, -147], [-37, -172], [36, -168], [-33, -192], [35, -191]].forEach(([x, z], i) => { addBox(x - 3, 0, z - 3, x + 3, 4.2, z + 3, toon(cols[i]), { unit: 3 }); deco(G.cone, toon(roofs[i]), x, 5.5, z, 0, Math.PI / 4, 0, 4.6, 2.6, 4.6);
+    const fx = x + (x < 0 ? 3.01 : -3.01), ry = x < 0 ? Math.PI / 2 : -Math.PI / 2; deco(G.plane, basic(0x8a5a3a), fx, 1.1, z, 0, ry, 0, 1.1, 2.2, 1); for(const dz of [-1.8, 1.8]) deco(G.plane, basic(0xfff0a0), fx, 2.6, z + dz, 0, ry, 0, 1, .9, 1); });
+  for(const [x, z] of [[-28, -140], [28, -158], [-42, -160], [42, -182], [-26, -184], [27, -196], [-42, -196], [41, -140]]){ deco(G.cyl, M.wood, x, 1.2, z, 0, 0, 0, .18, 2.4, .18); deco(G.sph, toon([0xffb3d9, 0xb3f0c8, 0xd9c2ff][Math.abs(x | 0) % 3]), x, 3.1, z, 0, 0, 0, 1.4, 1.2, 1.4); addBox(x - .2, 0, z - .2, x + .2, 2.5, z + .2, null); }
+  for(const [x, z] of [[-30, -165], [30, -178]]){ deco(G.cyl, toon(0x8fd8ff), x, .02, z, 0, 0, 0, 4, .03, 3); deco(G.cyl, toon(0xffffff), x, .015, z, 0, 0, 0, 4.3, .02, 3.3); } }
+// ---------- MEGA POOL: the new end of the pool with a 4th slide ----------
+{ const m = MAPS.mpool, p = MEGA_POOLS[3], d = { tx: 1452, tz: -230, h: 15, col: 0x5dff9a, pts: [[1452, 15, -227], [1446, 14, -224], [1440, 12.2, -218], [1446, 10.2, -210], [1440, 8.2, -203], [1430, 6.2, -199], [1420, 4.2, -203], [1412, 2.2, -200], [1405, -.2, -194]] };
+  const steps = Math.ceil(d.h / .45); for(let k = 0; k < steps; k++){ const y = (k + 1) * .45; const a = k * Math.PI * 2 / 10; const sx = d.tx + Math.cos(a) * 2.6, sz = d.tz + Math.sin(a) * 2.6; addBox(sx - 1.1, y - .45, sz - 1.1, sx + 1.1, y, sz + 1.1, M.poolTile, { unit: .8 }); }
+  addBox(d.tx - 1.6, d.h - .3, d.tz - 1.6, d.tx + 1.6, d.h, d.tz + 1.6, toon(d.col), { unit: 1 }); addBox(d.tx - .3, 0, d.tz - .3, d.tx + .3, d.h - .3, d.tz + .3, M.steel);
+  const curve = new THREE.CatmullRomCurve3(d.pts.map(([x, y, z]) => new V3(x, y + .5, z))); scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 90, .7, 12, false), new THREE.MeshToonMaterial({ color: d.col, side: THREE.DoubleSide, transparent: true, opacity: .8 })));
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .06, 20), basic(0xffffff)); pad.position.set(d.pts[0][0], d.h + .04, d.pts[0][2]); scene.add(pad); SLIDES.push({ curve, pad, top: new V3(d.pts[0][0], d.h, d.pts[0][2]) });
+  for(let k = 0; k < 6; k++){ const x = 1364 + (k % 2) * 4, z = -180 - Math.floor(k / 2) * 12; deco(G.box, toon(0xffffff), x, .35, z, 0, 0, 0, 1, .15, 2.2); deco(G.cyl6, toon(0xcccccc), x, 1.4, z + 1.5, 0, 0, 0, .05, 2.8, .05); deco(G.cone, toon([0xff4a4a, 0x3fa0ff, 0xffd23f][k % 3]), x, 2.9, z + 1.5, 0, 0, 0, 1.6, .5, 1.6); } }
 
 bakeDeco();
 
@@ -1455,7 +1540,7 @@ const state = { mode: null, play: 'runner', form: null, carryDiamonds: 0, carryS
   btmTime: 0, btmCaught: 0, abilityT: 0, abilityCool: 0, eggHeld: null, keyHeld: false, slowT: 0, disguised: false, shootCool: 0, screechT: 0, mpOut: false, lives: 3, flashT: 0, carryEmeralds: 0 };
 const vel = new V3();
 const SPAWN = new V3(0, 0, -6);
-const PLAY_AREAS = [[1680, 1790, -.5, 40, -40, -150], [1520, 1620, -.5, 30, -40, -140], [900, 1040, -.5, 46, -40, -180], [1100, 1172, -.5, 6.5, -40, -112], [1220, 1310, -.5, 3.6, -40, -130], [1360, 1460, -3.5, 16.5, -40, -160], [600, 800, -.5, 95, -40, -240], [-280, -230, -.5, 5.5, -18, -82], [-290.5, -279.5, -.5, 3.5, -51.6, -55.4], [-340, -290, -.5, 40.5, -30, -70], [140, 180, -.5, 12, -18, -62], [240, 290, -.5, 12, -18, -82], [-8, 8, -.5, 4.2, -112.3, -135.6], [-25, 25, -.5, 30, -135.3, -200], [-7, 7, -.5, 6.2, .6, -14.4], [-7, 7, -.5, 6.2, -14.2, -42.1], [-7, 7, -.5, 4.2, -41.9, -75.6], [-7, 7, -.5, 3.2, -75.4, -82.6], [-10, 10, -3.5, 5.2, -82.4, -112.1]];
+const PLAY_AREAS = [[1680, 1790, -.5, 40, -40, -150], [1520, 1620, -.5, 30, -40, -140], [900, 1040, -.5, 46, -40, -180], [1100, 1190, -.5, 6.5, -40, -150], [1220, 1345, -.5, 3.6, -40, -205], [1360, 1460, -3.5, 16.5, -40, -240], [600, 800, -.5, 95, -40, -240], [-280, -230, -.5, 5.5, -18, -82], [-290.5, -279.5, -.5, 3.5, -51.6, -55.4], [-340, -290, -.5, 40.5, -30, -70], [140, 180, -.5, 12, -18, -62], [240, 290, -.5, 12, -18, -82], [-8, 8, -.5, 4.2, -112.3, -135.6], [-45, 45, -.5, 30, -135.3, -200], [7, 40.5, -.5, 4.2, -43.5, -74.5], [-616, -584, -.5, 8.2, -29.5, -452.5], [-906.5, -893.5, -.5, 3.6, -29.5, -330.5], [-7, 7, -.5, 6.2, .6, -14.4], [-7, 7, -.5, 6.2, -14.2, -42.1], [-7, 7, -.5, 4.2, -41.9, -75.6], [-7, 7, -.5, 3.2, -75.4, -82.6], [-10, 10, -3.5, 5.2, -82.4, -112.1]];
 function inPlayArea(p, m = 0){ return PLAY_AREAS.some(([x1, x2, y1, y2, z1, z2]) => p.x > x1 - m && p.x < x2 + m && p.y > y1 - m && p.y < y2 + m && p.z < z1 + m && p.z > z2 - m); }
 let safeRig = null, safeT = 0, outT = 0;
 function voidCheck(dt){
@@ -1480,10 +1565,10 @@ function modeText(){ if(bfRound){ return 'BANANA FIGHT  hearts ' + Math.max(0, s
   if(state.play === 'monster') return 'Be the Monster · ' + timeStr(state.btmTime) + ' · caught ' + state.btmCaught + '/' + bots.length; if(state.play === 'sandbox') return 'Sandbox · ' + MON[state.form].name; return 'Round ' + timeStr(state.round); }
 let hudKey = '';
 function updateHud(){
-  const key = [infHeartsOn() ? 'inf' : '', infRound ? infRound.tagged.size + ':' + Math.ceil(infRound.time) : '', myBadges().join(), state.lives, NET.code, NET.players.size, NET.muted, mpRound ? mpRound.monster : '', state.mpOut, playerName, diffKey, bananas, Math.ceil(state.round), Math.ceil(state.btmTime), state.btmCaught, state.carryDiamonds, state.carryScraps, state.play, state.form, abilityText()].join('|');
+  const key = [infHeartsOn() ? 'inf' : '', infRound ? infRound.tagged.size + ':' + Math.ceil(infRound.time) : '', myBadges().join(), state.lives, NET.code, NET.players.size, NET.muted, mpRound ? mpRound.monster : '', state.mpOut, playerName, diffKey, bananas, Math.ceil(state.round), Math.ceil(state.btmTime), state.btmCaught, state.carryDiamonds, state.carryScraps, state.play, state.form, abilityText(), v117Safe()].join('|');
   if(key === hudKey) return; hudKey = key;
   const ab = abilityText();
-  hudEl.innerHTML = `<span style="color:#ff3b5c;font-size:20px">${'\u2665'.repeat(state.lives)}</span><span style="color:#555;font-size:20px">${'\u2665'.repeat(3 - state.lives)}</span>${infHeartsOn() ? '<b style="color:#ff3b5c"> \u221E</b>' : ''} <b>${displayName()}</b>${myBadges().filter(b => b !== 'og' && b !== 'escaped').map(b => ` <span style="background:${BADGES[b][1]};color:${BADGES[b][2]};border-radius:6px;padding:0 6px;font-size:12px;font-weight:900">${BADGES[b][0]}</span>`).join('')} · ${D.label}${inRoom() ? `<br>Room <b style="color:#7fe8ff">${NET.code}</b> · ${NET.players.size} monke${NET.players.size === 1 ? '' : 's'}${NET.voice ? (NET.muted ? ' · mic muted (M)' : ' · mic on (M to mute)') : ''}` : ''}<br><b style="color:#ffd23f">${fmt(bananas)} bananas</b> ${isOG ? '<span style="background:#ffd23f;color:#15181e;padding:1px 6px;border-radius:4px;font-weight:900;font-size:13px">OG</span>' : ''}<br>${modeText()}<br>${state.form ? ab + (state.form === 'banana' ? ' · click/F shoot' : state.form === 'kebab' ? ' · hold click = skewers' : state.form === 'smasher' ? ' · stick to walk, swing hammer' : '') : 'Carrying: ' + carryText()}`;
+  hudEl.innerHTML = `<span style="color:#ff3b5c;font-size:20px">${'\u2665'.repeat(state.lives)}</span><span style="color:#555;font-size:20px">${'\u2665'.repeat(3 - state.lives)}</span>${infHeartsOn() ? '<b style="color:#ff3b5c"> \u221E</b>' : ''} <b>${displayName()}</b>${myBadges().filter(b => b !== 'og' && b !== 'escaped').map(b => ` <span style="background:${BADGES[b][1]};color:${BADGES[b][2]};border-radius:6px;padding:0 6px;font-size:12px;font-weight:900">${BADGES[b][0]}</span>`).join('')} · ${D.label}${inRoom() ? `<br>Room <b style="color:#7fe8ff">${NET.code}</b> · ${NET.players.size} monke${NET.players.size === 1 ? '' : 's'}${NET.voice ? (NET.muted ? ' · mic muted (M)' : ' · mic on (M to mute)') : ''}` : ''}<br><b style="color:#ffd23f">${fmt(bananas)} bananas</b> · <b style="color:#7fe8ff">${v117Safe()}</b> ${isOG ? '<span style="background:#ffd23f;color:#15181e;padding:1px 6px;border-radius:4px;font-weight:900;font-size:13px">OG</span>' : ''}<br>${modeText()}<br>${state.form ? ab + (state.form === 'banana' ? ' · click/F shoot' : state.form === 'kebab' ? ' · hold click = skewers' : state.form === 'smasher' ? ' · stick to walk, swing hammer' : '') : 'Carrying: ' + carryText()}`;
   const g = wristCanvas.getContext('2d'); g.clearRect(0, 0, 512, 300);
   g.fillStyle = 'rgba(21,24,30,.9)'; g.beginPath(); g.roundRect(0, 0, 512, 300, 30); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 4; g.beginPath(); g.roundRect(4, 4, 504, 292, 28); g.stroke();
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -1494,7 +1579,8 @@ function updateHud(){
   g.fillStyle = '#b9bcc4'; g.fillText(fitText(g, inRoom() ? 'Room ' + NET.code + ' · ' + NET.players.size + ' monke' + (NET.voice ? (NET.muted ? ' · muted' : ' · mic') : '') : 'bananas · ' + displayName(), 460, 26), 28, 96);
   // row 3: badges in a single row
   { const bs = myBadges(); const bw = Math.min(110, (456 - (bs.length - 1) * 6) / bs.length); bs.forEach((b, i) => { const B = BADGES[b]; const x = 28 + i * (bw + 6); g.fillStyle = B[1]; g.beginPath(); g.roundRect(x, 110, bw, 26, 8); g.fill(); g.fillStyle = B[2]; g.textAlign = 'center'; g.fillText(fitText(g, B[0], bw - 8, 17, 900), x + bw / 2, 129); g.textAlign = 'left'; }); }
-  g.fillStyle = '#f4f1e8'; g.fillText(fitText(g, modeText(), 460, 28), 28, 190);
+  { const wl = v117Safe(); if(wl){ g.fillStyle = '#7fe8ff'; g.fillText(fitText(g, wl, 460, 24, 800), 28, 164); } }
+  g.fillStyle = '#f4f1e8'; g.fillText(fitText(g, modeText(), 460, 28), 28, 196);
   g.fillStyle = '#b9bcc4'; g.fillText(fitText(g, state.form ? ab : 'Carrying: ' + carryText(), 460, 26, 600), 28, 248);
   wristTex.needsUpdate = true;
   const c = scoreSign.material.map.image.getContext('2d'); c.fillStyle = '#15181e'; c.beginPath(); c.roundRect(0, 0, 768, 280, 30); c.fill(); c.strokeStyle = '#ffd23f'; c.lineWidth = 8; c.beginPath(); c.roundRect(6, 6, 756, 268, 26); c.stroke();
@@ -1583,9 +1669,11 @@ function refreshButtons(){
 function pressButton(b){ if(b.cool > 0) return; b.cool = .8; b.onPress(); b.key = ''; refreshButtons(); updateHud(); refreshLooks(); }
 function buyOrEquip(kind){
   if(prof.owned.includes(kind)){ prof.equipped = kind; saveProf(); sfx.click(); showMsg(MON[kind].name + ' equipped for Be the Monster!'); return; }
+  if(LEVEL_MON[kind] !== undefined){ sfx.nope(); showMsg('The ' + MON[kind].name + ' unlocks at LEVEL ' + LEVEL_MON[kind] + '! You are level ' + fmt(prof.level) + '. Get XP by playing, mining and buying levels with gems.', 3.2); return; }
   if(kind === 'hacker' && !prof.owner){ sfx.nope(); showMsg('Only admins can be the Hacker Monke!'); return; }
   if(MON_HINT[kind]){ sfx.nope(); showMsg(MON_HINT[kind], 3); return; }
   if((kind === 'golden' && prof.legend) || kind === 'hacker'){ prof.owned.push(kind); prof.equipped = kind; saveProf(); sfx.buy(); showMsg('You got the ' + MON[kind].name + '!', 2.6); return; }
+  if(MON[kind].price > 0){ sfx.nope(); showMsg('OWNER ONLY! Only the owner can give you the ' + MON[kind].name + '.', 2.6); return; }
   const price = MON[kind].price; if(bananas < price){ sfx.nope(); showMsg('Not enough bananas! Need ' + fmt(price)); return; }
   addBananas(-price); prof.owned.push(kind); prof.equipped = kind; saveProf(); sfx.buy(); showMsg('You bought the ' + MON[kind].name + '!', 2.6);
 }
@@ -1593,7 +1681,7 @@ const SHOP_X = 6.93, SHOP_R = -Math.PI / 2;
 const MON_HINT = { santa: 'Christmas is over! Only monkes who found a secret gift have the Secret Santa.', tall: 'Escape the secret PLAYGROUND level to get the Tall One!', petmon: 'Collect EVERY pet (and every mutation) for the PET ADOPTER badge!', twisted: 'Defeat THE TWISTED in the dark area to get it!', blade: 'Escape the secret PLAYGROUND to get the Blade Monster!', block: 'Reach the top of the secret OBBY to get the Block Monster!' };
 const MON_BG = { twisted: '#2b2b31', blade: '#4a5260', block: '#d9541a', santa: '#a3121e', tall: '#6a5a8a', petmon: '#c2408f', devil: '#8a1018', dream: '#8a6ad0', toxicm: '#3d6b12', golden: '#8a6a00', water: '#1f6f9a', hacker: '#14401f', lava: '#8a3b12', biter: '#4d5a2a', mimic: '#55524e', banana: '#b8860b', kebab: '#8b3a2a', smasher: '#2f3a7a' };
 const monLabel = kind => () => { const owned = prof.owned.includes(kind); const eq = prof.equipped === kind;
-  return [MON[kind].name.toUpperCase(), eq ? 'EQUIPPED' : owned ? 'tap to equip' : kind === 'golden' ? (prof.legend ? 'FREE for a LEGEND!' : '1 quadrillion or LEGEND badge') : kind === 'hacker' ? 'admin only' : kind === 'santa' ? 'Christmas is over' : kind === 'tall' ? 'escape the secret playground' : kind === 'petmon' ? 'PET ADOPTER badge' : kind === 'twisted' ? 'defeat the Twisted' : kind === 'blade' ? 'escape the playground' : kind === 'block' ? 'beat the secret obby' : fmt(MON[kind].price) + ' bananas', eq ? '#2e7d4f' : owned ? '#2a2f39' : MON_BG[kind], '#ffffff']; };
+  return [MON[kind].name.toUpperCase(), eq ? 'EQUIPPED' : owned ? 'tap to equip' : LEVEL_MON[kind] !== undefined ? 'unlocks at LEVEL ' + LEVEL_MON[kind] : kind === 'golden' ? (prof.legend ? 'FREE for a LEGEND!' : 'LEGEND badge or OWNER') : kind === 'hacker' ? 'admin only' : kind === 'santa' ? 'Christmas is over' : kind === 'tall' ? 'escape the secret playground' : kind === 'petmon' ? 'PET ADOPTER badge' : kind === 'twisted' ? 'defeat the Twisted' : kind === 'blade' ? 'escape the playground' : kind === 'block' ? 'beat the secret obby' : 'OWNER ONLY', eq ? '#2e7d4f' : owned ? '#2a2f39' : MON_BG[kind], '#ffffff']; };
 addUIButton(SHOP_X, 1.3, -2.3, SHOP_R, .8, .36, monLabel('lava'), () => buyOrEquip('lava'));
 addUIButton(SHOP_X, 1.3, -3.2, SHOP_R, .8, .36, monLabel('biter'), () => buyOrEquip('biter'));
 addUIButton(SHOP_X, 1.3, -4.1, SHOP_R, .8, .36, monLabel('mimic'), () => buyOrEquip('mimic'));
@@ -1765,7 +1853,7 @@ function vrInputs(){
       if(Math.abs(x) > .7 && turnReady){ turnReady = false; const ang = -Math.sign(x) * Math.PI / 4; const hp = getHead().clone(); rig.rotation.y += ang; rig.position.sub(hp).applyAxisAngle(new V3(0, 1, 0), ang).add(hp); hands.forEach(k => k.touching = false); }
       if(Math.abs(x) < .3) turnReady = true; }
     { const pressed = !!(gp.buttons[3] && gp.buttons[3].pressed); if(pressed && h.stickReady !== false){ h.stickReady = false; if(h.side === 'left') toggleMute(); else { comfort = !comfort; save('monke.comfort', comfort); showMsg(comfort ? 'Comfort mode ON' : 'Comfort mode OFF', 1.5); } } if(!pressed) h.stickReady = true; }
-    if(gp.buttons[4] && gp.buttons[4].pressed) abilityPressed = true;
+    if(gp.buttons[4] && gp.buttons[4].pressed && h.side !== 'left') abilityPressed = true;
     { const pressed = !!(gp.buttons[5] && gp.buttons[5].pressed); if(pressed && h.byReady !== false){ h.byReady = false; if(h.side === 'left') toggleEquip(); else if(h.side === 'right') secretTeleport(); } if(!pressed) h.byReady = true; }
     const grip = gp.buttons[1] && gp.buttons[1].pressed;
     h.grab = grip && !!state.form; h.gripNow = grip;
@@ -1855,8 +1943,8 @@ function interact(dt){
       if(diamondReady && canGrabT(t) && t.p.distanceTo(diamond.position) < t.r + .3){ diamondReady = false; diamondTimer = RESPAWN; diamond.visible = false; state.carryDiamonds++; if(vrPhysical() && t.h){ state.carryDiamonds--; grabItem(t.h, 'diamond'); } sfx.pickup(); if(t.h) buzz(t.h, .7, 80); prof.diamondsFound = (prof.diamondsFound || 0) + 1; saveProf(); showMsg(prof.diamondsFound === 2 ? 'DIAMOND SWORD UNLOCKED! Get it at the shop' : 'Diamond banana! Run it back to SELL!', prof.diamondsFound === 2 ? 3.2 : 2.2); refreshCarry(); }
       for(const s of scraps){ if(s.ready && canGrabT(t) && t.p.distanceTo(s.mesh.position) < t.r + .2){ s.ready = false; s.t = 20; s.mesh.visible = false; state.carryScraps++; if(vrPhysical() && t.h){ state.carryScraps--; grabItem(t.h, 'scrap'); } tone(700, .08, 'square', .1); if(t.h) buzz(t.h, .3, 30); refreshCarry(); } }
       if((state.carryDiamonds || state.carryScraps || state.carryEmeralds) && sellZone.containsPoint(t.p)){
-        const earned = state.carryDiamonds * diamondValue() + state.carryScraps * 100 + state.carryEmeralds * 100000; addBananas(earned); state.carryDiamonds = 0; state.carryScraps = 0; state.carryEmeralds = 0; clearHeld(['scrap', 'diamond']); refreshCarry(); sfx.sell(); if(t.h) buzz(t.h, .8, 150);
-        showMsg('SOLD! +' + fmt(earned) + ' bananas', 2.6); }
+        const earned = state.carryDiamonds * (diffKey === 'rotten' ? 10000 : 2000) + state.carryScraps * 10 + state.carryEmeralds * 20000; addGems(earned); state.carryDiamonds = 0; state.carryScraps = 0; state.carryEmeralds = 0; clearHeld(['scrap', 'diamond']); refreshCarry(); sfx.sell(); if(t.h) buzz(t.h, .8, 150);
+        showMsg('SOLD! +' + fmt(earned) + ' gems', 2.6); }
     }
   }
   if(!diamondReady){ diamondTimer -= dt; if(diamondTimer <= 0){ diamondReady = true; diamond.visible = true; } }
@@ -1913,9 +2001,9 @@ function catchTarget(tg){
   if(!tg.alive) return; if(!tg.root) restoreArms(tg);
   if(state.form === 'golden'){ const hp = tg.mesh.position.clone(); hp.y += 1.5 * tg.mesh.scale.x; popHead(hp, tg.root ? 0x7a4a2b : (tg.mesh.userData.furM ? tg.mesh.userData.furM.color.getHex() : 0x7a4a2b)); }
   if(tg.root){ tg.alive = false; if(mpRound) sendHost({ t: 'pull', id: tg.id }); else { sendHost({ t: 'spull', to: tg.id }); showMsg('You cheese pulled ' + nameOf(tg.id) + '!', 1.6); setTimeout(() => { tg.alive = true; }, 3500); } return; }
-  if(state.play === 'monster'){ tg.alive = false; tg.mesh.visible = false; const p = tg.mesh.position.clone(); p.y += .9; bananaBurst(p); addBananas(250); state.btmCaught++;
+  if(state.play === 'monster'){ tg.alive = false; tg.mesh.visible = false; const p = tg.mesh.position.clone(); p.y += .9; bananaBurst(p); addXP(25); state.btmCaught++;
     if(state.form === 'mimic' && state.disguised){ state.disguised = false; refreshLooks(); }
-    hands.forEach(h => buzz(h, .8, 120)); showMsg(state.form === 'golden' ? 'HEAD POP! +250' : 'BANANA PULL! +250', 1.2);
+    hands.forEach(h => buzz(h, .8, 120)); showMsg(state.form === 'golden' ? 'HEAD POP! +25 XP' : 'BANANA PULL! +25 XP', 1.2);
     if(state.btmCaught >= bots.length) endMonsterMode(true); }
   else { tg.alive = false; tg.t = 2; tg.mesh.visible = false; const p = tg.mesh.position.clone(); p.y += .5; bananaBurst(p); hands.forEach(h => buzz(h, .7, 100)); }
 }
@@ -1991,8 +2079,8 @@ function startMonsterMode(mapKey){
   spawnBotMons(cnt - 1, rig.position.clone()); sfx.transform(); showMsg('BE THE ' + MON[state.form].name.toUpperCase() + '! Catch all ' + bots.length + ' monkeys!' + (cnt > 1 ? ' ' + (cnt - 1) + ' bot monster' + (cnt > 2 ? 's help' : ' helps') + ' you!' : ''), 3.5); refreshLooks();
 }
 function endMonsterMode(allCaught, why){ if(state.btmMap){ state.btmMap = null; restoreNodes(); } const run = state.play === 'btmrun'; botMons.forEach(m => scene.remove(m.mesh)); botMons.length = 0;
-  if(run){ if(why === 'caught') showMsg('A monster CAUGHT you! The monsters win this time.', 3.2); else { addBananas(5000); sfx.win(); showMsg('You SURVIVED the monsters! +5,000 bananas', 3.2); } }
-  else if(allCaught){ addBananas(5000); sfx.win(); showMsg('You caught every monke! +5,000 bananas', 3.2); }
+  if(run){ if(why === 'caught') showMsg('A monster CAUGHT you! The monsters win this time.', 3.2); else { addXP(500); sfx.win(); showMsg('You SURVIVED the monsters! +500 XP', 3.2); } }
+  else if(allCaught){ addXP(500); sfx.win(); showMsg('You caught every monke! +500 XP', 3.2); }
   else showMsg('Time is up! You caught ' + state.btmCaught + ' monkeys', 3);
   state.play = 'runner'; state.form = null; state.disguised = false; state.abilityT = 0;
   bots.forEach(b => { b.alive = false; b.mesh.visible = false; });
@@ -2192,7 +2280,7 @@ function openSecretGift(gf){ gf.g.visible = false; gf.t = 90; const p = gf.g.pos
   if(Math.random() < .5){ sfx.nope(); hands.forEach(h => buzz(h, .4, 80)); showMsg('A secret gift! ...it was EMPTY. Just a lump of coal!', 2.6); return; }
   bananaBurst(p, true); sfx.win(); hands.forEach(h => buzz(h, 1, 250));
   if(!prof.owned.includes('santa')){ prof.owned.push('santa'); saveProf(); showMsg('SECRET GIFT! You unlocked the SECRET SANTA monster! (Y menu to equip)', 4.5); }
-  else { addBananas(25000); showMsg('Another Secret Santa gift! +25,000 bananas', 3); } hudKey = ''; }
+  else { addXP(2500); showMsg('Another Secret Santa gift! +2,500 XP', 3); } hudKey = ''; }
 let pgEscapeT = 0, xmPortalCool = 0;
 function secretWorld(dt, t){
   const head = getHead(); const lvl = inXmas(head) ? 'xmas' : inPlay(head) ? 'play' : null;
@@ -2354,7 +2442,7 @@ let pvpRound = null;
 function pvpStart(){ if(!inRoom() || NET.role !== 'host'){ sfx.nope(); return; } if(!prof.dreamer){ sfx.nope(); showMsg('Escape the secret PLAYGROUND to unlock PvP!', 3); return; } if(infRound || NET.round){ sfx.nope(); return; } NET.pvpKO = {}; broadcast({ t: 'pvp', on: 1, time: 180 }); }
 function pvpStop(){ if(NET.role !== 'host' || !pvpRound) return; const ko = NET.pvpKO || {}; broadcast({ t: 'pvp', on: 0, ko }); }
 function pvpLocal(m){ if(m.on){ pvpRound = { time: m.time, ko: {} }; state.pvpHp = 3; sfx.reveal(); showMsg('PVP! Hit other players with your weapons. 3 hits = KO!', 3.5); }
-  else { const ko = m.ko || {}; let best = null, bn = 0; for(const [id, n] of Object.entries(ko)) if(n > bn){ bn = n; best = id; } pvpRound = null; state.pvpHp = 3; if(best === NET.myId){ addBananas(5000); sfx.win(); } showMsg(best ? 'PVP over! ' + (best === NET.myId ? 'YOU WIN' : nameOf(best) + ' wins') + ' with ' + bn + ' KOs!' : 'PVP over!', 4); }
+  else { const ko = m.ko || {}; let best = null, bn = 0; for(const [id, n] of Object.entries(ko)) if(n > bn){ bn = n; best = id; } pvpRound = null; state.pvpHp = 3; if(best === NET.myId){ addXP(500); sfx.win(); } showMsg(best ? 'PVP over! ' + (best === NET.myId ? 'YOU WIN' : nameOf(best) + ' wins') + ' with ' + bn + ' KOs!' : 'PVP over!', 4); }
   hudKey = ''; }
 function pvpHitAvatars(p, r){ for(const a of avatars.values()){ if(!a.head || a.alive === false) continue; const body = a.head.clone(); body.y -= .55; if(p.distanceTo(a.head) < r || p.distanceTo(body) < r + .1){ return a; } } return null; }
 function pvpShot(s, p){ const a = pvpHitAvatars(p, .3); if(a){ s.life = 0; sendHost({ t: 'pvpHit', to: a.id, d: s.dmg && s.dmg > 3 ? 2 : 1 }); bananaBurst(p.clone(), false); } }
@@ -2565,7 +2653,7 @@ function petAbilityTick(dt, t){ beamCool = Math.max(0, beamCool - dt); if(beamSh
     hands.forEach(h => h.petWas = h.gripNow); }
   // energy beam: hold A / X (or V on a computer), let go to fire
   if(petKey && petAbs(petKey).includes('beam') && !state.form && !state.eggHeld && state.scareT <= 0){ let held = false;
-    if(state.mode === 'vr') held = hands.some(h => h.gamepad && h.gamepad.buttons[4] && h.gamepad.buttons[4].pressed); else held = deskBeamKey;
+    if(state.mode === 'vr') held = hands.some(h => h.side === 'right' && h.gamepad && h.gamepad.buttons[4] && h.gamepad.buttons[4].pressed); else held = deskBeamKey;
     if(held && beamCool <= 0){ beamCharge += dt; if(petMesh && Math.random() < .3) bananaBurst(petMesh.position.clone(), false); if(beamCharge > .1 && Math.floor(beamCharge * 4) !== Math.floor((beamCharge - dt) * 4)) hands.forEach(h => buzz(h, .3 + beamCharge * .3, 40)); }
     else if(!held && beamCharge > 0){ if(beamCharge >= 1){ fireBeam(); beamCool = 6; } else if(beamCharge > .15) showMsg('Hold it longer to charge the beam!', 1.2); beamCharge = 0; } }
   // others' scare-prank pets: if YOU pet them, you get scared
@@ -3161,6 +3249,211 @@ addEventListener('keydown', e => { if(state.mode !== 'desk' || !comp.field || e.
   let k = null; if(/^Key[A-Z]$/.test(e.code)) k = e.code.slice(3); else if(/^Digit[0-9]$/.test(e.code)) k = e.code.slice(5); else if(e.code === 'Backspace') k = 'DEL'; else if(e.code === 'Enter') k = 'ENTER'; if(!k) return; e.preventDefault(); e.stopImmediatePropagation(); compKey(k); }, true);
 let compDrawT = 0; function compTick(dt){ compDrawT -= dt; if(compDrawT <= 0){ compDrawT = .5; drawComp(); } }
 
+// ===================== v1.17: LEVELS + XP + GEMS, THE MINES, MONKE MENU (X button), LEVEL !, KEBAB SKEWERS =====================
+let gems = load('monke.gems', 0);
+function saveGems(){ save('monke.gems', gems); }
+function addGems(n){ gems = Math.max(0, Math.min(1e24, gems + (Number(n) || 0))); saveGems(); hudKey = ''; }
+const xpNeed = L => Math.max(1000, 100 * L * L);
+function addXP(n){ n = Math.max(0, Math.round(Number(n) || 0)); if(!n) return; prof.xp = (prof.xp || 0) + n; let ups = 0; while(prof.xp >= xpNeed(prof.level) && ups < 1000){ prof.xp -= xpNeed(prof.level); prof.level++; ups++; } saveProf(); hudKey = ''; if(ups) onLevelUp(); }
+function onLevelUp(){ sfx.win(); hands.forEach(h => buzz(h, 1, 200)); bananaBurst(getHead().clone().add(new V3(0, .3, -.6)), true); const got = checkLevelUnlocks(); showMsg('LEVEL UP! You are LEVEL ' + fmt(prof.level) + '!' + (got.length ? ' You unlocked: ' + got.join(', ') + '!' : ''), got.length ? 5 : 3); }
+function checkLevelUnlocks(){ const got = []; for(const [k, L] of Object.entries(LEVEL_MON)) if(prof.level >= L && !prof.owned.includes(k)){ prof.owned.push(k); got.push('the ' + MON[k].name.toUpperCase()); }
+  if(prof.level >= 100 && !prof.inf100){ prof.inf100 = true; got.push('the INFINITE PICKAXE, INFINITE BACKPACK and TELEPORT MENU'); } if(got.length) saveProf(); return got; }
+function setLevel(L){ prof.level = Math.max(0, Math.min(1e9, Math.floor(Number(L) || 0))); prof.xp = 0;
+  prof.owned = prof.owned.filter(k => LEVEL_MON[k] === undefined || prof.level >= LEVEL_MON[k]); if(!prof.owned.includes(prof.equipped)) prof.equipped = 'lava';
+  if(prof.level < 100){ prof.inf100 = false; if(prof.pick === 'inf') prof.pick = bestPick(); if(prof.pack === 'inf') prof.pack = bestPack(); }
+  checkLevelUnlocks(); saveProf(); hudKey = ''; }
+const lvlCost = () => Math.max(1, xpNeed(prof.level) - (prof.xp || 0));
+function buyXP(n){ if(gems < n){ sfx.nope(); showMsg('Not enough gems! Mine ores in THE MINES and sell them.', 2.4); return; } addGems(-n); sfx.buy(); showMsg('+' + fmt(n) + ' XP!', 1.4); addXP(n); }
+function buyLevel(){ const c = lvlCost(); if(gems < c){ sfx.nope(); showMsg('The next level costs ' + fmt(c) + ' gems! You have ' + fmt(gems) + '.', 2.6); return; } addGems(-c); sfx.buy(); addXP(c); }
+checkLevelUnlocks();
+function v117Grant(what, n, from){ const by = from ? ' from the owner' : '';
+  if(what === 'level'){ setLevel(n); showMsg('Your level was set to ' + fmt(prof.level) + by + '!', 3); return true; }
+  if(what === 'gemsAdd'){ const v = Number(n) || 0; addGems(v); showMsg((v >= 0 ? 'You got ' : 'Taken away: ') + fmt(Math.abs(v)) + ' gems' + by + '!', 3); return true; }
+  if(what === 'gemsSet'){ gems = Math.max(0, Math.min(1e24, Number(n) || 0)); saveGems(); hudKey = ''; showMsg('Your gems were set to ' + fmt(gems) + by + '!', 3); return true; }
+  return false; }
+// ---------- pickaxes + backpacks ----------
+const PICKS = { wood: { n: 'WOODEN PICKAXE', cost: 0, pow: 1, col: 0x9a6a3a }, silver: { n: 'SILVER PICKAXE', cost: 5000, pow: 2, col: 0xdfe4ec }, gold: { n: 'GOLD PICKAXE', cost: 50000, pow: 4, col: 0xffd23f }, diamond: { n: 'DIAMOND PICKAXE', cost: 500000, pow: 7, col: 0x7fe8ff }, rainbow: { n: 'RAINBOW PICKAXE', cost: 5000000, pow: 999, col: 0xff66cc }, inf: { n: 'INFINITE PICKAXE', cost: -1, pow: 999, col: 0x7a2aff } };
+const PACKS = { small: { n: 'SMALL BACKPACK', cap: 10, cost: 0 }, large: { n: 'LARGE BACKPACK', cap: 20, cost: 25000 }, inf: { n: 'INFINITE BACKPACK', cap: Infinity, cost: -1 } };
+if(!prof.picks) prof.picks = ['wood']; if(!prof.pick) prof.pick = 'wood'; if(!prof.packs) prof.packs = ['small']; if(!prof.pack) prof.pack = 'small'; if(!prof.bag) prof.bag = {};
+const pickOwned = k => k === 'inf' ? prof.level >= 100 : prof.picks.includes(k), packOwned = k => k === 'inf' ? prof.level >= 100 : prof.packs.includes(k);
+function bestPick(){ return ['rainbow', 'diamond', 'gold', 'silver', 'wood'].find(k => prof.picks.includes(k)) || 'wood'; }
+function bestPack(){ return prof.packs.includes('large') ? 'large' : 'small'; }
+function curPick(){ return pickOwned(prof.pick) ? prof.pick : bestPick(); } function curPack(){ return packOwned(prof.pack) ? prof.pack : bestPack(); }
+function pickTap(k){ const P = PICKS[k]; if(pickOwned(k)){ prof.pick = k; saveProf(); sfx.click(); refreshPicks(); showMsg(P.n + ' equipped!', 1.6); return; }
+  if(P.cost < 0){ sfx.nope(); showMsg('The INFINITE PICKAXE unlocks at LEVEL 100!', 2.4); return; } if(gems < P.cost){ sfx.nope(); showMsg('The ' + P.n + ' costs ' + fmt(P.cost) + ' gems!', 2.2); return; }
+  addGems(-P.cost); prof.picks.push(k); prof.pick = k; saveProf(); sfx.buy(); refreshPicks(); showMsg('You bought the ' + P.n + '!', 2.4); }
+function packTap(k){ const P = PACKS[k]; if(packOwned(k)){ prof.pack = k; saveProf(); sfx.click(); hudKey = ''; showMsg(P.n + ' on your back!', 1.6); return; }
+  if(P.cost < 0){ sfx.nope(); showMsg('The INFINITE BACKPACK unlocks at LEVEL 100!', 2.4); return; } if(gems < P.cost){ sfx.nope(); showMsg('The ' + P.n + ' costs ' + fmt(P.cost) + ' gems!', 2.2); return; }
+  addGems(-P.cost); prof.packs.push(k); prof.pack = k; saveProf(); sfx.buy(); hudKey = ''; showMsg('You bought the ' + P.n + '! It holds ' + P.cap + ' ores.', 2.4); }
+// ---------- ores ----------
+const ORE_T = [['STONE', 0x9a9a9a, 5], ['COAL', 0x2e2e2e, 20], ['COPPER', 0xd8793a, 60], ['IRON', 0xd9b9a0, 150], ['SILVER', 0xe6ecf4, 400], ['GOLD', 0xffd23f, 1000], ['EMERALD', 0x2fe07a, 3000], ['RUBY', 0xff2a4a, 8000], ['DIAMOND', 0x7fe8ff, 20000], ['GALAXY', 0x7a3aff, 50000], ['RAINBOW', 0xff66cc, 100000]];
+const ORE_SIZE = [['SMALL', .26, .15], ['MEDIUM', .4, .4], ['BIG', .6, 1]];
+const oreValue = (t, s) => t === 10 ? [10000, 30000, 100000][s] : Math.max(1, Math.round(ORE_T[t][2] * ORE_SIZE[s][2]));
+const bagCount = () => Object.values(prof.bag).reduce((a, b) => a + b, 0), bagValue = () => Object.entries(prof.bag).reduce((a, [k, n]) => { const [t, s] = k.split('_').map(Number); return a + oreValue(t, s) * n; }, 0);
+const oreGeo = (() => { const gs = []; for(const [x, y, z, s] of [[0, 0, 0, 1], [.5, -.1, .2, .62], [-.45, -.15, -.25, .55]]){ const g = new THREE.OctahedronGeometry(s * .6, 0); g.scale(1, 1.5, 1); g.translate(x * .6, y * .6 + .2, z * .6); gs.push(g); } return mergeGeometries(gs, false); })();
+const oreMats = ORE_T.map(([, c], t) => toon(c, { emissive: t === 1 ? 0x111111 : c, emissiveIntensity: t < 2 ? .15 : t === 9 ? .9 : .55 }));
+const ores = []; { const R = v117rng(9117);
+  for(const S of MINE.secs){ for(let i = 0; i < 24; i++){ const r = R(); const t = S.k === 0 ? (r < .8 ? 0 : 1) : r < .6 ? S.k : r < .92 ? S.k - 1 : Math.min(10, S.k + 1); const sr = R(); const s = sr < .55 ? 0 : sr < .85 ? 1 : 2;
+      const wall = R() < .75, left = R() < .5; const x = wall ? (left ? S.xL + .25 : S.xR - .25) : S.xL + 1.2 + R() * (S.xR - S.xL - 2.4); const z = S.zA - 2 - R() * (MINE.len - 4); const y = wall ? .2 + R() * 2 : 0;
+      if(!wall && Math.abs(x - MINE.cx) < 1.3) continue; ores.push({ t, s, p: new V3(x, y, z), hp: 0, alive: true, rt: 0, rot: R() * 6.28, sec: S.k }); } }
+  const byT = ORE_T.map(() => []); ores.forEach(o => { o.idx = byT[o.t].length; byT[o.t].push(o); });
+  MINE.oreIM = byT.map((list, t) => { const im = new THREE.InstancedMesh(oreGeo, oreMats[t], Math.max(1, list.length)); im.count = list.length; scene.add(im); return im; }); }
+const _om = new THREE.Matrix4(), _oq = new THREE.Quaternion(), _os = new V3();
+function oreMatrix(o){ const sc = o.alive ? ORE_SIZE[o.s][1] * 2.3 : 0; _oq.setFromAxisAngle(new V3(0, 1, 0), o.rot); _os.set(sc, sc, sc); _om.compose(o.p, _oq, _os); MINE.oreIM[o.t].setMatrixAt(o.idx, _om); MINE.oreIM[o.t].instanceMatrix.needsUpdate = true; }
+ores.forEach(o => { o.hp = 1 + o.t; oreMatrix(o); }); MINE.oreIM.forEach(im => im.computeBoundingSphere());
+const oreCenter = o => o.p.clone().add(new V3(0, .3 * ORE_SIZE[o.s][1] * 2.3, 0));
+// rock chips
+const chips = []; { const cm = toon(0x8a8a8a); for(let i = 0; i < 18; i++){ const m = new THREE.Mesh(G.box, cm); m.scale.setScalar(.05); m.visible = false; scene.add(m); chips.push({ m, v: new V3(), t: 0 }); } }
+function chipBurst(p, col){ let n = 0; for(const c of chips){ if(c.t > 0) continue; c.m.material = oreMats[col] || c.m.material; c.m.position.copy(p); c.v.set(rnd(-2, 2), rnd(1, 3.5), rnd(-2, 2)); c.t = .7; c.m.visible = true; if(++n >= 6) break; } }
+function hitOre(o, h){ const P = PICKS[curPick()]; o.hp -= P.pow; const c = oreCenter(o); chipBurst(c, o.t); tone(180 + o.t * 40, .07, 'square', .14, 90); if(h) buzz(h, .6, 50);
+  if(o.hp > 0){ showMsg(ORE_T[o.t][0] + ' ORE · ' + Math.ceil(o.hp / P.pow) + ' more hit' + (Math.ceil(o.hp / P.pow) > 1 ? 's' : ''), .8); return; }
+  const cap = PACKS[curPack()].cap; if(bagCount() >= cap){ o.hp = 1; sfx.nope(); showMsg('Your backpack is FULL (' + cap + ')! Sell your ores at the MINE SHOP or the SELL machine.', 2.6); return; }
+  breakOre(o, h); if(curPick() === 'inf') for(const q of ores) if(q !== o && q.alive && q.p.distanceTo(o.p) < 1.8 && bagCount() < cap) breakOre(q, h, true); }
+function breakOre(o, h, quiet){ o.alive = false; o.rt = 35; oreMatrix(o); const k = o.t + '_' + o.s; prof.bag[k] = (prof.bag[k] || 0) + 1; saveProf(); hudKey = '';
+  addXP(1 + Math.floor(Math.sqrt(oreValue(o.t, o.s)))); if(quiet) return; tone(600 + o.t * 60, .18, 'triangle', .18, 1400); if(o.t >= 9) sfx.win();
+  showMsg('+1 ' + ORE_SIZE[o.s][0] + ' ' + ORE_T[o.t][0] + ' ORE (' + fmt(oreValue(o.t, o.s)) + ' gems) · backpack ' + bagCount() + '/' + (PACKS[curPack()].cap === Infinity ? '\u221E' : PACKS[curPack()].cap), 2); }
+function sellBag(){ const v = bagValue(), n = bagCount(); if(!n){ sfx.nope(); showMsg('Your backpack is empty! Mine some ores first.', 1.8); return; } prof.bag = {}; saveProf(); addGems(v); sfx.sell(); hands.forEach(h => buzz(h, .8, 150)); showMsg('SOLD ' + n + ' ore' + (n > 1 ? 's' : '') + '! +' + fmt(v) + ' gems', 2.8); }
+// ---------- pickaxe in your hand (only in the mines) ----------
+const rainbowMat = toon(0xff66cc, { emissive: 0xff66cc, emissiveIntensity: .5 });
+function makePickaxe(k){ const g = new THREE.Group(); const P = PICKS[k]; const hm = toon(k === 'inf' ? 0x2a1050 : 0x7a5230); const head = k === 'rainbow' ? rainbowMat : toon(P.col, { emissive: k === 'inf' ? 0x7a2aff : k === 'diamond' ? 0x2a8aa0 : 0x000000, emissiveIntensity: .7 });
+  const st = new THREE.Mesh(G.cyl6, hm); st.scale.set(.018, .6, .018); st.rotation.x = Math.PI / 2; st.position.z = -.28; g.add(st);
+  const hd = new THREE.Mesh(G.box, head); hd.scale.set(.05, .1, .09); hd.position.z = -.57; g.add(hd);
+  for(const s of [-1, 1]){ const c = new THREE.Mesh(G.cone, head); c.scale.set(.035, .2, .035); c.rotation.x = s < 0 ? Math.PI : 0; c.position.set(0, s * .14, -.57); g.add(c); }
+  if(k === 'inf'){ const gl = new THREE.Mesh(G.sph, basic(0xb05cff, { transparent: true, opacity: .35 })); gl.scale.setScalar(.12); gl.position.z = -.57; g.add(gl); }
+  g.visible = false; return g; }
+const PICK_TIP = new V3(0, 0, -.57);
+const handPicks = hands.map(h => { const set = {}; for(const k of Object.keys(PICKS)){ set[k] = makePickaxe(k); h.aim.add(set[k]); } return set; });
+const deskPicks = {}; for(const k of Object.keys(PICKS)){ deskPicks[k] = makePickaxe(k); deskPicks[k].position.set(.32, -.3, -.35); deskPicks[k].rotation.set(.5, -.1, 0); camera.add(deskPicks[k]); }
+let pickSwingT = 0; function refreshPicks(){ hudKey = ''; }
+function inMine(p){ return p.x > MINE.hall.x1 - 3 && p.x < MINE.hall.x2 + 3 && p.z < MINE.hall.z1 + .5 && p.z > MINE.zEnd - .5; }
+function mineSec(z){ return Math.max(-1, Math.min(MINE.n - 1, Math.floor((MINE.z0 - z) / MINE.len))); }
+function canTeleportNow(){ return !(state.scareT > 0 || state.play === 'monster' || state.play === 'btmrun' || infRound || mpRound || brRound || colRound || bfRound); }
+// ---------- mine shop (entrance hall) ----------
+{ const L = MINE.hall.x1 + .07, Rx = MINE.hall.x2 - .07;
+  place(sign('MINE SHOP', 2.6, .6, '#3a2a14', '#ffd23f', 110, 'sell ores for GEMS · buy XP + levels'), L, 3.1, -40, Math.PI / 2);
+  addUIButton(L, 2.1, -40, Math.PI / 2, 2.2, .5, () => ['SELL ALL ORES', bagCount() ? bagCount() + ' ores · +' + fmt(bagValue()) + ' gems' : 'your backpack is empty', '#2e7d4f', '#ffffff'], sellBag);
+  addUIButton(L, 1.45, -38.6, Math.PI / 2, .62, .4, () => ['+10 XP', '10 gems', '#1f5a8a', '#ffffff'], () => buyXP(10));
+  addUIButton(L, 1.45, -39.5, Math.PI / 2, .62, .4, () => ['+100 XP', '100 gems', '#1f5a8a', '#ffffff'], () => buyXP(100));
+  addUIButton(L, 1.45, -40.4, Math.PI / 2, .62, .4, () => ['+1,000 XP', '1,000 gems', '#1f5a8a', '#ffffff'], () => buyXP(1000));
+  addUIButton(L, 1.45, -41.4, Math.PI / 2, .9, .4, () => ['NEXT LEVEL', fmt(lvlCost()) + ' gems', '#7a2aa0', '#ffffff'], buyLevel);
+  addUIButton(L, .85, -40, Math.PI / 2, 2.2, .4, () => ['LEVEL ' + fmt(prof.level) + ' · ' + fmt(prof.xp || 0) + ' / ' + fmt(xpNeed(prof.level)) + ' XP', fmt(gems) + ' gems', '#15181e', '#7fe8ff'], () => {});
+  place(sign('PICKAXES + BACKPACKS', 2.8, .6, '#3a2a14', '#7fe8ff', 100, 'better pickaxe = fewer hits'), Rx, 3.1, -40, -Math.PI / 2);
+  const picks = Object.keys(PICKS); picks.forEach((k, i) => addUIButton(Rx, 2.15 - Math.floor(i / 3) * .5, -39 - (i % 3) * .95, -Math.PI / 2, .9, .42, () => { const P = PICKS[k], own = pickOwned(k), on = curPick() === k; return [P.n.replace(' PICKAXE', ''), on ? 'EQUIPPED' : own ? 'tap to use' : P.cost < 0 ? 'LEVEL 100' : fmt(P.cost) + ' gems', on ? '#2e7d4f' : own ? '#2a2f39' : '#5a3a1a', '#ffffff']; }, () => pickTap(k)));
+  Object.keys(PACKS).forEach((k, i) => addUIButton(Rx, 1.05, -39 - i * .95, -Math.PI / 2, .9, .42, () => { const P = PACKS[k], own = packOwned(k), on = curPack() === k; return [P.n.replace(' BACKPACK', ' PACK'), on ? 'ON YOUR BACK' : own ? 'tap to use' : P.cost < 0 ? 'LEVEL 100' : fmt(P.cost) + ' gems', on ? '#2e7d4f' : own ? '#2a2f39' : '#1f4a5a', '#ffffff']; }, () => packTap(k)));
+  place(sign('THE MINES', 3.4, .8, '#2a1c0c', '#ffd23f', 120, 'the DEEPER you go, the BETTER the ores'), -600, 5.2, MINE.hall.z2 + .3, 0); }
+place(sign('THE MINES', 1.8, .5, '#2a1c0c', '#ffd23f', 100, 'jump in the hole! \u2193'), 6.92, 2.3, MINE_HOLE.z, -Math.PI / 2);
+for(const S of MINE.secs) place(sign('DEPTH ' + (S.k + 1) * 40 + 'm', 2.2, .5, '#15100a', '#' + MINE_GLOW[S.k].toString(16).padStart(6, '0'), 100, ORE_T[S.k][0] + ' CAVES'), -600, 5.4, S.zA - .3, Math.PI);
+// elevator pads: one in the hall back to the lobby, one per depth back up to the mine shop
+const minePads = []; { const pm = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .75 });
+  const mk = (x, z, c, label, go) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .06, 24), pm(c)); m.position.set(x, .04, z); scene.add(m); const b = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 2.6, 20, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .15, side: THREE.DoubleSide, depthWrite: false })); b.position.set(x, 1.3, z); scene.add(b); place(sign(label, 1.1, .3, '#15181e', '#ffffff', 80), x, 2.75, z, Math.PI); minePads.push({ p: new V3(x, 0, z), go, cool: 0 }); };
+  mk(-606, -32.5, 0x5dff9a, '\u2B06 LOBBY', () => { tpTo(spawnPos()); showMsg('Back in the lobby! Sell ores at the SELL machine, or jump back in the hole.', 2.6); });
+  for(const S of MINE.secs) if(S.k > 0) mk(S.xL + 1.3, S.zA - 3, 0xffd23f, '\u2B06 MINE SHOP', () => { tpTo(MINE.spawn.clone()); showMsg('Back at the MINE SHOP!', 1.8); }); }
+// ---------- MONKE MENU (left X button / X key): level, gems, teleport, mod menu, mining ----------
+let mmOpen = false, mmTab = 'lvl', mmPage = 0; const mmGroup = new THREE.Group(); mmGroup.visible = false; scene.add(mmGroup);
+{ const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.22), new THREE.MeshBasicMaterial({ color: 0x120c1e, transparent: true, opacity: .94 })); bg.position.set(0, .1, -.02); bg.raycast = () => {}; mmGroup.add(bg); }
+const mbtn = (x, y, w, h, label, press, vis) => { const b = addUIButton(0, 0, 0, 0, w, h, label, press, () => mmOpen && (!vis || vis())); scene.remove(b.mesh); mmGroup.add(b.mesh); b.mesh.position.set(x, y, 0); return b; };
+const tpOK = () => prof.level >= 100;
+const TP_SPOTS = () => [['LOBBY', '#2e7d4f', () => spawnPos()], ['THE MINES', '#6a4a1a', () => MINE.spawn.clone()], ['LAB', '#1f6a4a', () => new V3(0, 0, -20)], ['BACKROOMS', '#8a7a2a', () => new V3(0, 0, -45)], ['BIG BACKROOMS WING', '#8a7a2a', () => new V3(11, 0, -48)], ['LEVEL ! (run!)', '#8a1010', () => LVB.spawn.clone()],
+  ['POOL ROOMS', '#1f6fa0', () => new V3(0, 0, -83.6)], ['NIGHTMARE', '#3a0a14', () => new V3(0, 0, -114.5)], ['DREAMCORE', '#8a6ad0', () => new V3(0, 0, -139)], ['TAG FOREST', '#2f5a26', () => new V3(MAPS.forest.spawn[0], 0, MAPS.forest.spawn[1])], ['MEGA LAB', '#1f3a2a', () => new V3(MAPS.mlab.spawn[0], 0, MAPS.mlab.spawn[1])], ['MEGA BACKROOMS', '#5a4a1a', () => new V3(MAPS.mback.spawn[0], 0, MAPS.mback.spawn[1])],
+  ['MEGA POOL', '#1f5a7a', () => new V3(MAPS.mpool.spawn[0], 0, MAPS.mpool.spawn[1])], ['COLISEUM', '#6a1a1a', () => new V3(MAPS.col.spawn[0], 0, MAPS.col.spawn[1])], ['BANANA PLANTATION', '#b88a00', () => new V3(MAPS.bf.spawn[0], 0, MAPS.bf.spawn[1])], ['CHRISTMAS LEVEL', '#a3121e', () => XM_SPAWN.clone()], ['SECRET PLAYGROUND', '#c2408f', () => PG_SPAWN.clone()], ['DARK AREA', '#202024', () => DK_SPAWN.clone()]];
+function teleportTo(name, f){ if(!canTeleportNow()){ sfx.nope(); showMsg('You can\'t teleport right now!', 1.6); return; } closeMM(); tpTo(f()); sfx.transform(); hands.forEach(k => buzz(k, .7, 150)); showMsg('Teleported to ' + name + '!', 1.8); }
+function mmItems(){ const out = [];
+  if(mmTab === 'lvl'){ out.push({ t: 'LEVEL ' + fmt(prof.level), s: fmt(prof.xp || 0) + ' / ' + fmt(xpNeed(prof.level)) + ' XP', bg: '#7a2aa0', go: () => {} }, { t: fmt(gems) + ' GEMS', s: 'mine ores + sell them', bg: '#13897f', go: () => {} });
+    out.push({ t: '+10 XP', s: '10 gems', bg: '#1f5a8a', go: () => buyXP(10) }, { t: '+100 XP', s: '100 gems', bg: '#1f5a8a', go: () => buyXP(100) }, { t: '+1,000 XP', s: '1,000 gems', bg: '#1f5a8a', go: () => buyXP(1000) }, { t: 'NEXT LEVEL', s: fmt(lvlCost()) + ' gems', bg: '#5a1a8a', go: buyLevel });
+    for(const [k, L] of Object.entries(LEVEL_MON).sort((a, b) => a[1] - b[1])){ const own = prof.owned.includes(k); out.push({ t: MON[k].name.toUpperCase(), s: own ? 'UNLOCKED' : 'LEVEL ' + L, bg: own ? '#2e7d4f' : '#2a2f39', go: () => { if(own){ prof.equipped = k; showMsg(MON[k].name + ' equipped for Be the Monster!', 1.8); } else { sfx.nope(); showMsg('Reach LEVEL ' + L + ' to unlock the ' + MON[k].name + '!', 2); } } }); }
+    out.push({ t: 'TELEPORT MENU', s: tpOK() ? 'UNLOCKED' : 'LEVEL 100', bg: tpOK() ? '#2e7d4f' : '#2a2f39', go: () => { mmTab = 'tp'; mmPage = 0; } }); }
+  else if(mmTab === 'tp'){ if(!tpOK()) out.push({ t: 'LOCKED', s: 'the teleport menu unlocks at LEVEL 100', bg: '#5a1a1a', go: () => { sfx.nope(); } }); else for(const [n, c, f] of TP_SPOTS()) out.push({ t: n, s: 'tap to teleport', bg: c, go: () => teleportTo(n, f) }); }
+  else if(mmTab === 'mod'){ if(!prof.modOwned) out.push({ t: 'NO MOD MENU', s: 'buy the MOD MENU in the shop', bg: '#5a1a1a', go: () => {} });
+    else { out.push({ t: 'LONG ARMS', s: prof.longArms ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.longArms ? '#2e7d4f' : '#2a2f39', go: () => { prof.longArms = !prof.longArms; } }, { t: 'RAINBOW FUR', s: prof.rainbow ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.rainbow ? '#b05cff' : '#2a2f39', go: () => { prof.rainbow = !prof.rainbow; refreshLooks(); } }); } }
+  else { out.push({ t: PICKS[curPick()].n, s: 'your pickaxe', bg: '#6a4a1a', go: () => {} }, { t: PACKS[curPack()].n, s: bagCount() + ' / ' + (PACKS[curPack()].cap === Infinity ? '\u221E' : PACKS[curPack()].cap) + ' ores', bg: '#1f4a5a', go: () => {} }, { t: 'BACKPACK WORTH', s: fmt(bagValue()) + ' gems', bg: '#13897f', go: () => {} });
+    for(const [k, n] of Object.entries(prof.bag)){ if(!n) continue; const [t, s] = k.split('_').map(Number); out.push({ t: ORE_SIZE[s][0] + ' ' + ORE_T[t][0], s: 'x' + n + ' · ' + fmt(oreValue(t, s)) + ' each', bg: '#2a2f39', go: () => {} }); } }
+  return out; }
+mbtn(-.12, .62, 1.12, .13, () => ['MONKE MENU', state.mode === 'desk' ? 'press X to close · aim + click (or E)' : 'press X again to close · tap a tab', '#7a2aa0', '#ffffff'], () => {});
+mbtn(.6, .62, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => closeMM());
+[['lvl', 'LEVEL + XP'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mod', 'MOD MENU']].forEach(([k, l], i) => mbtn(-.5 + i * .335, .47, .32, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
+for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
+  mbtn(-.5 + c * .335, .32 - r * .15, .32, .13, () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return ['', '', '#120c1e', '#120c1e']; return [it.t, it.s, it.bg, '#ffffff']; },
+    () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return; it.go(); saveProf(); sfx.click(); }, () => !!mmItems()[mmPage * 16 + i]); }
+mbtn(-.5, -.45, .3, .1, () => ['< PREV', '', '#2a2f39', '#ffffff'], () => { mmPage = Math.max(0, mmPage - 1); sfx.click(); }, () => mmPage > 0);
+mbtn(.5, -.45, .3, .1, () => ['NEXT >', '', '#2a2f39', '#ffffff'], () => { mmPage++; sfx.click(); }, () => mmItems().length > (mmPage + 1) * 16);
+function closeMM(){ mmOpen = false; mmGroup.visible = false; }
+function toggleMM(){ if(mmOpen){ closeMM(); sfx.click(); return; } if(equipOpen){ equipOpen = false; equipGroup.visible = false; }
+  const head = getHead().clone(); const f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; if(f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize();
+  const dsk = state.mode !== 'vr'; mmGroup.position.copy(head).addScaledVector(f, dsk ? 1.25 : .7); mmGroup.position.y = head.y - (dsk ? .1 : .28); mmGroup.lookAt(head.x, mmGroup.position.y, head.z); mmOpen = true; mmGroup.visible = true; mmPage = 0; sfx.click(); refreshButtons(); }
+addEventListener('keydown', e => { if(e.code !== 'KeyX' || e.repeat || state.mode !== 'desk' || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return; toggleMM(); });
+// ---------- desktop mining: click while holding the pickaxe ----------
+renderer.domElement.addEventListener('mousedown', () => { if(state.mode !== 'desk' || document.pointerLockElement !== renderer.domElement || state.form || !inMine(getHead())) return; deskMine(); });
+function deskMine(){ pickSwingT = .25; const from = getHead().clone(), dir = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); let best = null, bt = 3.4;
+  for(const o of ores){ if(!o.alive || Math.abs(o.p.z - from.z) > 6) continue; const c = oreCenter(o); const t = c.clone().sub(from).dot(dir); if(t < 0 || t > bt) continue; const d = from.clone().addScaledVector(dir, t).distanceTo(c); if(d < ORE_SIZE[o.s][1] * 1.2 + .3){ best = o; bt = t; } }
+  if(best) hitOre(best, null); else tone(140, .05, 'square', .06); }
+// ---------- LEVEL ! (Run For Your Life) ----------
+function inLevelBang(p){ return p.x > -907 && p.x < -893 && p.z < -29 && p.z > LVB.z2 - 1; }
+function inAnnex(p){ return p.x > 7.2 && p.x < ANNEX.x2 + .5 && p.z < ANNEX.z1 + .5 && p.z > ANNEX.z2 - .5; }
+const lvMon = (() => { const m = MON.twisted.make(false, false); m.visible = false; scene.add(m); const em = basic(0xff1010); for(const s of [-1, 1]){ const e = new THREE.Mesh(G.sph, em); e.scale.setScalar(.07); e.position.set(s * .14, 1.75, .38); m.add(e); } return m; })();
+let lvRun = null, blackDoorCool = 0;
+function startLevelBang(){ tpTo(LVB.spawn.clone()); lvRun = { t: 0, go: false, beep: 0, grace: .6 }; lvMon.visible = false; sfx.reveal(); hands.forEach(h => buzz(h, 1, 300)); showMsg('You NO-CLIPPED into LEVEL ! ... something is coming. Get ready to RUN!', 3.5); }
+function lvTick(dt, hd){ if(!lvRun) return; if(lvRun.grace > 0){ lvRun.grace -= dt; return; } if(!inLevelBang(hd)){ lvRun = null; lvMon.visible = false; return; }
+  lvRun.t += dt; lvRun.beep -= dt; if(lvRun.beep <= 0){ lvRun.beep = .55; tone(lvRun.go ? 880 : 520, .18, 'square', .1, lvRun.go ? 660 : 520); }
+  if(!lvRun.go){ const left = Math.ceil(3.5 - lvRun.t); if(left !== lvRun.shown){ lvRun.shown = left; if(left > 0) showMsg(left + '...', .9); } if(lvRun.t >= 3.5){ lvRun.go = true; lvRun.t = 0; lvMon.position.set(-900, 0, -31); lvMon.visible = true; sfx.scare('mimic'); showMsg('RUN FOR YOUR LIFE!!! Get to the EXIT at the end!', 2.5); } return; }
+  const sp = Math.min(5.0, 3.4 + lvRun.t * .045); const to = new V3(hd.x - lvMon.position.x, 0, hd.z - lvMon.position.z); const d = to.length();
+  if(d > .01){ lvMon.position.addScaledVector(to.normalize(), Math.min(d, sp * dt)); lvMon.rotation.y = Math.atan2(to.x, to.z); } lvMon.position.y = Math.abs(Math.sin(lvRun.t * 9)) * .12;
+  if(d < 1.1){ lvRun = null; lvMon.visible = false; state.flashT = 1.2; sfx.scare('twisted'); hands.forEach(h => buzz(h, 1, 500)); tpTo(new V3(36.5, 0, -62.75)); showMsg('IT CAUGHT YOU! ...you woke up back in the backrooms. Try the black door again!', 3.5); return; }
+  if(hd.z < LVB.exitZ){ lvRun = null; lvMon.visible = false; addGems(10000); prof.lvEscapes = (prof.lvEscapes || 0) + 1; saveProf(); sfx.win(); hands.forEach(h => buzz(h, 1, 400)); tpTo(spawnPos()); addXP(1500); showMsg('YOU ESCAPED LEVEL ! +1,500 XP and +10,000 gems!', 4); } }
+// ---------- KEBAB MONSTER: monkes get stuck on the skewers (they can slip off!) ----------
+const kebabStuck = [];
+function kebabSticks(){ const out = []; const tx = isToxic('kebab');
+  if(state.mode === 'vr'){ for(const h of hands){ if(!h.side || !h.skew) continue; const sk = tx ? h.skewerT : h.skewer; out.push({ key: h.side, obj: sk, h }); } }
+  else if(mouseHeld) deskHold.forEach((g, i) => { const sk = g.userData && (tx ? g.userData.skewerT : g.userData.skewer); if(sk && sk.visible) out.push({ key: 'd' + i, obj: sk, h: null }); });
+  for(const s of out){ s.a = s.obj.localToWorld(new V3(0, 0, -.3)); s.b = s.obj.localToWorld(new V3(0, 0, -.86)); } return out; }
+function unstick(k, why){ const tg = k.tg; tg.held = false; tg.mesh.rotation.z = 0; tg.mesh.position.y = k.y0; kebabStuck.splice(kebabStuck.indexOf(k), 1); if(why) showMsg(why, 1.3); }
+function stickTarget(tg, key, h){ const s = tg.mesh.scale.x; const c = tg.mesh.position.clone(); c.y += .55 * s; tg.held = true; kebabStuck.push({ tg, key, t: 0, y0: tg.mesh.position.y, slot: kebabStuck.filter(k => k.key === key).length, drip: 0 }); bananaBurst(c, false); sfx.skewer(); if(h) buzz(h, .8, 80); showMsg('SKEWERED! Keep holding... it might slip off!', 1.6); }
+function kebabTick(dt){ const on = state.form === 'kebab' && (state.play === 'monster' || state.play === 'sandbox') && !mpRound;
+  if(!on){ while(kebabStuck.length) unstick(kebabStuck[0]); return; }
+  if(state.mode === 'desk' && deskPull.tg && !deskPull.tg.root && mouseHeld){ const tg = deskPull.tg; deskPull.tg = null; pullGoo.forEach(m => m.visible = false); tg.held = false; stickTarget(tg, 'd1', null); }
+  const sticks = kebabSticks(), list = state.play === 'monster' ? bots : practice, rad = state.mode === 'vr' ? .38 : .75;
+  for(const st of sticks){ const v = st.b.clone(); if(st.prev){ st.speed = v.distanceTo(st.prev) / Math.max(dt, 1e-3); } st.prev = v; const seg = st.b.clone().sub(st.a), L2 = seg.lengthSq();
+    for(const tg of list){ if(!tg.alive || tg.held || tg.root) continue; const s = tg.mesh.scale.x; const c = tg.mesh.position.clone(); c.y += .55 * s; const u = Math.max(0, Math.min(1, c.clone().sub(st.a).dot(seg) / L2)); if(st.a.clone().addScaledVector(seg, u).distanceTo(c) > rad) continue;
+      if(kebabStuck.filter(k => k.key === st.key).length >= 3) break; stickTarget(tg, st.key, st.h); } }
+  for(const k of kebabStuck.slice()){ const st = sticks.find(s => s.key === k.key); if(!st){ unstick(k, 'It slipped off your skewer!'); continue; }
+    const sk = state.mode === 'vr' ? (sticks.find(s => s.key === k.key).obj) : st.obj; const sc = k.tg.mesh.scale.x; const p = sk.localToWorld(new V3(0, 0, -.62 + k.slot * .14));
+    k.t += dt; k.tg.mesh.position.set(p.x, p.y - .55 * sc, p.z); k.tg.mesh.rotation.z = Math.sin(k.t * 22) * .5; k.tg.mesh.rotation.y += dt * 5;
+    k.drip -= dt; if(k.drip <= 0){ k.drip = .35; bananaBurst(p.clone(), false); }
+    if(st.h && st.h.handVel && st.h.handVel.length() > 4.5 && k.t > .3){ unstick(k, 'You flung it off your skewer!'); continue; }
+    if(k.t > .6 && Math.random() < dt * .22){ unstick(k, 'It wiggled free and slipped off!'); continue; }
+    if(k.t >= 2.2){ const tg = k.tg; unstick(k); bananaBurst(p.clone(), true); catchTarget(tg); } } }
+// ---------- per frame ----------
+let xPrev = false, wasMineEnv = false, minePrevTip = [null, null], mineHitCool = [0, 0];
+function v117Tick(dt, t){ const hd = getHead(); hudKey = hudKey;
+  // X button (left controller) = MONKE MENU
+  if(state.mode === 'vr'){ const L = hands.find(h => h.side === 'left' && h.gamepad); const x = !!(L && L.gamepad.buttons[4] && L.gamepad.buttons[4].pressed); if(x && !xPrev) toggleMM(); xPrev = x; }
+  // the hole in the lobby
+  if(Math.hypot(hd.x - MINE_HOLE.x, hd.z - MINE_HOLE.z) < .85 && hd.y < 2.6 && state.play !== 'monster' && !state.form){ tpTo(MINE.spawn.clone()); tone(400, .6, 'sine', .2, 80); noise(.6, 1500, 200, .25); hands.forEach(h => buzz(h, .9, 250)); showMsg('You jumped into THE MINES! Swing your pickaxe at the glowing ores. The deeper you go, the better they get!', 4); }
+  for(const p of minePads){ p.cool = Math.max(0, p.cool - dt); if(p.cool <= 0 && Math.hypot(hd.x - p.p.x, hd.z - p.p.z) < .6 && Math.abs(hd.y - 1.4) < 1.4){ p.cool = 2; p.go(); sfx.transform(); } }
+  // pickaxe in the mines
+  const mine = inMine(hd) && !state.form, pk = curPick();
+  hands.forEach((h, i) => { for(const k in handPicks[i]) handPicks[i][k].visible = state.mode === 'vr' && mine && h.side === 'right' && k === pk; });
+  for(const k in deskPicks) deskPicks[k].visible = state.mode === 'desk' && mine && k === pk;
+  if(pickSwingT > 0){ pickSwingT = Math.max(0, pickSwingT - dt); } { const sw = pickSwingT > 0 ? Math.sin((1 - pickSwingT / .25) * Math.PI) : 0; for(const k in deskPicks) deskPicks[k].rotation.set(.5 - sw * 1.5, -.1, 0); }
+  rainbowMat.color.setHSL((t * .25) % 1, .9, .6); rainbowMat.emissive.copy(rainbowMat.color); oreMats[10].color.setHSL((t * .25 + .5) % 1, .9, .62); oreMats[10].emissive.copy(oreMats[10].color);
+  if(mine && state.mode === 'vr') hands.forEach((h, i) => { mineHitCool[i] = Math.max(0, mineHitCool[i] - dt); if(h.side !== 'right') return; const tip = handPicks[i][pk].localToWorld(PICK_TIP.clone()); const prev = minePrevTip[i]; minePrevTip[i] = tip.clone(); if(!prev || mineHitCool[i] > 0) return; const sp = tip.distanceTo(prev) / Math.max(dt, 1e-3); if(sp < 1.4) return;
+    let best = null, bd = 1e9; for(const o of ores){ if(!o.alive || Math.abs(o.p.z - tip.z) > 3) continue; const d = oreCenter(o).distanceTo(tip); if(d < ORE_SIZE[o.s][1] * 1.1 + .16 && d < bd){ bd = d; best = o; } } if(best){ hitOre(best, h); mineHitCool[i] = .22; } });
+  for(const o of ores) if(!o.alive){ o.rt -= dt; if(o.rt <= 0){ o.alive = true; o.hp = 1 + o.t; oreMatrix(o); } }
+  for(const c of chips) if(c.t > 0){ c.t -= dt; c.v.y -= 9 * dt; c.m.position.addScaledVector(c.v, dt); c.m.rotation.x += dt * 9; if(c.t <= 0) c.m.visible = false; }
+  // sell ores at the lobby SELL machine too
+  if(bagCount() && state.play === 'runner'){ const pts = state.mode === 'vr' ? hands.filter(h => h.side).map(h => h.grip.getWorldPosition(new V3())) : [rig.position.clone().add(new V3(0, 1, 0))]; if(pts.some(p => sellZone.containsPoint(p))) sellBag(); }
+  // the black door in the big backrooms wing
+  blackDoorCool = Math.max(0, blackDoorCool - dt); if(!lvRun && blackDoorCool <= 0 && hd.x > BLACK_DOOR.x - 1.1 && Math.abs(hd.z - BLACK_DOOR.z) < .9 && hd.y < 2.8 && !state.form && canTeleportNow()){ blackDoorCool = 3; startLevelBang(); }
+  lvTick(dt, hd); kebabTick(dt); }
+// lighting + fog for the mines and Level ! (runs after the normal fog code)
+const _mineFog = new THREE.Color(), _lvFog = new THREE.Color(0x2a0306);
+function v117Env(hd, dt){ const r = Math.min(1, dt * 3);
+  if(inMine(hd)){ const k = mineSec(hd.z); _mineFog.setHex(k < 0 ? 0x1a140e : 0x0c0a08).lerp(new THREE.Color(k < 0 ? 0x1a140e : MINE_GLOW[k]), .06); scene.fog.color.lerp(_mineFog, r); scene.background.copy(scene.fog.color); scene.fog.near += (3 - scene.fog.near) * r; scene.fog.far += (30 - scene.fog.far) * r;
+    hemi.color.lerp(new THREE.Color(0xffe2b0), r); hemi.groundColor.lerp(new THREE.Color(0x2a2018), r); hemi.intensity += (.9 - hemi.intensity) * r; sun.intensity += (.15 - sun.intensity) * r; wasMineEnv = true; return; }
+  if(inLevelBang(hd)){ scene.fog.color.lerp(_lvFog, r); scene.background.copy(scene.fog.color); scene.fog.near += (2 - scene.fog.near) * r; scene.fog.far += (24 - scene.fog.far) * r; hemi.color.lerp(new THREE.Color(0xff4040), r); const fl = Math.random() < .08 ? .35 : 1; hemi.intensity = (lvRun && lvRun.go ? .75 : 1.0) * fl; sun.intensity += (.1 - sun.intensity) * r; wasMineEnv = true; return; }
+  if(wasMineEnv){ wasMineEnv = false; if(!GFX_HIGH){ hemi.intensity = HEMI0; sun.intensity = SUN0; hemi.color.copy(HEMI_BASE.sky); hemi.groundColor.copy(HEMI_BASE.ground); } } }
+function v117WristLine(){ const cap = PACKS[curPack()].cap; return 'LV ' + fmt(prof.level) + ' · ' + fmt(gems) + ' gems' + (inMine(getHead()) || bagCount() ? ' · bag ' + bagCount() + '/' + (cap === Infinity ? '\u221E' : cap) : ''); }
+window.__v117 = { get gems(){ return gems; }, setGems(v){ gems = v; saveGems(); }, addXP, setLevel, buyXP, buyLevel, xpNeed, lvlCost, ores, hitOre, sellBag, bagCount, bagValue, pickTap, packTap, curPick, curPack, toggleMM, get mmOpen(){ return mmOpen; }, set mmTab(v){ mmTab = v; }, mmItems, MINE, MINE_HOLE, ANNEX, LVB, BLACK_DOOR, startLevelBang, get lvRun(){ return lvRun; }, lvMon, kebabStuck, deskMine, inMine, v117Grant, teleportTo, TP_SPOTS };
+
 // ---------- toxic waste traps ----------
 const traps = [];
 { const puddleM = new THREE.MeshBasicMaterial({ color: 0x5fd11a, transparent: true, opacity: .85, depthWrite: false }); const glowM = new THREE.MeshBasicMaterial({ map: glowTex, color: 0x9dff3a, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -3420,11 +3713,11 @@ function startSoloInfection(){ if(inRoom() || infRound || state.play === 'monste
   showMsg(first === 'me' ? 'SOLO INFECTION! You are the LAVA MONKEY! Tag all the bots!' : 'SOLO INFECTION! ' + INF_BOT_NAMES[+first.slice(1)] + ' is the LAVA MONKEY! RUN!', 3.5); }
 function infBotLook(b){ const on = infRound && infRound.tagged.has(b.inf); const ud = b.mesh.userData; ud.furM.color.setHex(on ? 0x2e2220 : BOT_FURS[bots.indexOf(b)]); if(ud.furM.emissive) ud.furM.emissive.setHex(on ? 0x8a2a00 : 0x000000); }
 function endSoloInfection(msg){ if(!infRound || !infRound.solo) return; const won = !infRound.tagged.has('me'); infRound = null; restoreNodes(); tpTo(spawnPos()); bots.forEach(b => { b.mesh.visible = false; b.alive = false; infBotLook(b); });
-  if(msg === 'stop') showMsg('Infection round stopped', 2); else if(msg === 'all') showMsg('Everyone got infected! Round over', 3); else if(won){ addBananas(1000); sfx.win(); showMsg('Time is up - YOU SURVIVED! +1,000', 3.5); } else showMsg('Time is up - the survivors win this round!', 3);
+  if(msg === 'stop') showMsg('Infection round stopped', 2); else if(msg === 'all') showMsg('Everyone got infected! Round over', 3); else if(won){ addXP(100); sfx.win(); showMsg('Time is up - YOU SURVIVED! +100 XP', 3.5); } else showMsg('Time is up - the survivors win this round!', 3);
   refreshLooks(); hudKey = ''; }
 function soloInfTag(a, b){ const R = infRound; if(R.tagged.has(b)) return; R.tagged.add(b); const nm = id => id === 'me' ? 'You' : INF_BOT_NAMES[+id.slice(1)];
   if(b === 'me'){ sfx.scare('lava'); hands.forEach(h => buzz(h, 1, 250)); state.flashT = .5; showMsg('TAGGED by ' + nm(a) + '! You are a LAVA MONKEY now - tag the bots!', 2.6); refreshLooks(); }
-  else { const bt = bots[+b.slice(1)]; infBotLook(bt); const p = bt.mesh.position.clone(); p.y += .8; bananaBurst(p, false); if(a === 'me'){ addBananas(100); sfx.buy(); showMsg('You tagged ' + nm(b) + '! +100', 1.6); } else showMsg(nm(b) + ' got infected!', 1.2); }
+  else { const bt = bots[+b.slice(1)]; infBotLook(bt); const p = bt.mesh.position.clone(); p.y += .8; bananaBurst(p, false); if(a === 'me'){ addXP(10); sfx.buy(); showMsg('You tagged ' + nm(b) + '! +10 XP', 1.6); } else showMsg(nm(b) + ' got infected!', 1.2); }
   hudKey = ''; if(R.tagged.size >= bots.length + 1) setTimeout(() => endSoloInfection('all'), 1200); }
 function soloInfTick(dt){ const R = infRound; R.time -= dt; if(R.time <= 0){ endSoloInfection('time'); return; }
   const head = getHead(); const meInf = R.tagged.has('me'); const pts = [head, ...(state.mode === 'vr' ? handPositions() : [])];
@@ -3461,14 +3754,14 @@ function infLocal(msg){
     showMsg(infMe() ? 'INFECTION! You are the LAVA MONKEY! Tag everyone!' : 'INFECTION! ' + nameOf(msg.tagged[0]) + ' is the LAVA MONKEY! RUN!', 3.5); }
   else { const won = (msg.survivors || []).includes(NET.myId);
     if(msg.stopped) showMsg('Infection round stopped', 2);
-    else if(msg.allTagged){ if(msg.last === NET.myId){ addBananas(500); showMsg('You were the LAST monke standing! +500', 3.5); } else showMsg('Everyone got infected!' + (msg.last ? ' ' + nameOf(msg.last) + ' was the last monke standing!' : ''), 3.5); }
-    else if(won){ addBananas(1000); sfx.win(); showMsg('Time is up - the SURVIVORS win! +1,000', 3.5); }
+    else if(msg.allTagged){ if(msg.last === NET.myId){ addXP(50); showMsg('You were the LAST monke standing! +50 XP', 3.5); } else showMsg('Everyone got infected!' + (msg.last ? ' ' + nameOf(msg.last) + ' was the last monke standing!' : ''), 3.5); }
+    else if(won){ addXP(100); sfx.win(); showMsg('Time is up - the SURVIVORS win! +100 XP', 3.5); }
     else showMsg('Time is up - the survivors win this round!', 3);
     infRound = null; if(mapAt(rig.position) === 'forest') tpTo(spawnPos()); }
   refreshLooks(); hudKey = ''; }
 function infUpdate(msg){ if(!infRound) return; const was = infMe(); infRound.tagged = new Set(msg.tagged);
   if(msg.b === NET.myId && !was){ sfx.scare('lava'); hands.forEach(h => buzz(h, 1, 250)); state.flashT = .5; showMsg('TAGGED! You are a LAVA MONKEY now - tag the others!', 2.6); }
-  else if(msg.a === NET.myId){ addBananas(100); sfx.buy(); showMsg('You tagged ' + nameOf(msg.b) + '! +100', 1.6); }
+  else if(msg.a === NET.myId){ addXP(10); sfx.buy(); showMsg('You tagged ' + nameOf(msg.b) + '! +10 XP', 1.6); }
   else if(msg.b){ showMsg(nameOf(msg.b) + ' got infected!', 1.4); }
   refreshLooks(); hudKey = ''; }
 function infTick(dt){ if(!infRound) return; if(infRound.solo){ soloInfTick(dt); return; } infRound.time = Math.max(0, infRound.time - dt);
@@ -3671,7 +3964,7 @@ function handleClientMsg(msg, fromSelf){
   else if(msg.t === 'pulled'){
     if(msg.id === NET.myId){ bananaBurst(getHead().clone()); state.mpOut = true; rig.position.copy(spawnPos()); vel.set(0, 0, 0); hands.forEach(h => h.touching = false); showMsg(nameOf(msg.by) + ' banana pulled you! Wait in the safe zone', 3); }
     else { const a = avatars.get(msg.id); if(a){ a.alive = false; const p = a.head.clone(); p.y -= .4; bananaBurst(p); } }
-    if(msg.by === NET.myId){ addBananas(250); state.btmCaught++; showMsg('BANANA PULL! +250', 1.2); hands.forEach(h => buzz(h, .8, 120)); }
+    if(msg.by === NET.myId){ addXP(25); state.btmCaught++; showMsg('BANANA PULL! +25 XP', 1.2); hands.forEach(h => buzz(h, .8, 120)); }
   }
 }
 function startRoundLocal(msg){
@@ -3685,11 +3978,11 @@ function startRoundLocal(msg){
   else { endSandbox(false); state.play = 'runner'; state.form = null; state.carryDiamonds = 0; state.carryScraps = 0; state.carryEmeralds = 0; refreshCarry(); if(mpRound.map) rig.position.copy(mapSpot(mpRound.map)); else rig.position.set(rnd(-4, 4), 0, rnd(-27, -36)); sfx.reveal(); showMsg((msg.monsters || [msg.monster]).map(nameOf).join(' & ') + ((msg.monsters || []).length > 1 ? ' are the MONSTERS!' : ' is the MONSTER!') + ' RUN... or FIGHT BACK!', 3.5); }
   rig.rotation.y = 0; yaw = 0; pitch = 0; refreshLooks(); sendLook();
 }
-function finishRoundLocal(msg){ if(mpRound && mpRound.map) setTimeout(() => { if(!mpRound) tpTo(spawnPos()); }, 150); if(msg.slain){ const me = (msg.monsters || [msg.monster]).includes(NET.myId); if(!me) addBananas(2000); setTimeout(() => showMsg(me ? 'The monkeys DEFEATED you!' : 'You DEFEATED the monster! MONKEYS WIN! +2,000', 4), 80); } state.grabbedBy = null; state.frozenAt = null; state.ripped = [false, false]; hands.forEach(h => h.grip.visible = true);
+function finishRoundLocal(msg){ if(mpRound && mpRound.map) setTimeout(() => { if(!mpRound) tpTo(spawnPos()); }, 150); if(msg.slain){ const me = (msg.monsters || [msg.monster]).includes(NET.myId); if(!me) addXP(200); setTimeout(() => showMsg(me ? 'The monkeys DEFEATED you!' : 'You DEFEATED the monster! MONKEYS WIN! +200 XP', 4), 80); } state.grabbedBy = null; state.frozenAt = null; state.ripped = [false, false]; hands.forEach(h => h.grip.visible = true);
   const wasMonster = state.play === 'monster' && mpRound;
   if(msg){
-    if((msg.monsters || [msg.monster]).includes(NET.myId)){ if(msg.allCaught){ addBananas(5000); sfx.win(); showMsg('You caught everyone! +5,000 bananas', 3.2); } else showMsg('Time is up! You caught ' + msg.caught, 3); }
-    else if(msg.survivors.includes(NET.myId)){ addBananas(1000); sfx.win(); showMsg('You survived the monster! +1,000 bananas', 3.2); }
+    if((msg.monsters || [msg.monster]).includes(NET.myId)){ if(msg.allCaught){ addXP(500); sfx.win(); showMsg('You caught everyone! +500 XP', 3.2); } else showMsg('Time is up! You caught ' + msg.caught, 3); }
+    else if(msg.survivors.includes(NET.myId)){ addXP(100); sfx.win(); showMsg('You survived the monster! +100 XP', 3.2); }
     else showMsg('Round over! ' + nameOf(msg.monster) + ' caught ' + msg.caught, 3);
   }
   mpRound = null; state.mpOut = false;
@@ -4041,7 +4334,7 @@ addUIButton(ADMIN_X(6), .4, AZ, ADMIN_R, .37, .26, () => ['INFINITE HEARTS', inf
 let padAmt = '';
 const PAD_X = -6.93, PAD_R = Math.PI / 2, padZ = c => -.15 - c * .46, padY = r => 1.95 - r * .3;
 const padTarget = () => inRoom() && adminTarget !== 'me' && NET.players.has(adminTarget) ? adminTarget : 'me';
-addUIButton(PAD_X, 2.28, padZ(1.5), PAD_R, 1.75, .3, () => [padAmt ? fmt(Number(padAmt)) : 'TYPE AN AMOUNT', 'bananas for ' + (padTarget() === 'me' ? 'ME' : nameOf(padTarget())) + ' (pick on the admin wall)', '#15181e', '#ffd23f'], () => {}, () => !!prof.owner);
+addUIButton(PAD_X, 2.28, padZ(1.5), PAD_R, 1.75, .3, () => [padAmt ? fmt(Number(padAmt)) : 'TYPE AN AMOUNT', 'bananas / level / gems for ' + (padTarget() === 'me' ? 'ME' : nameOf(padTarget())) + ' (pick on the admin wall)', '#15181e', '#ffd23f'], () => {}, () => !!prof.owner);
 ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'DEL'].forEach((k, i) => addUIButton(PAD_X, padY(Math.floor(i / 3)), padZ(i % 3), PAD_R, .4, .26, () => [k, '', k === 'DEL' ? '#5a1a1a' : '#2a1040', '#ffffff'],
   () => { if(k === 'DEL') padAmt = padAmt.slice(0, -1); else if((padAmt + k).replace(/^0+/, '').length <= 16) padAmt = (padAmt + k).replace(/^0+/, ''); sfx.click(); }, () => !!prof.owner));
 const padApply = mode => { if(!prof.owner) return; const n = Math.min(1e15, Number(padAmt || 0)); if(mode === 'add' && !n){ sfx.nope(); showMsg('Type an amount first', 1.4); return; } const t = padTarget();
@@ -4050,7 +4343,14 @@ addUIButton(PAD_X, padY(0), padZ(3), PAD_R, .42, .26, () => ['GIVE', 'free banan
 addUIButton(PAD_X, padY(1), padZ(3), PAD_R, .42, .26, () => ['SET', 'to this amount', '#6b4f00', '#ffffff'], () => padApply('set'), () => !!prof.owner);
 addUIButton(PAD_X, padY(2), padZ(3), PAD_R, .42, .26, () => ['TAKE', 'remove this many', '#5a1a1a', '#ffffff'], () => { const n = Number(padAmt || 0); if(!n){ sfx.nope(); return; } const keep = padAmt; padAmt = String(-n); padApply('add'); padAmt = keep; }, () => !!prof.owner);
 addUIButton(PAD_X, padY(3), padZ(3), PAD_R, .42, .26, () => ['CLEAR', '', '#2a2f39', '#ffffff'], () => { padAmt = ''; sfx.click(); }, () => !!prof.owner);
+const padV117 = (what, lbl) => { if(!prof.owner) return; const n = Math.min(1e15, Number(padAmt || 0)); const t = padTarget(); if(what !== 'level' && what !== 'gemsSet' && !n){ sfx.nope(); showMsg('Type a number first', 1.4); return; }
+  if(t === 'me') applyGrant(what, n); else sendHost({ t: 'grant', to: t, what, n }); sfx.buy(); showMsg('ADMIN: ' + lbl + ' ' + fmt(Math.abs(n)) + ' for ' + (t === 'me' ? 'you' : nameOf(t)), 2.4); };
+addUIButton(PAD_X, padY(0), padZ(4.1), PAD_R, .46, .26, () => ['SET LEVEL', 'to this number', '#7a2aa0', '#ffffff'], () => padV117('level', 'level set to'), () => !!prof.owner);
+addUIButton(PAD_X, padY(1), padZ(4.1), PAD_R, .46, .26, () => ['GIVE GEMS', 'free gems', '#13897f', '#ffffff'], () => padV117('gemsAdd', 'gave gems:'), () => !!prof.owner);
+addUIButton(PAD_X, padY(2), padZ(4.1), PAD_R, .46, .26, () => ['SET GEMS', 'to this number', '#1f5a7a', '#ffffff'], () => padV117('gemsSet', 'gems set to'), () => !!prof.owner);
+addUIButton(PAD_X, padY(3), padZ(4.1), PAD_R, .46, .26, () => ['TAKE GEMS', 'remove this many', '#5a1a1a', '#ffffff'], () => { const keep = padAmt; padAmt = String(-Number(padAmt || 0)); padV117('gemsAdd', 'took gems:'); padAmt = keep; }, () => !!prof.owner);
 function applyGrant(what, n, from){
+  if(v117Grant(what, n, from)){ saveProf(); hudKey = ''; return; }
   const by = from ? ' from the owner' : '';
   if(what === 'tester'){ prof.tester = true; showMsg('You got the TESTER badge' + by + '! Toxic pistol unlocked!', 3.5); }
   else if(what === 'owner'){ prof.owner = true; prof.tester = true; showMsg('You got the OWNER badge' + by + '!', 3.5); if(typeof renderOwnerRow === 'function') renderOwnerRow(); }
@@ -4282,7 +4582,7 @@ function gameFrame(){
       if(state.mode === 'vr'){ vrInputs(); speed = vrMove(dt); } else speed = deskMove(dt);
       interact(dt); swordCheck(dt); homeCheck(dt); updateBombs(dt); updatePopHeads(dt); updateMarkers(dt); if(apGroup.visible && NET.pending.size === 0) apGroup.visible = false;
       state.invuln = Math.max(0, state.invuln - dt); state.shootCool = Math.max(0, state.shootCool - dt);
-      state.abilityT = Math.max(0, state.abilityT - dt); state.abilityCool = Math.max(0, state.abilityCool - dt); state.slowT = Math.max(0, state.slowT - dt); updateTraps(dt); updateParty(dt, t); infTick(dt); dreamWorld(dt, t); secretWorld(dt, t); darkWorld(dt, t); part2Tick(dt); part3Tick(dt, t); tokenTick(dt); powTick(dt); releaseTick(); part4Tick(dt, t); roamTick(dt, t); colTick(dt, t); part5Tick(dt, t); compTick(dt); devilOP(dt); petTick(dt, t); tradeTick(); if(petsOpen && getHead().distanceTo(petsGroup.position) > 3){ petsOpen = false; petsGroup.visible = false; } if(giftOpen && getHead().distanceTo(giftGroup.position) > 3){ giftOpen = false; giftGroup.visible = false; }
+      state.abilityT = Math.max(0, state.abilityT - dt); state.abilityCool = Math.max(0, state.abilityCool - dt); state.slowT = Math.max(0, state.slowT - dt); updateTraps(dt); updateParty(dt, t); infTick(dt); dreamWorld(dt, t); secretWorld(dt, t); darkWorld(dt, t); part2Tick(dt); part3Tick(dt, t); tokenTick(dt); powTick(dt); releaseTick(); part4Tick(dt, t); roamTick(dt, t); colTick(dt, t); part5Tick(dt, t); compTick(dt); v117Tick(dt, t); devilOP(dt); petTick(dt, t); tradeTick(); if(petsOpen && getHead().distanceTo(petsGroup.position) > 3){ petsOpen = false; petsGroup.visible = false; } if(giftOpen && getHead().distanceTo(giftGroup.position) > 3){ giftOpen = false; giftGroup.visible = false; }
       const head = getHead();
       if(mpRound){ if(state.play === 'monster') tryCatch(remoteTargets()); if(NET.role === 'host' && NET.round) state.btmTime = NET.round.time; }
       else if(state.play === 'monster'){ updateBots(dt, head); state.btmTime -= dt; if(state.play === 'monster' && state.btmTime <= 0) endMonsterMode(false); }
@@ -4303,13 +4603,14 @@ function gameFrame(){
     if(lvl === 'dark'){ hemi.intensity = .05; sun.intensity = 0; state.wasDark = true; } else if(state.wasDark){ state.wasDark = false; if(!GFX_HIGH){ hemi.intensity = HEMI0; sun.intensity = SUN0; } }
     { const hd = getHead(); underwater.visible = inPoolXZ(hd) && hd.y < WATER_Y; updateDust(dt, t); } scene.fog.color.lerp(fogTarget, Math.min(1, dt * 3)); scene.background.copy(scene.fog.color);
     scene.fog.near += ((lvl === 'forest' ? 28 : lvl === 'br' ? 45 : lvl === 'dark' ? 1 : lvl === 'obby' ? 40 : lvl === 'xmas' ? 16 : lvl === 'play' ? 6 : dreamAmt ? 30 : nmAmt ? 2 : brAmt ? 4 : 30) - scene.fog.near) * Math.min(1, dt * 2); scene.fog.far += ((lvl === 'forest' ? 150 : lvl === 'br' ? 230 : lvl === 'dark' ? 14 : lvl === 'obby' ? 150 : lvl === 'xmas' ? 75 : lvl === 'play' ? 55 : dreamAmt ? 150 : nmAmt ? 17 : brAmt ? 34 : 80) - scene.fog.far) * Math.min(1, dt * 2);
+    v117Env(hdL, dt);
     state.flashT = Math.max(0, state.flashT - dt); redFlash.material.opacity = state.flashT * .8;
     if(deskSwingT > 0){ deskSwingT = Math.max(0, deskSwingT - dt); } deskHold.forEach(g => { const k = deskSwingT > 0 ? Math.sin((1 - deskSwingT / .3) * Math.PI) : 0; g.userData.sword.rotation.set(.25 - k * 1.4, 0, -k * .8); });
     { const kb = state.mode === 'desk' && state.form === 'kebab' && mouseHeld; const tx = isToxic('kebab'); deskHold.forEach(g => { g.userData.skewer.visible = kb && !tx; g.userData.skewerT.visible = kb && tx; }); }
     tubeGlowT += dt; const tg = .4 + Math.sin(tubeGlowT * 4) * .15; hands.forEach(h => h.items.tube.userData.glow.material.opacity = tg);
     vignette.material.opacity = comfort && state.mode === 'vr' ? Math.min(.8, Math.max(0, (speed - 1.2) * .25)) : 0;
     if(state.play === 'runner'){ state.round -= dt;
-      if(state.round <= 0){ if(state.enteredZone && !state.caughtThisRound){ addBananas(1000); sfx.win(); showMsg('You survived the round! +1,000 bananas', 3); } else showMsg('New round!', 2);
+      if(state.round <= 0){ if(state.enteredZone && !state.caughtThisRound){ addXP(100); sfx.win(); showMsg('You survived the round! +100 XP', 3); } else showMsg('New round!', 2);
         state.round = 120; state.caughtThisRound = false; state.enteredZone = false; } }
     if(state.msgT > 0){ state.msgT -= dt; if(state.msgT <= 0){ msgEl.style.display = 'none'; msgMesh.visible = false; } }
     refreshButtons(); updateHud();
@@ -4336,7 +4637,7 @@ if(document.getElementById('installBtn')) document.getElementById('installBtn').
   note.textContent = 'The Quest browser does not let websites add themselves to your Library yet. For now, bookmark this page (the star next to the address) so MONKE is one tap away. When MONKE goes into the Meta store, it will install into your Library like any other game.'; };
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 window.__setView = (y, p) => { yaw = y; pitch = p; };
-window.__monke = { setMyName, goToCode, joinPublic, compKey, compField, isBadWord, get comp(){ return comp; }, get playerNameV(){ return playerName; }, sendLook, bfStart, bfEnd, bfBots, bfShots, get bfRound(){ return bfRound; }, bfThrowDesk, rollBFPet, get botMons(){ return botMons; }, setVote(m, r){ voteMons = m; voteRole = r; }, isTeammate, teamsLeft, setTeam(t){ state.team = t; }, makePitchShifter, colStart, colEnd, colBots, get colRound(){ return colRound; }, colPunchAt, roamPets, buyEgg, GEN_PETS, genPetsOf, makeGenPet, tokenLuckStart, get bananasV(){ return bananas; }, setBananas(v){ bananas = v; }, sendHost, MAPS, mapAt, openVote, castVote, startMonsterMode, endMonsterMode, startSoloInfection, endSoloInfection, get hunt(){ return hunt; }, get voteOpen(){ return voteOpen; }, SLIDES, get slideRide(){ return slideRide; }, bananaToken, makeTagPet, makeMonsterPet, TAG_PETS, MON_PET_KEYS, makeMonkey, tokenBanner, WPN_RAR, rollBRWeapon, hasPow, allBRCollected, brCollected, giveRelease, get petHeldBy(){ return petHeldBy; }, petMeshPos(){ return petMesh ? petMesh.position.clone() : null; }, BR_PETS, makeBRPet, applyGrant, showTokenBanner, scene, monkeToken, openChest,  brStart, get brRound(){ return brRound; }, brBots, brChests, brWild, brEnd, brHurt, BRM, BR_EXTRACT, petXP, petLevel, buyPetAb, fireBeam, petAbs, rollBRPet, throwWeapon, playerAttackAt, get mpRoundV(){ return mpRound; },  pvpShot, pvpHurt, get pvpHp(){ return state.pvpHp; }, mNet, gripTaps, loose, spawnLoose, get pvpRound(){ return pvpRound; }, pvpStart, partsOf, ripPart, buildFingers,  TWISTED, BLADE, gemQ, hammerQ, glassWin, OBBY_TOP, DK_SPAWN, flashSpot, get scareT(){ return state.scareT; },  get shots(){ return shots; }, startSoloInfection, endSoloInfection, get infR(){ return infRound; },  secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
+window.__monke = { startSandbox, get practice(){ return practice; }, setMouseHeld(v){ mouseHeld = v; }, setMyName, goToCode, joinPublic, compKey, compField, isBadWord, get comp(){ return comp; }, get playerNameV(){ return playerName; }, sendLook, bfStart, bfEnd, bfBots, bfShots, get bfRound(){ return bfRound; }, bfThrowDesk, rollBFPet, get botMons(){ return botMons; }, setVote(m, r){ voteMons = m; voteRole = r; }, isTeammate, teamsLeft, setTeam(t){ state.team = t; }, makePitchShifter, colStart, colEnd, colBots, get colRound(){ return colRound; }, colPunchAt, roamPets, buyEgg, GEN_PETS, genPetsOf, makeGenPet, tokenLuckStart, get bananasV(){ return bananas; }, setBananas(v){ bananas = v; }, sendHost, MAPS, mapAt, openVote, castVote, startMonsterMode, endMonsterMode, startSoloInfection, endSoloInfection, get hunt(){ return hunt; }, get voteOpen(){ return voteOpen; }, SLIDES, get slideRide(){ return slideRide; }, bananaToken, makeTagPet, makeMonsterPet, TAG_PETS, MON_PET_KEYS, makeMonkey, tokenBanner, WPN_RAR, rollBRWeapon, hasPow, allBRCollected, brCollected, giveRelease, get petHeldBy(){ return petHeldBy; }, petMeshPos(){ return petMesh ? petMesh.position.clone() : null; }, BR_PETS, makeBRPet, applyGrant, showTokenBanner, scene, monkeToken, openChest,  brStart, get brRound(){ return brRound; }, brBots, brChests, brWild, brEnd, brHurt, BRM, BR_EXTRACT, petXP, petLevel, buyPetAb, fireBeam, petAbs, rollBRPet, throwWeapon, playerAttackAt, get mpRoundV(){ return mpRound; },  pvpShot, pvpHurt, get pvpHp(){ return state.pvpHp; }, mNet, gripTaps, loose, spawnLoose, get pvpRound(){ return pvpRound; }, pvpStart, partsOf, ripPart, buildFingers,  TWISTED, BLADE, gemQ, hammerQ, glassWin, OBBY_TOP, DK_SPAWN, flashSpot, get scareT(){ return state.scareT; },  get shots(){ return shots; }, startSoloInfection, endSoloInfection, get infR(){ return infRound; },  secretTeleport, toggleEquip, get equipOpen(){ return equipOpen; }, setEquipTab(t){ equipTab = t; equipPage = 0; }, equipItems, gifts: secretGifts, openSecretGift, SANTA_BOSS, TALL_ONE, XM_SPAWN, PG_SPAWN, ADOPT_IDS, checkAdopter, unlockMommy, CORRUPT_EGG_P, ripInsides, opHold,  get trade(){ return trade; }, handleTrade, setGiftRar(r){ giftRar = r; }, petsGroup, openPets, refreshPet, makePetHead, rollPet, openGift, setGift(t, st){ giftTab = t; if(st) giftStyle = st; }, opHold, devilOP, wristCanvas, avatarsTest: null, dreamDoor, keyWorld, get escapeT(){ return escapeT; }, fmtShort, setPad(v){ padAmt = v; }, infHeartsOn, playerHit, get infRound(){ return infRound; }, startInfection, placeTrap, traps, refreshLooks, dropMarker, attachQuick, quickGroup, hands, catchTarget, shootPlayer, useAbility, startSandbox, applyGrant, setAdminTarget(t){ adminTarget = t; }, hitMonster, doBan, banSwing, drawBadgeBoard, renderOwnerRow, sha256, markTest(p){ const v = new V3(...p); showMarker('me', v); if(inRoom()) sendHost({ t: 'mark', p }); }, markers, bombs, sayQuick, approveJoin, showMarker, throwBomb, giveEmerald, deskPressTest(){ deskPress(true); }, setMouse(v){ mouseHeld = v; }, deskSwing, NET, avatars, hostRoom, joinRoom, get mpRound(){ return mpRound; }, state, rig, door, chasers, bots, practice, diamond, prof, uiButtons, pressButton, startMonsterMode, useAbility, deskShoot, renderer, get bananas(){ return bananas; }, set bananas(v){ bananas = v; } };
 </script>
 </body>
 </html>
