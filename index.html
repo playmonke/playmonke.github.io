@@ -69,7 +69,7 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A = monster ability. X (left controller) = MONKE MENU: levels, gems, teleport, mechs, mod menu. Be the Monster (as a monkey): grab your own wrist and PULL to rip your arm off (it grows back!), hold your head with both grips to SACRIFICE yourself for your team (computer: R / K). Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, X = MONKE menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.23 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.24 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
 <div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · M mute · Esc mouse</div>
@@ -1594,7 +1594,7 @@ const state = { mode: null, play: 'runner', form: null, carryDiamonds: 0, carryS
   btmTime: 0, btmCaught: 0, abilityT: 0, abilityCool: 0, eggHeld: null, keyHeld: false, slowT: 0, disguised: false, shootCool: 0, screechT: 0, mpOut: false, lives: 3, flashT: 0, carryEmeralds: 0 };
 const vel = new V3();
 const SPAWN = new V3(0, 0, -6);
-const PLAY_AREAS = [[1680, 1790, -.5, 40, -40, -150], [1520, 1620, -.5, 30, -40, -140], [900, 1040, -.5, 46, -40, -180], [1100, 1190, -.5, 6.5, -40, -150], [1220, 1345, -.5, 3.6, -40, -205], [1360, 1460, -3.5, 16.5, -40, -240], [600, 800, -.5, 95, -40, -240], [-280, -230, -.5, 5.5, -18, -82], [-290.5, -279.5, -.5, 3.5, -51.6, -55.4], [-340, -290, -.5, 40.5, -30, -70], [140, 180, -.5, 12, -18, -62], [240, 290, -.5, 12, -18, -82], [-8, 8, -.5, 4.2, -112.3, -135.6], [-45, 45, -.5, 30, -135.3, -200], [7, 40.5, -.5, 4.2, -43.5, -74.5], [-641, -559, -.5, 8.2, -29.5, -452.5], [-906.5, -893.5, -.5, 3.6, -29.5, -330.5], [-1301, -1199, -.5, 26, -39, -161], [319.5, 380.5, -.5, 6.2, -19.5, -52.5], [-7, 7, -.5, 6.2, .6, -14.4], [-7, 7, -.5, 6.2, -14.2, -42.1], [-7, 7, -.5, 4.2, -41.9, -75.6], [-7, 7, -.5, 3.2, -75.4, -82.6], [-10, 10, -3.5, 5.2, -82.4, -112.1]];
+const PLAY_AREAS = [[1680, 1790, -.5, 40, -40, -150], [1520, 1620, -.5, 30, -40, -140], [900, 1040, -.5, 46, -40, -180], [1100, 1190, -.5, 6.5, -40, -150], [1220, 1345, -.5, 3.6, -40, -205], [1360, 1460, -3.5, 16.5, -40, -240], [600, 800, -.5, 95, -40, -240], [-280, -230, -.5, 5.5, -18, -82], [-290.5, -279.5, -.5, 3.5, -51.6, -55.4], [-340, -290, -.5, 40.5, -30, -70], [140, 180, -.5, 12, -18, -62], [240, 290, -.5, 12, -18, -82], [-8, 8, -.5, 4.2, -112.3, -135.6], [-45, 45, -.5, 30, -135.3, -200], [1993, 2147, -.5, 60, -33, -187], [7, 40.5, -.5, 4.2, -43.5, -74.5], [-641, -559, -.5, 8.2, -29.5, -452.5], [-906.5, -893.5, -.5, 3.6, -29.5, -330.5], [-1301, -1199, -.5, 26, -39, -161], [319.5, 380.5, -.5, 6.2, -19.5, -52.5], [-7, 7, -.5, 6.2, .6, -14.4], [-7, 7, -.5, 6.2, -14.2, -42.1], [-7, 7, -.5, 4.2, -41.9, -75.6], [-7, 7, -.5, 3.2, -75.4, -82.6], [-10, 10, -3.5, 5.2, -82.4, -112.1]];
 function inPlayArea(p, m = 0){ return PLAY_AREAS.some(([x1, x2, y1, y2, z1, z2]) => p.x > x1 - m && p.x < x2 + m && p.y > y1 - m && p.y < y2 + m && p.z < z1 + m && p.z > z2 - m); }
 let safeRig = null, safeT = 0, outT = 0;
 function voidCheck(dt){
@@ -3420,7 +3420,7 @@ function mmItems(){ const out = [];
     out.push({ t: '+10 XP', s: '10 gems', bg: '#1f5a8a', go: () => buyXP(10) }, { t: '+100 XP', s: '100 gems', bg: '#1f5a8a', go: () => buyXP(100) }, { t: '+1,000 XP', s: '1,000 gems', bg: '#1f5a8a', go: () => buyXP(1000) }, { t: 'NEXT LEVEL', s: fmt(lvlCost()) + ' gems', bg: '#5a1a8a', go: buyLevel });
     for(const [k, L] of Object.entries(LEVEL_MON).sort((a, b) => a[1] - b[1])){ const own = prof.owned.includes(k); out.push({ t: MON[k].name.toUpperCase(), s: own ? 'UNLOCKED' : 'LEVEL ' + L, bg: own ? '#2e7d4f' : '#2a2f39', go: () => { if(own){ prof.equipped = k; showMsg(MON[k].name + ' equipped for Be the Monster!', 1.8); } else { sfx.nope(); showMsg('Reach LEVEL ' + L + ' to unlock the ' + MON[k].name + '!', 2); } } }); }
     out.push({ t: 'TELEPORT MENU', s: tpOK() ? 'UNLOCKED' : 'LEVEL 100', bg: tpOK() ? '#2e7d4f' : '#2a2f39', go: () => { mmTab = 'tp'; mmPage = 0; } }); }
-  else if(mmTab === 'tp'){ if(!tpOK()) out.push({ t: 'LOCKED', s: 'the teleport menu unlocks at LEVEL 100', bg: '#5a1a1a', go: () => { sfx.nope(); } }); else for(const [n, c, f] of TP_SPOTS()) out.push({ t: n, s: 'tap to teleport', bg: c, go: () => teleportTo(n, f) }); }
+  else if(mmTab === 'tp'){ bossTpTiles().forEach(x => out.push(x)); if(!tpOK()) out.push({ t: 'LOCKED', s: 'the teleport menu unlocks at LEVEL 100', bg: '#5a1a1a', go: () => { sfx.nope(); } }); else for(const [n, c, f] of TP_SPOTS()) out.push({ t: n, s: 'tap to teleport', bg: c, go: () => teleportTo(n, f) }); }
   else if(mmTab === 'me'){ for(const it of meItems()) out.push(it); }
   else if(mmTab === 'plush'){ for(const it of plushTiles()) out.push(it); }
   else if(mmTab === 'wrist'){ for(const it of wristItems()) out.push(it); }
@@ -3640,7 +3640,7 @@ function v117Tick(dt, t){ const hd = getHead(); hudKey = hudKey;
   piecesTick(dt, hd); pxmTick(dt, hd); smashTick(dt); lvTick(dt, hd); kebabTick(dt); }
 // lighting + fog for the mines and Level ! (runs after the normal fog code)
 const _mineFog = new THREE.Color(), _lvFog = new THREE.Color(0x2a0306);
-function v117Env(hd, dt){ const r = Math.min(1, dt * 3); try { if(galleryEnv(hd, dt)){ wasMineEnv = true; return; } } catch(e){}
+function v117Env(hd, dt){ const r = Math.min(1, dt * 3); try { if(bossEnv(hd, dt) || galleryEnv(hd, dt)){ wasMineEnv = true; return; } } catch(e){}
   if(inMine(hd)){ const k = mineSec(hd.z); _mineFog.setHex(k < 0 ? 0x1a140e : 0x0c0a08).lerp(new THREE.Color(k < 0 ? 0x1a140e : MINE_GLOW[k]), .06); scene.fog.color.lerp(_mineFog, r); scene.background.copy(scene.fog.color); scene.fog.near += (3 - scene.fog.near) * r; scene.fog.far += (30 - scene.fog.far) * r;
     hemi.color.lerp(new THREE.Color(0xffe2b0), r); hemi.groundColor.lerp(new THREE.Color(0x2a2018), r); hemi.intensity += (.9 - hemi.intensity) * r; sun.intensity += (.15 - sun.intensity) * r; wasMineEnv = true; return; }
   if(inLevelBang(hd)){ scene.fog.color.lerp(_lvFog, r); scene.background.copy(scene.fog.color); scene.fog.near += (2 - scene.fog.near) * r; scene.fog.far += (24 - scene.fog.far) * r; hemi.color.lerp(new THREE.Color(0xff2020), r); hemi.groundColor.lerp(new THREE.Color(0x200000), r); const fl = Math.random() < .08 ? .3 : 1; hemi.intensity = .6 * fl; sun.intensity += (.1 - sun.intensity) * r; wasMineEnv = true; return; }
@@ -3757,7 +3757,7 @@ function arenaTick(dt, hd){ if(!arena.on) return; if(!MECH.on || !inArena(hd)){ 
   for(const b of arena.bots){ if(b.hp <= 0) continue; const to = new V3(hd.x - b.m.position.x, 0, hd.z - b.m.position.z); const d = to.length(); b.m.rotation.y = Math.atan2(to.x, to.z); if(d > 3.2) b.m.position.addScaledVector(to.normalize(), Math.min(d - 3.2, 2.6 * dt)); b.m.position.y = Math.abs(Math.sin(performance.now() / 180 + b.t)) * .15;
     b.cool -= dt; if(d < 4 && b.cool <= 0){ b.cool = 1.8; MECH.hp -= 3; state.flashT = .3; sfx.ouch(); hands.forEach(h => buzz(h, 1, 150)); if(MECH.hp <= 0){ endArena(false); exitMech(); tpTo(MECHA.spawn.clone()); showMsg('Your mech got KNOCKED OUT! Upgrade it with MECH PARTS from the caves and try again!', 3.5); return; } showMsg('BOT MECH PUNCHED YOU! ' + MECH.hp + ' HP left', 1); } }
   if(arena.bots.every(b => b.hp <= 0)) endArena(true); }
-function mechPunchAt(p, dmg){ let hit = false; for(const b of arena.bots){ if(b.hp <= 0) continue; const c = b.m.position.clone().add(new V3(0, 2.8, 0)); if(c.distanceTo(p) < 2.4){ b.hp -= dmg; hit = true; noise(.25, 1800, 200, .3); tone(90, .2, 'square', .2, 50); chipBurst(c, 4); if(b.hp <= 0){ b.m.rotation.x = -1.4; b.m.position.y = .5; sfx.pop(); setTimeout(() => scene.remove(b.m), 1500); } } }
+function mechPunchAt(p, dmg){ if(bossMeleeHit(p, p, dmg * 3, 3)) return true; let hit = false; for(const b of arena.bots){ if(b.hp <= 0) continue; const c = b.m.position.clone().add(new V3(0, 2.8, 0)); if(c.distanceTo(p) < 2.4){ b.hp -= dmg; hit = true; noise(.25, 1800, 200, .3); tone(90, .2, 'square', .2, 50); chipBurst(c, 4); if(b.hp <= 0){ b.m.rotation.x = -1.4; b.m.position.y = .5; sfx.pop(); setTimeout(() => scene.remove(b.m), 1500); } } }
   for(const a of avatars.values()){ if(!a.seen || !(a.look && a.look.mech) || !inArena(a.head)) continue; if(a.head.clone().add(new V3(0, -1.5, 0)).distanceTo(p) < 2.4 && (a.hitCool || 0) < performance.now()){ a.hitCool = performance.now() + 900; relay(a.id, 'mhit', { dmg }); hit = true; tone(90, .2, 'square', .2, 50); } } return hit; }
 // ---------- mech per-frame: body follows you, claws, grabbing, punching ----------
 function mechTick(dt, hd){ if(MECH.on && (state.play !== 'runner' || mpRound || state.form)) exitMech();
@@ -3821,7 +3821,8 @@ function mmBox(g, m, x, y, z, sx, sy, sz){ const o = new THREE.Mesh(G.box, m); o
 function mmSph(g, m, x, y, z, sx, sy, sz){ const o = new THREE.Mesh(G.sph, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; }
 function makeArmPart(id, side){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'), dk = toon(0x2a2e34);
   mmBox(g, m, 0, -.03, 0, .04, .07, .04); mmBox(g, dk, 0, -.08, 0, .03, .04, .03); const st = S.arm;
-  if(st === 'claw' || st === 'pincer'){ mmBox(g, acc, -.015, -.13, 0, .012, .05, .014).rotation.z = .35; mmBox(g, acc, .015, -.13, 0, .012, .05, .014).rotation.z = -.35; }
+  if(st === 'kong'){ mmSph(g, m, 0, -.135, 0, .048, .042, .046); for(let k = 0; k < 3; k++) mmSph(g, acc, -.025 + k * .025, -.16, .03, .014, .014, .014); mmSph(g, acc, .045, -.125, .02, .013, .02, .013); }
+  else if(st === 'claw' || st === 'pincer'){ mmBox(g, acc, -.015, -.13, 0, .012, .05, .014).rotation.z = .35; mmBox(g, acc, .015, -.13, 0, .012, .05, .014).rotation.z = -.35; }
   else if(st === 'hammer') mmBox(g, acc, 0, -.13, 0, .08, .045, .045);
   else if(st === 'drill'){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.028, .08, .028); c.rotation.x = Math.PI; c.position.y = -.14; g.add(c); }
   else if(st === 'sapph'){ const c = new THREE.Mesh(G.cyl, toon(0x1f4fd0, { emissive: 0x1f4fd0, emissiveIntensity: .25 })); c.scale.set(.034, .07, .034); c.position.y = -.13; g.add(c); const r = new THREE.Mesh(new THREE.TorusGeometry(.03, .008, 6, 14), toon(0xffc83a, { emissive: 0x6a4a00 })); r.rotation.x = Math.PI / 2; r.position.y = -.12; g.add(r); mmSph(g, sapphGlowMat, 0, -.17, 0, .022, .022, .022); }
@@ -3834,13 +3835,14 @@ function makeArmPart(id, side){ const S = mser(id), g = new THREE.Group(), m = m
   else if(st === 'spike'){ for(const a of [-.4, 0, .4]){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.012, .05, .012); c.rotation.set(Math.PI, 0, a); c.position.set(a * .03, -.13, 0); g.add(c); } }
   else if(st === 'galaxy' || st === 'gem' || st === 'rainbow'){ const o = new THREE.Mesh(new THREE.OctahedronGeometry(.04, 0), st === 'galaxy' ? galaxyMat : st === 'gem' ? gemMat : rainbowMat); o.position.y = -.14; o.scale.y = 1.4; g.add(o); }
   return g; }
-function makeHeadPart(id){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'), eye = basic(S.excl === 'sapph' ? 0xffb020 : S.excl === 'volt' ? 0x5dfcff : S.rar === 'MYTHIC' ? 0xff2a5a : 0x5dfcff); const hs = S.head;
+function makeHeadPart(id){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'), eye = basic(S.excl === 'kong' ? 0xffd23f : S.excl === 'sapph' ? 0xffb020 : S.excl === 'volt' ? 0x5dfcff : S.rar === 'MYTHIC' ? 0xff2a5a : 0x5dfcff); const hs = S.head;
   if(hs % 3 === 0) mmBox(g, m, 0, .04, 0, .11, .08, .1); else if(hs % 3 === 1) mmSph(g, m, 0, .045, 0, .065, .055, .06); else { const c = new THREE.Mesh(G.cyl, m); c.scale.set(.055, .08, .055); c.position.y = .04; g.add(c); }
   if(hs < 4) mmBox(g, eye, 0, .05, .052, .08, .018, .01); else { mmSph(g, eye, -.025, .05, .055, .014, .014, .01); mmSph(g, eye, .025, .05, .055, .014, .014, .01); }
   if(hs === 5 || hs === 9){ const a = new THREE.Mesh(G.cyl6, acc); a.scale.set(.006, .05, .006); a.position.set(.03, .1, 0); g.add(a); mmSph(g, basic(0xff2a2a), .03, .125, 0, .01, .01, .01); }
   if(hs === 7) for(const s of [-1, 1]){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.012, .04, .012); c.position.set(s * .04, .1, 0); g.add(c); }
   if(hs === 9){ mmBox(g, beamGlowMat, 0, .05, .056, .09, .012, .008); const bolt = mmBox(g, beamGlowMat, 0, .09, .05, .012, .04, .006); bolt.rotation.z = .5; }
   if(hs === 8) mmBox(g, acc, 0, .09, 0, .12, .012, .11);
+  if(S.excl === 'kong'){ for(const s of [-1, 1]){ mmSph(g, m, s * .068, .055, 0, .028, .028, .012); mmSph(g, acc, s * .068, .055, .006, .018, .018, .01); } mmSph(g, acc, 0, .025, .045, .042, .028, .026); mmSph(g, toon(0x1a1a1a), -.012, .028, .07, .005, .005, .004); mmSph(g, toon(0x1a1a1a), .012, .028, .07, .005, .005, .004); mmBox(g, m, 0, .075, .05, .1, .014, .02); }
   if(S.excl === 'sapph'){ mmBox(g, sapphGlowMat, -.025, .05, .057, .03, .016, .008); mmBox(g, sapphGlowMat, .025, .05, .057, .03, .016, .008); for(let k = 0; k < 5; k++){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.012, .035, .012); c.position.set(-.04 + k * .02, .1 + (k === 2 ? .01 : 0), 0); g.add(c); } }
   return g; }
 function makeTopPart(id){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'); const ts = S.top;
@@ -3946,6 +3948,7 @@ function v119LookRs(){ try { return myArmStages(); } catch(e){ return null; } }
 if(typeof prof.credit !== 'number') prof.credit = 0;
 const SPECIAL_B = { volt: { name: 'VOLTSTRIKE', mini: 500, arms: 'volt', hat: 'volt', color: '#0f2a3a' }, rbmech: { name: 'RAINBOW MECH', mini: 501, arms: 'rainbow', hat: null, color: '#a24bff' } };
 MCAT.push({ id: 508, name: 'SAPPHIRE SOVEREIGN', rar: 'EXCLUSIVE', col: 0x1f4fd0, acc: 0xffc83a, head: 0, top: 4, leg: 0, arm: 'sapph', excl: 'sapph' });
+MCAT.push({ id: 509, name: 'MEGA MONKE MECH', rar: 'EXCLUSIVE', col: 0x5a3a24, acc: 0xd9a066, head: 4, top: 4, leg: 0, arm: 'kong', excl: 'kong' });
 SPECIAL_B.sapph = { name: 'SAPPHIRE SOVEREIGN', mini: 508, arms: 'sapph', hat: null, color: '#1f4fd0', eyes: true };
 const MON_MINI = { biter: 502, smasher: 503, banana: 504, mimic: 505, kebab: 506, pickaxe: 507 };
 if(!prof.armsOwned) prof.armsOwned = [];
@@ -4250,7 +4253,7 @@ function laserTick(dt, t){ const vr = state.mode === 'vr'; const R = hands.find(
   LE.hit -= dt; if(LE.hit <= 0){ LE.hit = .25; tone(900 + Math.random() * 200, .2, 'sawtooth', .07, 500); if(R) buzz(R, .5, 60); const from = E[0].p.clone().lerp(E[1].p, .5), dir = E[0].d;
     for(let d = 2; d < len; d += 1.5){ const p = from.clone().addScaledVector(dir, d); if(beamHitMon(p, 2)){ chipBurst(p, 6); break; } if(inArena(p) && mechPunchAt(p, 2)){ chipBurst(p, 6); break; } for(const tg of practice.concat(bots)){ if(tg.alive && tg.mesh.visible && tg.mesh.position.clone().add(new V3(0, .5, 0)).distanceTo(p) < 1){ bananaBurst(tg.mesh.position.clone().add(new V3(0, .6, 0)), true); tg.alive = false; tg.mesh.visible = false; setTimeout(() => { tg.alive = true; tg.mesh.visible = true; }, 3000); } } } } }
 // mech beams, laser eyes (and fire) hurt MONSTERS too
-function beamHitMon(p, dmg){ for(const c of chasers){ if(c.dead || !c.mesh.visible || !chaserActive(c)) continue; const sc = c.mesh.scale.x || 1, q = c.mesh.position.clone(); q.y += 1 * sc; if(q.distanceTo(p) < 1.2 * sc + .7){ const d = new V2(q.x - p.x, q.z - p.z).normalize(); hitMonster(c, d.x, d.y, false, dmg); return true; } }
+function beamHitMon(p, dmg){ if(bossShotHit(p, dmg)) return true; for(const c of chasers){ if(c.dead || !c.mesh.visible || !chaserActive(c)) continue; const sc = c.mesh.scale.x || 1, q = c.mesh.position.clone(); q.y += 1 * sc; if(q.distanceTo(p) < 1.2 * sc + .7){ const d = new V2(q.x - p.x, q.z - p.z).normalize(); hitMonster(c, d.x, d.y, false, dmg); return true; } }
   for(const b of botMons){ if(!b.mesh || !b.mesh.visible) continue; const q = b.mesh.position.clone(); q.y += 1; if(q.distanceTo(p) < 1.8){ b.stunT = Math.max(b.stunT || 0, 2.5); chipBurst(q, 4); return true; } } return false; }
 const keysDown19 = {}; addEventListener('keydown', e => { keysDown19[e.code] = true; }); addEventListener('keyup', e => { keysDown19[e.code] = false; });
 // ---------- TRANSFORM: hold your mini mech + pull the trigger on that hand -> cutscene -> you ARE that mech ----------
@@ -4414,7 +4417,7 @@ function ixTick(dt, t){ if(IXS.bulb) IXS.bulb.visible = Math.sin(t * 4) > 0; con
   IXS.pv.rotation.y = t * .8; }
 function v124Look(){ try { return { ...v125Look(), mmd: MECH.on && MECH.fromMini && prof.mini ? { h: prof.mini.h, t: prof.mini.t, g: prof.mini.g, l: prof.mini.l, r: prof.mini.r } : null, le: LE.on ? 1 : 0, pl: prof.plushOn || null }; } catch(e){ return {}; } }
 let leSent = false;
-function v124Tick(dt, t){ try { v125Tick(dt, t); } catch(e){ console.warn(e); } transformTick(dt, t); laserTick(dt, t); plushTick(dt, t); plushPrevTick(t); ixTick(dt, t); if(LE.on !== leSent){ leSent = LE.on; try { sendLook(); } catch(e){} } }
+function v124Tick(dt, t){ try { v125Tick(dt, t); } catch(e){ console.warn(e); } try { v126Tick(dt, t); } catch(e){ console.warn(e); } transformTick(dt, t); laserTick(dt, t); plushTick(dt, t); plushPrevTick(t); ixTick(dt, t); if(LE.on !== leSent){ leSent = LE.on; try { sendLook(); } catch(e){} } }
 window.__v124 = { test: { plush: id => { if(!prof.plush.includes(id)) prof.plush.push(id); prof.plushOn = id; }, special: k => giveSpecial(k), setMini: id => { prof.mini = miniOf(id); refreshMini(); }, prof: () => prof }, startTransform, TF, LE, PL, plushIds, makePlush, plushName, IXS, ixList, ixUse, ixFlip, hasLaserEyes, SPINE };
 
 // ===================== v1.23: MECH HEALTH BARS, PvP REQUESTS, KNOCKOUTS + ARM STRETCH, MECH TRADING, PART PICKER =====================
@@ -4424,7 +4427,7 @@ function mechMaxHp(){ const up = (prof.mech.core - 1) * 3 + (prof.mech.arms - 1)
   if(MECH.fromMini && prof.mini){ const ks = ['h', 't', 'g', 'l', 'r']; const avg = ks.reduce((s, k) => s + (RAR_HP[mser(prof.mini[k]).rar] || 10), 0) / ks.length; return Math.round(avg + up); }
   return 14 + mechTier() * 4 + up; }
 // ---------- my HP bar (in front of you, bottom of your view) ----------
-function makeHpBar(w){ const g = new THREE.Group(); const bg = new THREE.Mesh(new THREE.PlaneGeometry(w + .02, .05), new THREE.MeshBasicMaterial({ color: 0x15181e, depthTest: false, transparent: true, opacity: .85 })); g.add(bg); const fill = new THREE.Mesh(new THREE.PlaneGeometry(w, .035), new THREE.MeshBasicMaterial({ color: 0x5dff9a, depthTest: false })); fill.position.z = .001; g.add(fill); fill.geometry.translate(w / 2, 0, 0); fill.position.x = -w / 2; g.userData = { fill, w }; g.renderOrder = 998; bg.renderOrder = 998; fill.renderOrder = 999; return g; }
+function makeHpBar(w){ const g = new THREE.Group(); const bg = new THREE.Mesh(new THREE.PlaneGeometry(w + .02, .05), new THREE.MeshBasicMaterial({ color: 0x15181e, depthTest: false, transparent: true, opacity: .85 })); g.add(bg); const fill = new THREE.Mesh(new THREE.PlaneGeometry(w, .035), new THREE.MeshBasicMaterial({ color: 0x5dff9a, depthTest: false, toneMapped: false, fog: false })); fill.position.z = .001; g.add(fill); fill.geometry.translate(w / 2, 0, 0); fill.position.x = -w / 2; g.userData = { fill, w }; g.renderOrder = 998; bg.renderOrder = 998; fill.renderOrder = 999; return g; }
 function setHpBar(g, f){ f = Math.max(0, Math.min(1, f)); g.userData.fill.scale.x = Math.max(.001, f); g.userData.fill.material.color.setHex(f > .5 ? 0x5dff9a : f > .25 ? 0xffb020 : 0xff3b3b); }
 const myHp = makeHpBar(.36); myHp.position.set(0, -.2, -.6); myHp.visible = false; camera.add(myHp);
 const myHpLabel = sign('MECH HP', .2, .045, '#15181e', '#ffffff', 34); myHpLabel.position.set(0, -.165, -.6); myHpLabel.visible = false; camera.add(myHpLabel); myHpLabel.material.depthTest = false; myHpLabel.renderOrder = 999;
@@ -4440,7 +4443,7 @@ function startDuel(id, side){ if(state.play !== 'runner' || mpRound){ showMsg('F
   tpTo(DUEL_SPOT[side].clone()); setTimeout(() => { if(!MECH.on){ if(prof.mini) enterMech(true); else enterMech(); } MECH.maxHp = MECH.hp = mechMaxHp(); showMsg('PvP vs ' + nameOf(id) + '! Knock their health bar to 0! (' + MECH.hp + ' HP)', 3); sfx.transform(); }, 350); }
 function endDuel(){ DUEL.on = null; }
 function koMe(by){ DUEL.ko = { by, t: 25 }; endDuel(); exitMech(); state.flashT = .5; sfx.ouch(); hands.forEach(h => buzz(h, 1, 300)); relay(by, 'pvpWin'); showMsg('KNOCKED OUT! Your mech broke - you are a monkey now! RUN! (' + nameOf(by) + ' can grab you for 25 seconds)', 4); }
-function v125Net(m){ const k = m.k;
+function v125Net(m){ const k = m.k; if(v126Net(m)) return true;
   if(k === 'pvpReq'){ if(DUEL.on){ relay(m.by, 'pvpNo'); return true; } if(!DUEL.inv.some(r => r.id === m.by)) DUEL.inv.push({ id: m.by, t: 30 }); sfx.reveal(); showMsg(nameOf(m.by) + ' wants a MECH PvP fight! X menu > PLAYERS to accept.', 3.5); return true; }
   if(k === 'pvpOk'){ if(DUEL.out && DUEL.out.id === m.by) startDuel(m.by, 1); return true; }
   if(k === 'pvpNo'){ if(DUEL.out && DUEL.out.id === m.by){ DUEL.out = null; showMsg(nameOf(m.by) + ' said no to PvP.', 1.8); } return true; }
@@ -4523,6 +4526,130 @@ function v125Look(){ return MECH.on ? { mhp: Math.max(0, MECH.hp | 0), mmx: MECH
 let hpSent = -1; function v125Tick(dt, t){ duelTick(dt); stretchTick(dt); mechTradeTick(dt); floatTick(dt); const hk = MECH.on ? MECH.hp : -1; if(hk !== hpSent){ hpSent = hk; try { sendLook(); } catch(e){} } }
 window.__v125 = { DUEL, TRADE, mechMaxHp, sendPvp, acceptPvp, startDuel, koMe, sendTrade, openTrade: openMechTrade, finishTrade: finishMechTrade, toggleOffer, playersTiles, partPickerTiles, canUsePart, partList, spawnPart, v125Net };
 
+// ===================== v1.24: BOSSES (GIANT PICKAXE MONSTER every 30 min, MEGA BEAM MECH every hour), BOSS ARENA, HOLD BOTH TRIGGERS TO CHANGE BACK =====================
+const BA = { x1: 1995, x2: 2145, z1: -35, z2: -185, C: new V3(2070, 0, -110), spawn: new V3(2070, 0, -68) };
+// ---------- the BOSS ARENA ----------
+{ const stoneT = M.stone.map ? M.stone.map.clone() : null; if(stoneT){ stoneT.wrapS = stoneT.wrapT = THREE.RepeatWrapping; stoneT.repeat.set(30, 30); stoneT.needsUpdate = true; }
+  const floorM = toon(0x8a7a66, stoneT ? { map: stoneT } : {}), wallM = toon(0x5a4e42), rockM = toon(0x6e6258), lavaM = basic(0xff5a1a);
+  const solid = (x1, y1, z1, x2, y2, z2, m) => { addBox(x1, y1, z1, x2, y2, z2, null); const b = new THREE.Mesh(G.box, m); b.scale.set(Math.abs(x2 - x1), Math.abs(y2 - y1), Math.abs(z2 - z1)); b.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); scene.add(b); return b; };
+  solid(BA.x1, -1, BA.z1, BA.x2, 0, BA.z2, floorM);
+  solid(BA.x1 - 2, 0, BA.z1, BA.x1, 14, BA.z2, wallM); solid(BA.x2, 0, BA.z1, BA.x2 + 2, 14, BA.z2, wallM); solid(BA.x1, 0, BA.z1 + 2, BA.x2, 14, BA.z1, wallM); solid(BA.x1, 0, BA.z2, BA.x2, 14, BA.z2 - 2, wallM);
+  // cracked lava ring around the middle (just looks cool - safe to walk on)
+  const ring = new THREE.Mesh(new THREE.RingGeometry(20, 21.2, 64), lavaM); ring.rotation.x = -Math.PI / 2; ring.position.set(BA.C.x, .02, BA.C.z); scene.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.RingGeometry(6, 6.6, 48), lavaM); ring2.rotation.x = -Math.PI / 2; ring2.position.set(BA.C.x, .02, BA.C.z); scene.add(ring2);
+  // rocks to hide behind + climb
+  for(let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2 + .2, r = 30 + (i % 3) * 7, x = BA.C.x + Math.cos(a) * r, z = BA.C.z + Math.sin(a) * r, s = 2.2 + (i % 4) * .6, h = 2 + (i % 3) * 1.4; solid(x - s, 0, z - s, x + s, h, z + s, rockM); }
+  // torches on the walls
+  for(let i = 0; i < 10; i++){ const x = BA.x1 + 8 + i * 14.5; for(const z of [BA.z1 - .4, BA.z2 + .4]){ const f = new THREE.Mesh(G.sph, basic(0xffa020)); f.scale.set(.5, .8, .5); f.position.set(x, 6, z); scene.add(f); } }
+  place(sign('BOSS ARENA', 10, 2.2, '#2a0a0a', '#ff6a3a', 120, 'team up and take it down!'), BA.C.x, 10, BA.z1 - 2.05, Math.PI); }
+const backPad = { p: new V3(BA.spawn.x + 6, 0, BA.spawn.z), cool: 0 }; { const m = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .06, 24), new THREE.MeshBasicMaterial({ color: 0x2e7d4f, transparent: true, opacity: .8 })); m.position.set(backPad.p.x, .04, backPad.p.z); scene.add(m); place(sign('BACK TO LOBBY', 1.8, .4, '#15181e', '#5dff9a', 70), backPad.p.x, 1.6, backPad.p.z + .01, Math.PI); }
+const _bossFog = new THREE.Color(0x7a3420);
+function bossEnv(hd, dt){ if(!inBossArena(hd)) return false; const r = Math.min(1, dt * 3); scene.fog.color.lerp(_bossFog, r); scene.background.copy(scene.fog.color); scene.fog.near += (70 - scene.fog.near) * r; scene.fog.far += (280 - scene.fog.far) * r; hemi.color.lerp(new THREE.Color(0xffd8b0), r); hemi.intensity += (1.5 - hemi.intensity) * r; sun.intensity += (1.2 - sun.intensity) * r; return true; }
+const inBossArena = p => p.x > BA.x1 && p.x < BA.x2 && p.z < BA.z1 && p.z > BA.z2;
+// ---------- boss definitions ----------
+const BOSS_DEF = {
+  pick: { name: 'GIANT PICKAXE MONSTER', hp: 250, every: 30, offset: 0, scale: 9, gems: 50000, xp: 5000, color: '#ff8a3a' },
+  mech: { name: 'MEGA BEAM MECH', hp: 400, every: 60, offset: 45, scale: 6.5, gems: 100000, xp: 8000, color: '#ff3b3b' } };
+const BOSS = { cur: null, done: {}, myHits: 0, outT: 0, ownerT: null, fx: [] };
+if(!prof.bossW || typeof prof.bossW !== 'object') prof.bossW = {};
+function bossSlot(k, now){ const D = BOSS_DEF[k], per = D.every * 60000, off = D.offset * 60000; const slot = Math.floor((now - off) / per); return { slot, t0: slot * per + off }; }
+function makeBossMesh(k){ const g = new THREE.Group(); let m;
+  if(k === 'pick'){ try { m = MON.pickaxe.make(false, false); } catch(e){ m = makeMonkey({ scale: 1, shadow: false }); } m.scale.setScalar(BOSS_DEF.pick.scale); g.add(m); const eyes = new THREE.PointLight(0xff5a1a, 3, 30); eyes.position.y = 14; g.add(eyes); }
+  else { m = makeMech(5); m.scale.setScalar(BOSS_DEF.mech.scale); g.add(m); for(const s of [-1, 1]){ const e = new THREE.Mesh(G.sph, basic(0xff2020)); e.scale.setScalar(.45); e.position.set(s * .7, 10.6, 1.6); g.add(e); } const core = new THREE.Mesh(G.sph, basic(0xff5a5a)); core.scale.setScalar(.9); core.position.set(0, 7.2, 1.9); g.add(core); g.userData.core = core; }
+  g.userData.body = m; scene.add(g); return g; }
+function playersInRoom(){ return 1 + [...avatars.values()].filter(a => a.seen).length; }
+function startBoss(k, t0, slot){ if(BOSS.cur && !BOSS.cur.gone) return; const D = BOSS_DEF[k]; const n = playersInRoom(); const max = Math.round(D.hp * (1 + .75 * (n - 1)));
+  BOSS.cur = { k, t0, slot, hp: max, max, mesh: makeBossMesh(k), dying: 0, myDmg: 0, gone: false, announced: false, hitCool: 0, seed: (t0 / 1000) | 0 }; BOSS.cur.mesh.position.set(BA.C.x, 140, BA.C.z); BOSS.myHits = 0; }
+function endBoss(){ if(!BOSS.cur) return; scene.remove(BOSS.cur.mesh); BOSS.fx.forEach(f => scene.remove(f.m)); BOSS.fx = []; BOSS.cur = null; }
+function bossAt(now){ return BOSS.cur ? (now - BOSS.cur.t0) / 1000 : 0; }
+// ---------- damage to the boss (every weapon, mech beams, laser eyes, punches) ----------
+function bossBody(){ const B = BOSS.cur; if(!B || B.dying || bossAt(Date.now()) < 4) return null; return B.k === 'pick' ? { x: BA.C.x, z: BA.C.z, r: 4.4, y0: 0, y1: 19 } : { x: BA.C.x, z: BA.C.z, r: 3.4, y0: 0, y1: 13 }; }
+function bossTouch(p, pad = 0){ const b = bossBody(); return !!b && Math.hypot(p.x - b.x, p.z - b.z) < b.r + pad && p.y > b.y0 - pad && p.y < b.y1 + pad; }
+function damageBoss(d){ const B = BOSS.cur; if(!B || B.dying) return; d = Math.max(1, Math.round(d)); B.hp -= d; B.myDmg += d; B.flash = .15; for(const a of avatars.values()) if(a.seen) relay(a.id, 'bossHit', { b: B.k, t0: B.t0, d }); if(B.hp <= 0) bossDie(); }
+function bossShotHit(p, dmg){ if(!bossTouch(p, .3)) return false; damageBoss(dmg); bananaBurst(p.clone(), false); return true; }
+function bossMeleeHit(a, b, dmg, pad = .6){ const B = BOSS.cur; if(!B || B.hitCool > 0) return false; const line = new THREE.Line3(a, b), bb = bossBody(); if(!bb) return false; const cp = line.closestPointToPoint(new V3(bb.x, Math.min(bb.y1, Math.max(bb.y0, a.y)), bb.z), true, new V3()); if(!bossTouch(cp, pad)) return false; B.hitCool = .35; damageBoss(dmg); sfx.hit(); chipBurst(cp, 4); hands.forEach(h => buzz(h, .8, 80)); return true; }
+function v126Net(m){ if(m.k === 'bossHit'){ const B = BOSS.cur; if(B && B.k === m.b && Math.abs(B.t0 - Number(m.t0)) < 120000 && !B.dying){ B.hp -= Math.max(1, Math.min(50, Number(m.d) || 1)); B.flash = .1; if(B.hp <= 0) bossDie(); } return true; }
+  if(m.k === 'bossSpawn'){ if(BOSS_DEF[m.b] && (!BOSS.cur || BOSS.cur.gone)){ endBoss(); startBoss(m.b, Date.now() - 500, 'owner'); } return true; } return false; }
+// owner (admin) spawns a boss for everyone in the room
+function ownerSpawnBoss(k){ if(!prof.owner){ sfx.nope(); return; } if(BOSS.cur && !BOSS.cur.gone){ showMsg('A boss is already here!', 1.6); return; } startBoss(k, Date.now(), 'owner'); for(const a of avatars.values()) if(a.seen) relay(a.id, 'bossSpawn', { b: k }); showMsg('You summoned the ' + BOSS_DEF[k].name + '!', 2); }
+// ---------- boss attacks (scripted by time so everybody in the room sees the same thing) ----------
+const rand01 = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function warnCircle(x, z, r, col){ const m = new THREE.Mesh(new THREE.RingGeometry(r * .92, r, 40), new THREE.MeshBasicMaterial({ color: col || 0xff2020, transparent: true, opacity: .8, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .05, z); const f = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshBasicMaterial({ color: col || 0xff2020, transparent: true, opacity: .18, depthWrite: false })); f.rotation.x = -Math.PI / 2; f.position.set(x, .04, z); scene.add(m); scene.add(f); return [m, f]; }
+function fx(m, life, upd){ scene.add(m); BOSS.fx.push({ m, life, t: 0, upd }); }
+function hurtMe(from, why){ if(BOSS.outT > 0 || state.invuln > 0) return; const hd = getHead(); const d = new V3(hd.x - from.x, 0, hd.z - from.z); if(d.lengthSq() < 1e-4) d.set(0, 0, 1); d.normalize(); vel.copy(d.multiplyScalar(9)).add(new V3(0, 6, 0)); state.flashT = .5; sfx.ouch(); hands.forEach(h => buzz(h, 1, 250)); BOSS.myHits++; state.invuln = 1.2;
+  const lim = MECH.on ? 5 : 3; if(BOSS.myHits >= lim){ BOSS.myHits = 0; BOSS.outT = 4; if(MECH.on) exitMech(); tpTo(BA.spawn.clone()); showMsg(why + ' - you got KNOCKED OUT! Back in the fight in 4 seconds...', 3); } else showMsg(why + '! (' + (lim - BOSS.myHits) + ' more hits and you\'re out)', 1.4); }
+const bossGrounded = () => { const hd = getHead(); return hd.y < 2.5 * rig.scale.x; };
+function bossAttackTick(dt, T){ const B = BOSS.cur, hd = getHead(), here = inBossArena(hd); const C = BA.C;
+  const cyc = B.k === 'pick' ? 8 : 10, n = Math.floor(T / cyc), c = T - n * cyc, prevC = c - dt; const at = x => c >= x && prevC < x;
+  const face = T * .35; B.mesh.rotation.y = face;
+  if(B.k === 'pick'){ const body = B.mesh.userData.body;
+    // SLAM: warning circle, then the pickaxe smashes down + a shockwave
+    const sa = face + (rand01(B.seed + n) - .5) * 1.2, T0 = new V3(C.x + Math.sin(sa) * 14, 0, C.z + Math.cos(sa) * 14);
+    if(at(2)){ const [r1, r2] = warnCircle(T0.x, T0.z, 9); fx(r1, 2, (f, k) => { f.material.opacity = .4 + Math.sin(k * 30) * .4; }); fx(r2, 2); }
+    body.rotation.x = c > 2 && c < 4 ? -.35 * Math.min(1, (c - 2) / 1.2) : c >= 4 && c < 4.6 ? .5 : 0;
+    if(at(4)){ noise(.6, 900, 60, .35); tone(50, .6, 'square', .3, 30); hands.forEach(h => buzz(h, here ? .8 : 0, 200)); const w = new THREE.Mesh(new THREE.RingGeometry(.6, 1.4, 48), new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false })); w.rotation.x = -Math.PI / 2; w.position.set(T0.x, .3, T0.z); fx(w, .8, (f, k) => { f.scale.setScalar(1 + k * 8); f.material.opacity = .9 * (1 - k / .8); });
+      for(let i = 0; i < 8; i++) chipBurst(T0.clone().add(new V3(rand01(i + n) * 10 - 5, .5, rand01(i * 3 + n) * 10 - 5)), 5);
+      if(here && Math.hypot(hd.x - T0.x, hd.z - T0.z) < 9 && bossGrounded()) hurtMe(T0, 'SMASHED by the pickaxe'); }
+    // ROCK RAIN: rocks fall on the warning circles
+    if(at(5)) for(let i = 0; i < 7; i++){ const a = rand01(B.seed + n * 7 + i) * Math.PI * 2, r = 9 + rand01(B.seed * 3 + n + i * 11) * 38; const x = C.x + Math.cos(a) * r, z = C.z + Math.sin(a) * r; const [r1, r2] = warnCircle(x, z, 3, 0xffa020); fx(r1, 2); fx(r2, 2);
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4), toon(0x6e6258)); rock.position.set(x, 40, z); fx(rock, 2.1, (f, k) => { f.position.y = Math.max(.8, 40 - Math.max(0, k - 1) * 40 * 1.1 * (k - 1 + .3)); f.rotation.x += .1; if(k >= 1.95 && !f.userData.hit){ f.userData.hit = true; chipBurst(f.position.clone(), 5); noise(.25, 600, 80, .2); if(here && Math.hypot(hd.x - x, hd.z - z) < 3 && hd.y < 4 * rig.scale.x) hurtMe(f.position, 'BONKED by a rock'); } }); } }
+  else { const core = B.mesh.userData.core; core.material.color.setHSL(0, 1, .5 + Math.sin(T * 8) * .2);
+    // BEAM SWEEP: a red line shows where it starts, then a giant laser sweeps the floor - JUMP over it!
+    const a0 = face + rand01(B.seed + n) * Math.PI * 2, span = 1.8;
+    if(at(1.5)){ const l = new THREE.Mesh(new THREE.BoxGeometry(.15, .15, 60), basic(0xff2020)); l.position.set(C.x + Math.sin(a0) * 30, .9, C.z + Math.cos(a0) * 30); l.rotation.y = a0; fx(l, 1.2, (f, k) => { f.visible = Math.sin(k * 25) > -.3; }); showMsg(here ? 'BEAM INCOMING - JUMP OVER IT!' : '', 1); }
+    if(c >= 2.7 && c < 5.2){ const a = a0 + (c - 2.7) / 2.5 * span; if(!B.beam){ B.beam = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 60, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false })); B.beam.rotation.order = 'YXZ'; scene.add(B.beam); } B.beam.visible = true; B.beam.position.set(C.x + Math.sin(a) * 30, .9, C.z + Math.cos(a) * 30); B.beam.rotation.set(Math.PI / 2, a, 0); B.beam.scale.x = B.beam.scale.z = 1 + Math.sin(T * 40) * .15;
+      if(Math.random() < dt * 10) tone(180 + Math.random() * 60, .1, 'sawtooth', .08); if(here){ const rel = new V3(hd.x - C.x, 0, hd.z - C.z); const along = rel.x * Math.sin(a) + rel.z * Math.cos(a), side = rel.x * Math.cos(a) - rel.z * Math.sin(a); if(along > 0 && along < 60 && Math.abs(side) < 1.3 && hd.y < 2.2 * rig.scale.x) hurtMe(C, 'ZAPPED by the beam'); } }
+    else if(B.beam) B.beam.visible = false;
+    // MISSILES: they rain down on the orange circles
+    if(at(6)) for(let i = 0; i < 9; i++){ const a = rand01(B.seed * 5 + n * 9 + i) * Math.PI * 2, r = 8 + rand01(B.seed + n * 13 + i * 7) * 40, x = C.x + Math.cos(a) * r, z = C.z + Math.sin(a) * r; const [r1, r2] = warnCircle(x, z, 4, 0xffa020); fx(r1, 2.2); fx(r2, 2.2);
+      const mis = new THREE.Mesh(G.cyl6, basic(0xff8a20)); mis.scale.set(.35, 1.6, .35); mis.position.set(C.x, 14, C.z); fx(mis, 2.25, (f, k) => { const u = Math.min(1, k / 2.2); f.position.set(C.x + (x - C.x) * u, 14 + Math.sin(u * Math.PI) * 18 - 14 * u, C.z + (z - C.z) * u); if(u >= 1 && !f.userData.hit){ f.userData.hit = true; chipBurst(f.position.clone().setY(1), 8); bananaBurst(f.position.clone().setY(1), true); noise(.35, 1400, 60, .25); if(here && Math.hypot(hd.x - x, hd.z - z) < 4 && hd.y < 4 * rig.scale.x) hurtMe(f.position, 'BLASTED by a missile'); } }); } } }
+// ---------- death cutscene: it falls over... then EXPLODES ----------
+function bossDie(){ const B = BOSS.cur; if(!B || B.dying) return; B.dying = 1e-3; B.hp = 0; showMsg('THE ' + BOSS_DEF[B.k].name + ' IS GOING DOWN!', 3); sfx.win(); if(B.beam) B.beam.visible = false; }
+function bossDyingTick(dt){ const B = BOSS.cur, m = B.mesh, D = BOSS_DEF[B.k], hd = getHead(), here = inBossArena(hd); B.dying += dt; const k = B.dying;
+  if(k < 2.6){ m.rotation.x = -Math.min(1, (k / 2.6) ** 2) * 1.45; if(Math.random() < dt * 14) chipBurst(m.position.clone().add(new V3((Math.random() - .5) * 8, 2 + Math.random() * 10, (Math.random() - .5) * 8)), 4); if(Math.random() < dt * 4) noise(.2, 2000, 300, .15); }
+  else if(!B.boomed){ B.boomed = true; noise(1.6, 3000, 40, .5); tone(40, 1.5, 'square', .35, 20); if(here) hands.forEach(h => buzz(h, 1, 700)); m.userData.body.visible = false; m.children.forEach(c => c.visible = false);
+    const ctr = m.position.clone().add(new V3(Math.sin(m.rotation.y) * 6, 2, Math.cos(m.rotation.y) * 6));
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffa030, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false })); ball.position.copy(ctr); fx(ball, 2.2, (f, t) => { f.scale.setScalar(1 + t * 16); f.material.opacity = Math.max(0, 1 - t / 2.2); f.material.color.setHSL(.08 - t * .03, 1, .6 - t * .15); });
+    for(let i = 0; i < 24; i++){ const p = new THREE.Mesh(G.box, i % 2 ? M.darkMetal : toon(B.k === 'pick' ? 0x7a4a2b : 0x8a1a1a)); p.scale.setScalar(.6 + Math.random() * 1.4); p.position.copy(ctr); const v = new V3((Math.random() - .5) * 30, 10 + Math.random() * 20, (Math.random() - .5) * 30); fx(p, 4, (f, t) => { const dtt = .016; v.y -= 25 * dtt; f.position.addScaledVector(v, dtt); if(f.position.y < .3){ f.position.y = .3; v.multiplyScalar(.4); v.y = Math.abs(v.y) * .3; } f.rotation.x += .2; f.rotation.y += .15; }); }
+    for(let i = 0; i < 10; i++) setTimeout(() => bananaBurst(ctr.clone().add(new V3((Math.random() - .5) * 14, Math.random() * 8, (Math.random() - .5) * 14)), true), i * 90);
+    showMsg('KA-BOOOOM!!! The ' + D.name + ' EXPLODED!', 3); }
+  if(k > 4.5 && !B.rewarded){ B.rewarded = true; const won = B.myDmg > 0 || here; BOSS.done[B.k + ':' + B.slot] = true;
+    if(won){ addGems(D.gems); addXP(D.xp); prof.bossW[B.k] = true; saveProf(); sfx.win(); showMsg('BOSS DEFEATED! +' + D.gems.toLocaleString() + ' gems +' + D.xp.toLocaleString() + ' XP!', 4.5);
+      if(prof.bossW.pick && prof.bossW.mech && !prof.mown.includes(509)) setTimeout(() => { giveMech(509, 'YOU BEAT BOTH BOSSES!'); showMsg('YOU BEAT BOTH BOSSES! You got the MEGA MONKE MECH - a giant ROBOT MONKEY! Grab it and pull its trigger to TRANSFORM!', 6); }, 4800);
+      else if(!(prof.bossW.pick && prof.bossW.mech)) setTimeout(() => showMsg('Beat the ' + BOSS_DEF[B.k === 'pick' ? 'mech' : 'pick'].name + ' too to win the MEGA MONKE MECH!', 4), 5000); } }
+  if(k > 9) endBoss(); }
+// ---------- per frame ----------
+const bossBar = (() => { const g = new THREE.Group(); const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.02, .07), new THREE.MeshBasicMaterial({ color: 0x15181e, depthTest: false, transparent: true, opacity: .85 })); const fill = new THREE.Mesh(new THREE.PlaneGeometry(1, .05), new THREE.MeshBasicMaterial({ color: 0xff3b3b, depthTest: false, toneMapped: false, fog: false })); fill.geometry.translate(.5, 0, 0); fill.position.set(-.5, 0, .001); g.add(bg); g.add(fill); bg.renderOrder = 998; fill.renderOrder = 999; g.userData.fill = fill; g.position.set(0, .27, -.9); g.scale.setScalar(.7); camera.add(g); g.visible = false; return g; })();
+let bossLbl = null, bossLblKey = '';
+function bossHud(){ const B = BOSS.cur, hd = getHead(); const show = !!B && !B.gone && inBossArena(hd) && bossAt(Date.now()) > 3; bossBar.visible = show; if(bossLbl) bossLbl.visible = show; if(!show) return; bossBar.userData.fill.scale.x = Math.max(.001, B.hp / B.max);
+  const key = B.k + Math.ceil(B.hp / B.max * 20); if(key !== bossLblKey){ bossLblKey = key; if(bossLbl) camera.remove(bossLbl); bossLbl = sign(BOSS_DEF[B.k].name + ' · ' + Math.max(0, B.hp) + ' / ' + B.max, .7, .05, '#15181e', BOSS_DEF[B.k].color, 34); bossLbl.position.set(0, .31, -.9); bossLbl.material.depthTest = false; bossLbl.renderOrder = 999; camera.add(bossLbl); } }
+function bossTick(dt){ const now = Date.now();
+  // scheduled bosses: pickaxe at :00 and :30, the mega mech at :45 of every hour (they stay 10 minutes)
+  if(!BOSS.cur){ for(const k of ['mech', 'pick']){ const s = bossSlot(k, now); if(now - s.t0 < 10 * 60000 && !BOSS.done[k + ':' + s.slot]){ startBoss(k, s.t0, s.slot); break; } } }
+  const B = BOSS.cur; if(!B) return; const T = (now - B.t0) / 1000, D = BOSS_DEF[B.k], m = B.mesh, hd = getHead();
+  B.hitCool = Math.max(0, B.hitCool - dt); B.flash = Math.max(0, (B.flash || 0) - dt);
+  if(!B.announced){ B.announced = true; if(T < 60){ sfx.reveal(); tone(80, 1.5, 'sawtooth', .2, 40); showMsg('!!! THE ' + D.name + ' IS LANDING !!! Go fight it: X menu > TELEPORT > BOSS ARENA (or the big BOSS button in the lobby)', 6); } }
+  BOSS.fx = BOSS.fx.filter(f => { f.t += dt; if(f.upd) f.upd(f.m, f.t); if(f.t >= f.life){ scene.remove(f.m); return false; } return true; });
+  if(B.dying){ bossDyingTick(dt); bossHud(); return; }
+  if(T > 600){ BOSS.done[B.k + ':' + B.slot] = true; showMsg('The ' + D.name + ' got away... it will be back!', 3); endBoss(); return; }
+  // landing: falls from the sky with a fire trail, then SLAMS into the arena
+  if(T < 3.2){ const u = Math.max(0, T / 3.2); m.position.y = 140 * (1 - u * u); if(Math.random() < .5) chipBurst(m.position.clone().add(new V3(0, 2, 0)), 3); return; }
+  if(!B.landed){ B.landed = true; m.position.y = 0; noise(1.2, 1500, 40, .45); tone(35, 1.2, 'square', .35, 25); const w = new THREE.Mesh(new THREE.RingGeometry(1, 2.5, 64), new THREE.MeshBasicMaterial({ color: 0xffa060, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false })); w.rotation.x = -Math.PI / 2; w.position.set(BA.C.x, .3, BA.C.z); fx(w, 1.4, (f, k) => { f.scale.setScalar(1 + k * 30); f.material.opacity = .9 * (1 - k / 1.4); }); for(let i = 0; i < 14; i++) chipBurst(new V3(BA.C.x + (Math.random() - .5) * 16, .5, BA.C.z + (Math.random() - .5) * 16), 6); if(inBossArena(hd)) hands.forEach(h => buzz(h, 1, 600)); }
+  m.position.y = 0; m.userData.body.position.y = Math.sin(T * 1.5) * .15; const fl = B.flash > 0; if(fl !== !!B.flOn){ B.flOn = fl; m.traverse(o => { if(o.isMesh && o.material && o.material.emissive){ if(!o.userData.ownMat){ o.material = o.material.clone(); o.userData.ownMat = true; } o.material.emissive.setRGB(fl ? .6 : 0, 0, 0); } }); }
+  if(T > 4) bossAttackTick(dt, T - 4); bossHud(); }
+// ---------- lobby BOSS button + X menu TELEPORT tile + back pad ----------
+const goBoss = () => { if(!canTeleportNow()){ sfx.nope(); showMsg('You can\'t teleport right now!', 1.6); return; } try { closeMM(); } catch(e){} tpTo(BA.spawn.clone()); sfx.transform(); showMsg('BOSS ARENA! Shoot it, beam it, punch it with your mech - and dodge the red circles!', 3.5); };
+addUIButton(0, 3.1, -9.6, 0, 2.6, .55, () => BOSS.cur ? ['BOSS FIGHT NOW! TAP TO GO', BOSS_DEF[BOSS.cur.k].name + ' · ' + Math.max(0, BOSS.cur.hp) + ' HP left', '#8a1010', '#ffd23f'] : ['', '', '#15181e', '#15181e'], () => { if(BOSS.cur) goBoss(); }, () => !!BOSS.cur && !BOSS.cur.dying);
+function bossTpTiles(){ const out = []; if(BOSS.cur && !BOSS.cur.dying) out.push({ t: 'BOSS ARENA (BOSS NOW!)', s: BOSS_DEF[BOSS.cur.k].name + ' · tap to fight', bg: '#c2183a', go: goBoss }); else { const now = Date.now(); const nx = ['pick', 'mech'].map(k => { const D = BOSS_DEF[k], per = D.every * 60000, off = D.offset * 60000; const nt = (Math.floor((now - off) / per) + 1) * per + off; return [k, nt]; }).sort((a, b) => a[1] - b[1])[0]; const mins = Math.ceil((nx[1] - now) / 60000); out.push({ t: 'NEXT BOSS IN ' + mins + ' MIN', s: BOSS_DEF[nx[0]].name, bg: '#3a1418', go: () => {} }); }
+  if(prof.owner){ out.push({ t: 'ADMIN: SPAWN PICKAXE BOSS', s: 'for everyone in the room', bg: '#6a2a00', go: () => ownerSpawnBoss('pick') }); out.push({ t: 'ADMIN: SPAWN MECH BOSS', s: 'for everyone in the room', bg: '#6a0010', go: () => ownerSpawnBoss('mech') }); } return out; }
+// ---------- hold BOTH triggers for 2 seconds = change back from ANY mech ----------
+const UNT = { t: 0 };
+function untransformTick(dt){ if(state.mode !== 'vr' || !MECH.on || TF.on){ UNT.t = 0; return; } const both = hands.filter(h => h.side && h.gamepad && h.gamepad.buttons[0] && h.gamepad.buttons[0].pressed).length === 2;
+  if(!both){ if(UNT.t > .4) showMsg('', .1); UNT.t = 0; return; } UNT.t += dt; if(UNT.t > .4 && Math.floor(UNT.t * 4) !== Math.floor((UNT.t - dt) * 4)){ showMsg('Keep holding both triggers to CHANGE BACK... ' + Math.max(0, Math.ceil(2 - UNT.t)), .5); hands.forEach(h => buzz(h, Math.min(1, UNT.t / 2), 60)); tone(300 + UNT.t * 300, .08, 'sine', .08); }
+  if(UNT.t >= 2){ UNT.t = 0; const p = getHead().clone(); exitMech(); for(let i = 0; i < 6; i++) chipBurst(p.clone().add(new V3((Math.random() - .5) * 3, -Math.random() * 3, (Math.random() - .5) * 3)), 4); noise(.5, 2400, 200, .2); tone(700, .3, 'triangle', .15, 200); showMsg('You changed back into a monkey!', 1.6); } }
+function v126Tick(dt, t){ bossTick(dt); untransformTick(dt); backPad.cool = Math.max(0, backPad.cool - dt); const hd = getHead(); if(backPad.cool <= 0 && Math.hypot(hd.x - backPad.p.x, hd.z - backPad.p.z) < .7 && hd.y < 3){ backPad.cool = 3; tpTo(spawnPos()); sfx.transform(); } if(BOSS.outT > 0) BOSS.outT -= dt; }
+window.__v126 = { BOSS, BOSS_DEF, startBoss, endBoss, damageBoss, bossDie, ownerSpawnBoss, bossShotHit, bossMeleeHit, bossTouch, goBoss, bossTpTiles, BA, UNT };
+
 // ---------- toxic waste traps ----------
 const traps = [];
 { const puddleM = new THREE.MeshBasicMaterial({ color: 0x5fd11a, transparent: true, opacity: .85, depthWrite: false }); const glowM = new THREE.MeshBasicMaterial({ map: glowTex, color: 0x9dff3a, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -4564,7 +4691,7 @@ function updateShots(dt, head){
     const p = s.mesh.position;
     if(inside(p, .02)){ s.life = 0; }
     else if(s.enemy){ if(state.invuln <= 0 && state.scareT <= 0 && p.distanceTo(head) < .5){ s.life = 0; playerHit(s.from || 'banana', p.clone().addScaledVector(s.vel, -.2)); } }
-    else if(s.gun && !s.relayed){ if(pvpRound) pvpShot(s, p); if((mpRound && !isMonId(NET.myId)) || brRound){ if(playerAttackAt(p, .3, s.dmg && s.dmg > 3 ? 2 : 1, { chasers: false })) s.life = 0; } for(const c of chasers){ if(!c.mesh.visible || c.dead) continue; const sc = c.mesh.scale.x; const q = c.mesh.position;
+    else if(s.gun && !s.relayed){ if(pvpRound) pvpShot(s, p); if((mpRound && !isMonId(NET.myId)) || brRound){ if(playerAttackAt(p, .3, s.dmg && s.dmg > 3 ? 2 : 1, { chasers: false })) s.life = 0; } if(bossShotHit(p, s.dmg || 1)) s.life = 0; else for(const c of chasers){ if(!c.mesh.visible || c.dead) continue; const sc = c.mesh.scale.x; const q = c.mesh.position;
         if(Math.hypot(p.x - q.x, p.z - q.z) < .55 * sc + .1 && p.y > q.y && p.y < q.y + 2.1 * sc){ const d = new V2(s.vel.x, s.vel.z).normalize(); hitMonster(c, d.x, d.y, false, s.dmg || 1); s.life = 0; break; } } }
     else if(!s.relayed){ const list = mpRound ? (state.play === 'monster' ? remoteTargets() : []) : state.play === 'monster' ? bots : state.play === 'sandbox' ? practice : [];
       for(const tg of list){ if(!tg.alive) continue; const sc = tg.mesh.scale.x; const q = tg.mesh.position; if(Math.hypot(p.x - q.x, p.z - q.z) < .5 * sc + .3 && p.y > q.y - .1 && p.y < q.y + 2 * sc + .15){ s.life = 0; bananaBurst(p.clone(), false); if(s.block){ tg.stunT = 2.5; showMsg('BONK! Now grab it and PULL!', 1.2); } break; } } }
@@ -4716,7 +4843,7 @@ function swordCheck(dt){
   if(state.mode === 'vr'){
     for(const h of hands){ if(!h.side) continue; const item = h.side === 'left' ? prof.holdL : prof.holdR; const base = h.aim.getWorldPosition(new V3());
       const sp = h.prevAim ? base.distanceTo(h.prevAim) / Math.max(dt, 1e-3) : 0; h.prevAim = base.clone(); if((item !== 'sword' && item !== 'banhammer' && item !== 'lsword' && item !== 'dsword') || sp < 1.3) continue; if(pvpRound) pvpMelee(base, h); else if(brRound || mpRound) meleeAttack(base, h); const ban = item === 'banhammer', angel = item === 'lsword' || item === 'dsword';
-      const dir = new V3(0, 0, -1).applyQuaternion(h.aim.getWorldQuaternion(new THREE.Quaternion())); const tip = base.clone().addScaledVector(dir, .9);
+      const dir = new V3(0, 0, -1).applyQuaternion(h.aim.getWorldQuaternion(new THREE.Quaternion())); const tip = base.clone().addScaledVector(dir, .9); bossMeleeHit(base, tip, angel ? 4 : 2);
       for(const c of chasers){ if(!c.mesh.visible || c.dead) continue; const s = c.mesh.scale.x; const ctr = c.mesh.position.clone(); ctr.y += 1.0 * s;
         const line = new THREE.Line3(base, tip); const cp = line.closestPointToPoint(ctr, true, new V3());
         if(cp.distanceTo(ctr) < .6 * s){ const head = getHead(); const d = new V2(ctr.x - head.x, ctr.z - head.z).normalize(); hitMonster(c, d.x, d.y, ban, angel ? legacyDmg(c) : 1); } }
@@ -4726,7 +4853,7 @@ function swordCheck(dt){
 function deskSwing(){
   if(!holdingSword() || state.form) return false; deskSwingT = .3; sfx.slash();
   if(mpRound) return true;
-  const head = getHead(); const f = new V3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const head = getHead(); const f = new V3(-Math.sin(yaw), 0, -Math.cos(yaw)); bossMeleeHit(head, head.clone().addScaledVector(f, 2.8), holdingLegacySword() ? 4 : 2);
   for(const c of chasers){ if(!c.mesh.visible || c.dead) continue; const to = new V3(c.mesh.position.x - head.x, 0, c.mesh.position.z - head.z); const d = to.length();
     if(d < 2.8 && to.normalize().dot(f) > .45){ hitMonster(c, to.x, to.z, holdingBan(), holdingLegacySword() ? legacyDmg(c) : 1); } }
   if(holdingBan() && inRoom()) for(const a of avatars.values()){ if(!a.seen || !a.alive) continue; const to = new V3(a.head.x - head.x, 0, a.head.z - head.z); if(to.length() < 2.5 && to.normalize().dot(f) > .5) banSwing(a.id); }
