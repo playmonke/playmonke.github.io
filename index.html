@@ -69,10 +69,10 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A = monster ability. X (left controller) = MONKE MENU: levels, gems, teleport, mechs, mod menu. Be the Monster (as a monkey): grab your own wrist and PULL to rip your arm off (it grows back!), hold your head with both grips to SACRIFICE yourself for your team (computer: R / K). Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, X = MONKE menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.25 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.26 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
-<div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · M mute · Esc mouse</div>
+<div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · M mute · U mech transform · L laser/fire · R tear · Y plush · O pick up · Esc mouse</div>
 <div id="lockNote" style="display:none;position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);background:rgba(21,24,30,.88);color:#ffd23f;font:800 22px system-ui,sans-serif;padding:14px 22px;border-radius:14px;pointer-events:none;z-index:20">🖱️ Click to keep playing</div>
 <script type="module">
 import * as THREE from 'three';
@@ -1764,7 +1764,7 @@ cosmeticBtn(-2.3, 'SUIT', 100, 'suitOwned', 'suit', '#1d2230');
 cosmeticBtn(-7.7, 'BANANA HAT', 1000, 'hatOwned', 'hat', '#b8860b');
 function holdWhere(item){ return prof.holdL === item ? 'L' : prof.holdR === item ? 'R' : null; }
 function swordUnlocked(){ return (prof.diamondsFound || 0) >= 2; }
-function itemUnlocked(item){ if(item === 'flashlight') return true; if((prof.wGift || []).includes(item)) return true; return item === 'dsword' ? !!prof.dswordOwned : item === 'dgun' ? !!prof.dgunOwned : item === 'lsword' || item === 'lgun' ? !!prof.legacyEscape : item === 'ggun' ? !!prof.legend : item === 'tpistol' ? !!(prof.tester || prof.owner) : item === 'banhammer' ? hasBan() : item === 'bomb' ? (prof.diamondsFound || 0) >= 1 : item === 'sword' ? swordUnlocked() : GUNS[item] ? (prof.diamondsFound || 0) >= GUNS[item].need : true; }
+function itemUnlocked(item){ if(item === 'flashlight') return true; if(window.__borrow && window.__borrow.has(item)) return true; if((prof.wGift || []).includes(item)) return true; return item === 'dsword' ? !!prof.dswordOwned : item === 'dgun' ? !!prof.dgunOwned : item === 'lsword' || item === 'lgun' ? !!prof.legacyEscape : item === 'ggun' ? !!prof.legend : item === 'tpistol' ? !!(prof.tester || prof.owner) : item === 'banhammer' ? hasBan() : item === 'bomb' ? (prof.diamondsFound || 0) >= 1 : item === 'sword' ? swordUnlocked() : GUNS[item] ? (prof.diamondsFound || 0) >= GUNS[item].need : true; }
 function holdBtn(y, z, name, item, price, ownedKey, bgc, bx = SHOP_X, bry = SHOP_R){
   const owned = () => (item === 'sword' || item === 'bomb' || item === 'banhammer' || item === 'lsword' || item === 'dsword' || GUNS[item] || (prof.wGift || []).includes(item)) ? itemUnlocked(item) : prof[ownedKey];
   addUIButton(bx, y, z, bry, .8, .36, () => {
@@ -3427,6 +3427,7 @@ function mmItems(){ const out = [];
   else if(mmTab === 'windex'){ for(const it of wristIndexItems()) out.push(it); }
   else if(mmTab === 'mechs'){ for(const it of mechMenuItems()) out.push(it); for(const it of partPickerTiles()) out.push(it); }
   else if(mmTab === 'players'){ for(const it of playersTiles()) out.push(it); }
+  else if(mmTab === 'stash'){ for(const it of stashTiles()) out.push(it); }
   else if(mmTab === 'bundle'){ for(const it of dragonTiles()) out.push(it); for(const it of bundleTiles()) out.push(it); }
   else if(mmTab === 'mod'){ out.push({ t: 'VR HEIGHT: +' + Math.round(prof.lift * 100) + ' cm', s: 'tap to change (feel taller - great when sitting)', bg: '#2a6fdb', go: () => { const o = [0, .1, .15, .25, .35]; prof.lift = o[(o.indexOf(prof.lift) + 1) % o.length] ?? .15; showMsg('VR height +' + Math.round(prof.lift * 100) + ' cm', 1.4); } }); if(!prof.modOwned) out.push({ t: 'NO MOD MENU', s: 'buy the MOD MENU in the shop', bg: '#5a1a1a', go: () => {} });
     else { out.push({ t: 'LONG ARMS', s: prof.longArms ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.longArms ? '#2e7d4f' : '#2a2f39', go: () => { prof.longArms = !prof.longArms; } }, { t: 'RAINBOW FUR', s: prof.rainbow ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.rainbow ? '#b05cff' : '#2a2f39', go: () => { prof.rainbow = !prof.rainbow; refreshLooks(); } }); } }
@@ -3435,7 +3436,7 @@ function mmItems(){ const out = [];
   return out; }
 mbtn(-.12, .62, 1.12, .13, () => ['MONKE MENU', state.mode === 'desk' ? 'press X to close · aim + click (or E)' : 'press X again to close · tap a tab', '#7a2aa0', '#ffffff'], () => {});
 mbtn(.6, .62, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => closeMM());
-[['me', 'ME (LOOKS)'], ['lvl', 'LEVEL + XP'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['plush', 'PLUSHIES'], ['players', 'PLAYERS'], ['mod', 'MOD MENU']].forEach(([k, l], i) => mbtn(-.63 + i * .14, .47, .133, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
+[['me', 'ME'], ['lvl', 'LEVEL'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['plush', 'PLUSHIES'], ['players', 'PLAYERS'], ['stash', 'STASH'], ['mod', 'MOD']].forEach(([k, l], i) => mbtn(-.635 + i * .127, .47, .12, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
   mbtn(-.5 + c * .335, .32 - r * .15, .32, .13, () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return ['', '', '#120c1e', '#120c1e']; return [it.t, it.s, it.bg, '#ffffff']; },
     () => { const it = mmItems()[mmPage * 16 + i]; if(!it || it.blank) return; it.go(); saveProf(); sfx.click(); }, () => { const it = mmItems()[mmPage * 16 + i]; return !!it && !it.blank; }); }
@@ -4729,7 +4730,7 @@ function sawTick(dt, t){ const on = sawOn(); const R = hands.find(h => h.side ==
   // multiplayer Be the Monster: running chainsaw near a runner slices their arm off (it grows back)
   if(running && mpRound && state.play === 'monster') for(const av of avatars.values()){ if(!av.seen || !av.alive) continue; for(const [side, hp] of [['left', av.lh], ['right', av.rh]]){ if(!hp) continue; const u = Math.max(0, Math.min(1, hp.clone().sub(a).dot(seg) / L2)); if(a.clone().addScaledVector(seg, u).distanceTo(hp) > .3) continue; const key = av.id + side; if((SAW.rip[key] || 0) > performance.now()) continue; SAW.rip[key] = performance.now() + 3000; relay(av.id, 'sawrip', { side }); bananaBurst(hp.clone(), true); sfx.pop(); } } }
 function sawUnstick(k, why){ const tg = k.tg; tg.held = false; tg.mesh.rotation.z = 0; tg.mesh.position.y = k.y0; const arms = tg.mesh.userData && tg.mesh.userData.arms; if(arms) arms.forEach(x => x.visible = true); SAW.stuck.splice(SAW.stuck.indexOf(k), 1); if(why) showMsg(why, 1.3); }
-function v127Net(m){ if(m.k === 'mtear'){ mtearNet(m); return true; } if(m.k === 'sawrip'){ const i = m.side === 'left' ? 0 : 1; ripMyArm(i, 'The CHAINSAW MONSTER sliced your arm off! (it grows back)'); return true; } return false; }
+function v127Net(m){ if(v128Net(m)) return true; if(m.k === 'mtear'){ mtearNet(m); return true; } if(m.k === 'sawrip'){ const i = m.side === 'left' ? 0 : 1; ripMyArm(i, 'The CHAINSAW MONSTER sliced your arm off! (it grows back)'); return true; } return false; }
 // ---------- X menu (BUNDLES tab) extras ----------
 function dragonTiles(){ const out = []; if(prof.gOwn) out.push({ t: 'FIRE GAUNTLET: ' + (prof.gauntlet ? 'ON' : 'OFF'), s: 'left trigger = flame (just for looks!)' + (state.mode === 'desk' ? ' · computer: N' : ''), bg: '#a83a10', go: () => { prof.gauntlet = !prof.gauntlet; try { sendLook(); } catch(e){} } });
   if(prof.bundles.includes('dragon')) out.push({ t: 'DRAGON SCALE FUR: ' + (prof.furFx === 'dragon' ? 'ON' : 'OFF'), s: 'tap to switch', bg: '#1f7a3a', go: () => { prof.furFx = prof.furFx === 'dragon' ? null : 'dragon'; prof.rainbow = false; refreshLooks(); try { sendLook(); } catch(e){} } });
@@ -4757,8 +4758,68 @@ function tearTick(dt){ TEAR.parts = TEAR.parts.filter(P => { P.t -= dt; P.v.y -=
 addEventListener('keydown', e => { if(e.code !== 'KeyR' || e.repeat || state.mode !== 'desk' || !MECH.on || DUEL.win) return; const hd = getHead(); let best = null, bd = 9; for(const E of enemyArms()){ const d = E.p.distanceTo(hd); if(d < bd){ bd = d; best = E; } } if(best) doTear(best); });
 function mtearNet(m){ if(!MECH.on) return; MECH.torn = MECH.torn || [false, false]; const i = m.side === 'left' ? 0 : 1; if(MECH.torn[i]) return; MECH.torn[i] = true; const hi = hands.findIndex(h => h.side === m.side); const p = hi >= 0 && claws[hi] ? claws[hi].getWorldPosition(new V3()) : getHead(); tornPiece(p, 3); state.flashT = .5; sfx.ouch(); hands.forEach(h => buzz(h, 1, 400));
   const dmg = DUEL.on && DUEL.on.id === m.by ? 8 : 3; MECH.hp -= dmg; try { sendLook(); } catch(e){} showMsg(nameOf(m.by) + ' TORE OFF your mech\'s ' + m.side.toUpperCase() + ' ARM! (-' + dmg + ' HP)', 2.6); if(MECH.hp <= 0){ if(DUEL.on && DUEL.on.id === m.by) koMe(m.by); else { exitMech(); showMsg('Your mech fell apart!', 2); } } }
-let fbSent = false; function v127Tick(dt, t){ tearTick(dt); fireParticlesTick(dt); fireBreathTick(dt); gauntletTick(dt); sawTick(dt, t); if(FB.on !== fbSent){ fbSent = FB.on; try { sendLook(); } catch(e){} } }
+let fbSent = false; function v127Tick(dt, t){ try { v128Tick(dt, t); } catch(e){ console.warn(e); } tearTick(dt); fireParticlesTick(dt); fireBreathTick(dt); gauntletTick(dt); sawTick(dt, t); if(FB.on !== fbSent){ fbSent = FB.on; try { sendLook(); } catch(e){} } }
 window.__v127 = { FB, FIRE, SAW, GNT, dragonExtras, makeChainsawMon, makeChainsaw, hasFireBreath, dragonTiles, sawOn, v127Net };
+
+// ===================== v1.26: DROP + GIVE ores / weapons / diamonds (everyone sees them), YOUR STASH (50 items) =====================
+window.__borrow = window.__borrow || new Set();
+const NOT_DROP = ['banhammer', 'flashlight', 'ggun'];
+if(!Array.isArray(prof.stash)) prof.stash = [];
+const GI = { list: [], seq: 0, pieceRel: new WeakMap() }; // ground items
+const uidOf = () => (NET.myId || 'me') + ':' + Date.now().toString(36) + ':' + (GI.seq++);
+const itemNm = id => (id || '').toUpperCase().replace('LSWORD', 'LEGACY SWORD').replace('LGUN', 'LEGACY GUN').replace('DSWORD', 'DEVIL SWORD').replace('DGUN', 'DEVIL GUN');
+const giName = it => it.k === 'w' ? itemNm(it.id) : it.k === 'dia' ? 'DIAMOND BANANA' : it.k === 'scrap' ? 'SCRAP' : it.k === 'emer' ? 'EMERALD' : 'ORE';
+function giMesh(it){ const g = new THREE.Group(); let m = null;
+  if(it.k === 'w'){ const src = hands[0] && hands[0].items && hands[0].items[it.id]; if(src){ m = src.clone(true); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.visible = true; m.traverse(o => o.visible = true); m.scale.multiplyScalar(1.7); } }
+  else if(it.k === 'dia'){ m = makeBanana(0x7fe8ff); m.scale.setScalar(1.4); }
+  else if(it.k === 'scrap'){ m = new THREE.Mesh(G.box, M.steel); m.scale.set(.14, .06, .1); }
+  else if(it.k === 'emer'){ m = new THREE.Mesh(new THREE.OctahedronGeometry(.08), toon(0x2fd06a, { emissive: 0x0a4a1a })); }
+  if(!m){ m = new THREE.Mesh(G.box, toon(0xffd23f)); m.scale.setScalar(.12); } g.add(m);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.14, .18, 24), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = -.3; g.add(ring);
+  const lbl = sign(giName(it), .5, .1, '#15181e', '#ffd23f', 44); lbl.position.y = .3; g.add(lbl); g.userData.lbl = lbl; return g; }
+function spawnGround(it, p, mine){ const g = giMesh(it); g.position.copy(p); scene.add(g); const G1 = Object.assign({}, it, { g, p: p.clone(), life: 180, mine }); GI.list.push(G1); return G1; }
+function relayAll(k, extra){ for(const a of avatars.values()) if(a.seen) relay(a.id, k, extra); }
+function dropOnGround(it){ const hd = getHead(), f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize(); const p = hd.clone().addScaledVector(f, .8); const gy = groundAt(p, hd.y - .2); p.y = (gy != null ? gy : hd.y - 1.5) + .4;
+  it.u = uidOf(); spawnGround(it, p, true); relayAll('gdrop', { u: it.u, it: { k: it.k, id: it.id }, p: p.toArray() }); sfx.click(); showMsg('You dropped the ' + giName(it) + ' - anyone can grab it!', 2); }
+function takeGround(G1, h){ GI.list.splice(GI.list.indexOf(G1), 1); scene.remove(G1.g); relayAll('gpick', { u: G1.u }); tone(900, .1, 'triangle', .15, 1300); if(h) buzz(h, .6, 60);
+  if(G1.k === 'w'){ const side = h ? h.side : (!prof.holdR ? 'right' : 'left'); if(!itemUnlocked(G1.id)) window.__borrow.add(G1.id); if(side === 'left') prof.holdL = G1.id; else prof.holdR = G1.id; saveProf(); refreshLooks(); showMsg('You grabbed the ' + giName(G1) + '!' + (ownsWeapon(G1.id) ? '' : ' Put it in your STASH to keep it (X menu > STASH).'), 3); }
+  else if(G1.k === 'dia'){ state.carryDiamonds = (state.carryDiamonds || 0) + 1; refreshCarry(); showMsg('You picked up a DIAMOND BANANA!', 1.6); }
+  else if(G1.k === 'scrap'){ state.carryScraps = (state.carryScraps || 0) + 1; refreshCarry(); showMsg('You picked up a SCRAP!', 1.4); }
+  else if(G1.k === 'emer'){ state.carryEmeralds = (state.carryEmeralds || 0) + 1; refreshCarry(); showMsg('You picked up an EMERALD!', 1.4); } }
+const ownsWeapon = id => { const b = window.__borrow.has(id); if(b) window.__borrow.delete(id); const r = itemUnlocked(id); if(b) window.__borrow.add(id); return r; };
+// ores: when YOU let go of an ore piece on the ground, everybody sees it and can grab it
+function oreNetTick(dt){ for(const pc of pieces){ const was = GI.pieceRel.get(pc); if(pc.held && !was){ GI.pieceRel.set(pc, 'h'); if(pc.net && pc.net.u){ relayAll('gpick', { u: pc.net.u }); pc.net = null; } } else if(!pc.held && was === 'h'){ GI.pieceRel.set(pc, 'r'); pc.relAt = performance.now(); } else if(was === 'r' && !pc.held){ if(performance.now() - (pc.relAt || 0) > 350 && !pc.net){ pc.net = { u: uidOf() }; GI.pieceRel.set(pc, 'n'); relayAll('gdrop', { u: pc.net.u, it: { k: 'ore', t: pc.t, s: pc.s }, p: pc.m.position.toArray() }); } } } }
+function v128Net(m){ if(m.k === 'gdrop'){ const it = m.it || {}, p = Array.isArray(m.p) ? new V3().fromArray(m.p.map(Number)) : null; if(!p || !isFinite(p.x)) return true;
+    if(it.k === 'ore'){ const t = it.t | 0, s = it.s | 0; if(oreMats[t] == null || ORE_PIECE[s] == null) return true; dropPiece(t, s, p); const pc = pieces[pieces.length - 1]; pc.v.set(0, 0, 0); pc.net = { u: String(m.u), from: m.by }; GI.pieceRel.set(pc, 'n'); return true; }
+    if(it.k === 'w' && (typeof it.id !== 'string' || !ITEMS.includes(it.id))) return true; if(!['w', 'dia', 'scrap', 'emer'].includes(it.k)) return true; spawnGround({ k: it.k, id: it.id, u: String(m.u) }, p, false); return true; }
+  if(m.k === 'gpick'){ const u = String(m.u); const G1 = GI.list.find(x => x.u === u); if(G1){ GI.list.splice(GI.list.indexOf(G1), 1); scene.remove(G1.g); } const pc = pieces.find(x => x.net && x.net.u === u && !x.held); if(pc){ scene.remove(pc.m); pieces.splice(pieces.indexOf(pc), 1); } return true; } return false; }
+const giGrip = [false, false];
+function groundTick(dt, t){ const hd = getHead(); GI.list = GI.list.filter(G1 => { G1.life -= dt; if(G1.life <= 0){ scene.remove(G1.g); return false; } G1.g.position.y = G1.p.y + Math.sin(t * 2 + G1.p.x) * .05; G1.g.children[0].rotation.y += dt * 1.5; G1.g.userData.lbl.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); return true; });
+  if(state.mode === 'vr') hands.forEach((h, i) => { if(!h.side) return; const g = !!h.gripNow, pr = g && !giGrip[i]; giGrip[i] = g; if(!pr) return; const gp = h.grip.getWorldPosition(new V3()); const G1 = GI.list.find(x => x.g.position.distanceTo(gp) < .35); if(G1) takeGround(G1, h); }); }
+addEventListener('keydown', e => { if(e.code !== 'KeyO' || e.repeat || state.mode !== 'desk') return; const hd = getHead(); let best = null, bd = 2.2; for(const G1 of GI.list){ const d = G1.g.position.distanceTo(hd); if(d < bd){ bd = d; best = G1; } } if(best) takeGround(best, null); });
+// ---------- STASH: keep up to 50 things - ores, scraps, diamond bananas, emeralds, weapons (even somebody else's!) ----------
+const STASH_MAX = 50;
+function stashAdd(it){ if(prof.stash.length >= STASH_MAX){ sfx.nope(); showMsg('Your stash is FULL (50)!', 1.6); return false; } prof.stash.push(it); saveProf(); tone(700, .1, 'triangle', .12, 1000); return true; }
+function stashOut(i){ const it = prof.stash[i]; if(!it) return;
+  if(it.k === 'w'){ if(prof.holdR && prof.holdL){ sfx.nope(); showMsg('Both hands are full! Put something away first.', 1.8); return; } if(!itemUnlocked(it.id)) window.__borrow.add(it.id); if(!prof.holdR) prof.holdR = it.id; else prof.holdL = it.id; refreshLooks(); }
+  else if(it.k === 'ore'){ if(bagCount() >= bagCap()){ sfx.nope(); showMsg('Your backpack is full!', 1.6); return; } const k = it.t + '_' + it.s; prof.bag[k] = (prof.bag[k] || 0) + 1; }
+  else if(it.k === 'dia') state.carryDiamonds = (state.carryDiamonds || 0) + 1; else if(it.k === 'scrap') state.carryScraps = (state.carryScraps || 0) + 1; else if(it.k === 'emer') state.carryEmeralds = (state.carryEmeralds || 0) + 1;
+  prof.stash.splice(i, 1); saveProf(); hudKey = ''; try { refreshCarry(); } catch(e){} sfx.click(); showMsg('Took the ' + stashName(it) + ' out of your stash!', 1.6); }
+const stashName = it => it.k === 'ore' ? (ORE_SIZE[it.s] ? ORE_SIZE[it.s][0] + ' ' : '') + ORE_NAMES19(it.t) : giName(it);
+function ORE_NAMES19(t){ return (ORE_T[t] ? ORE_T[t][0] : 'ORE'); }
+function ownForever(id){ if(ownsWeapon(id)){ showMsg('You already own it!', 1.4); return; } if(bananas < 500){ sfx.nope(); showMsg('You need 500 bananas!', 1.6); return; } addBananas(-500); prof.wGift = prof.wGift || []; if(!prof.wGift.includes(id)) prof.wGift.push(id); saveProf(); hudKey = ''; sfx.win(); showMsg('The ' + itemNm(id) + ' is YOURS FOREVER! (-500 bananas)', 3); }
+function stashTiles(){ const out = [{ t: 'MY STASH ' + prof.stash.length + '/' + STASH_MAX, s: 'tap an item below to take it out', bg: '#5a3a14', go: () => {} }];
+  for(const [side, key] of [['RIGHT', 'holdR'], ['LEFT', 'holdL']]){ const id = prof[key]; if(!id) continue; out.push({ t: 'STASH ' + side + ' HAND: ' + itemNm(id), s: 'put it in your stash', bg: '#2e7d4f', go: () => { if(stashAdd({ k: 'w', id })){ prof[key] = null; refreshLooks(); } } }); if(!NOT_DROP.includes(id)) out.push({ t: 'DROP ' + side + ' HAND: ' + itemNm(id), s: 'drop it - anyone can grab it', bg: '#8a4a14', go: () => { prof[key] = null; refreshLooks(); dropOnGround({ k: 'w', id }); } }); }
+  if(bagCount() > 0){ out.push({ t: 'STASH 1 ORE', s: 'from your backpack (' + bagCount() + ')', bg: '#2e7d4f', go: () => { const o = takeOneOre(); if(o && !stashAdd({ k: 'ore', t: o[0], s: o[1] })){ const k = o[0] + '_' + o[1]; prof.bag[k] = (prof.bag[k] || 0) + 1; } } }); out.push({ t: 'DROP 1 ORE', s: 'it lands in front of you', bg: '#8a4a14', go: () => { const o = takeOneOre(); if(!o) return; const hd = getHead(); dropPiece(o[0], o[1], hd.clone().add(new V3(0, -.3, -.5).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())))); const pc = pieces[pieces.length - 1]; GI.pieceRel.set(pc, 'r'); pc.relAt = performance.now(); } }); }
+  for(const [k, fld, nm] of [['dia', 'carryDiamonds', 'DIAMOND BANANA'], ['scrap', 'carryScraps', 'SCRAP'], ['emer', 'carryEmeralds', 'EMERALD']]){ const n = state[fld] || 0; if(n <= 0) continue; out.push({ t: 'STASH 1 ' + nm, s: 'you are carrying ' + n, bg: '#2e7d4f', go: () => { if(stashAdd({ k })){ state[fld]--; refreshCarry(); } } }); out.push({ t: 'DROP 1 ' + nm, s: 'anyone can grab it', bg: '#8a4a14', go: () => { state[fld]--; refreshCarry(); dropOnGround({ k }); } }); }
+  prof.stash.forEach((it, i) => { const borrowed = it.k === 'w' && !ownsWeapon(it.id); out.push({ t: stashName(it), s: 'tap: take it out' + (borrowed ? ' · NOT YOURS YET' : ''), bg: it.k === 'w' ? '#2a4a8a' : it.k === 'ore' ? '#6a4a1a' : '#2a2f39', go: () => stashOut(i) }); if(borrowed) out.push({ t: 'OWN ' + itemNm(it.id) + ' FOREVER', s: '500 bananas', bg: '#c27a00', go: () => ownForever(it.id) }); });
+  if(GI.list.length) out.push({ t: GI.list.length + ' THING' + (GI.list.length > 1 ? 'S' : '') + ' ON THE GROUND NEARBY', s: state.mode === 'vr' ? 'squeeze grip on one to grab it' : 'computer: press O near one to grab it', bg: '#15181e', go: () => {} });
+  return out; }
+// borrowed weapons you're holding come back to the stash-able list; keep the borrow set clean
+function borrowTick(){ for(const id of [...window.__borrow]){ if(prof.holdL !== id && prof.holdR !== id && !prof.stash.some(it => it.k === 'w' && it.id === id)) window.__borrow.delete(id); } }
+prof.stash.forEach(it => { if(it.k === 'w') window.__borrow.add(it.id); }); [prof.holdL, prof.holdR].forEach(id => { if(id && prof.stash.some(it => it.k === 'w' && it.id === id)) window.__borrow.add(id); });
+let bt128 = 0; function v128Tick(dt, t){ oreNetTick(dt); groundTick(dt, t); bt128 += dt; if(bt128 > 2){ bt128 = 0; borrowTick(); } }
+window.__v128 = { uiButtons, GI, dropOnGround, takeGround, stashAdd, stashOut, stashTiles, ownForever, ownsWeapon, v128Net, spawnGround };
 
 // ---------- toxic waste traps ----------
 const traps = [];
