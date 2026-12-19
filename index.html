@@ -69,10 +69,10 @@ canvas{display:block}
   <p style="font-size:15px">In VR: push off the floor and walls with your hands. Right stick turns. Touch buttons with your hand. A = monster ability. X (left controller) = MONKE MENU: levels, gems, teleport, mechs, mod menu. Be the Monster (as a monkey): grab your own wrist and PULL to rip your arm off (it grows back!), hold your head with both grips to SACRIFICE yourself for your team (computer: R / K). Trigger = shoot bananas (Banana Monster). Y = equip menu (pets, monsters, sandbox monsters, skins, cosmetics, weapons). B = secret Christmas level (after you beat MONKE). Click the LEFT stick = mute your mic. Click the RIGHT stick = comfort mode. Monsters can ONLY get monkeys with the cheese pull: squeeze grip to GRAB a monke, grab it with your other hand and PULL! (Computer: hold the click on a monke.) HOLD a finger on the HOME button under your wrist screen for 2 seconds to go back to this menu. Left/right trigger = skewers (Kebab Monster), shoot banana guns or throw a banana bomb. Smasher: walk with the left stick. DOUBLE-TAP the LEFT grip = quick chat + emotes (tap once to close). DOUBLE-TAP the RIGHT grip = banana ping. HOLD a grip on an item to pick it up (weapons, scraps, eggs, diamonds) - let go and it drops. Computer: I = equip menu, X = MONKE menu, B = Christmas level.</p>
   <div class="row" style="align-items:center"><button class="vbtn" id="installBtn">📲 Add to Library</button></div>
   <p id="installNote" style="font-size:14px;opacity:.85;max-width:560px;display:none"></p>
-  <p style="font-size:13px;opacity:.7">Version 1.22 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
+  <p style="font-size:13px;opacity:.7">Version 1.23 · BATTLE ROYALE · pet levels + powers · fight the monster · game idea by Orion</p>
 </div>
 <div id="hud"></div><div id="msg"></div><div id="cross"></div>
-<div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · B secret · M mute · Esc mouse</div>
+<div id="help">WASD move · mouse look · Space jump · click/F shoot · E press button · I menu · Q ability · G grab pet · V pet beam · T throw · M mute · Esc mouse</div>
 <div id="lockNote" style="display:none;position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);background:rgba(21,24,30,.88);color:#ffd23f;font:800 22px system-ui,sans-serif;padding:14px 22px;border-radius:14px;pointer-events:none;z-index:20">🖱️ Click to keep playing</div>
 <script type="module">
 import * as THREE from 'three';
@@ -1909,7 +1909,7 @@ function vrInputs(){
       if(Math.abs(x) < .3) turnReady = true; }
     { const pressed = !!(gp.buttons[3] && gp.buttons[3].pressed); if(pressed && h.stickReady !== false){ h.stickReady = false; if(h.side === 'left') toggleMute(); else { comfort = !comfort; save('monke.comfort', comfort); showMsg(comfort ? 'Comfort mode ON' : 'Comfort mode OFF', 1.5); } } if(!pressed) h.stickReady = true; }
     if(gp.buttons[4] && gp.buttons[4].pressed && h.side !== 'left') abilityPressed = true;
-    { const pressed = !!(gp.buttons[5] && gp.buttons[5].pressed); if(pressed && h.byReady !== false){ h.byReady = false; if(h.side === 'left') toggleEquip(); else if(h.side === 'right') secretTeleport(); } if(!pressed) h.byReady = true; }
+    { const pressed = !!(gp.buttons[5] && gp.buttons[5].pressed); if(pressed && h.byReady !== false){ h.byReady = false; if(h.side === 'left') toggleEquip(); } if(!pressed) h.byReady = true; }
     const grip = gp.buttons[1] && gp.buttons[1].pressed;
     h.grab = grip && !!state.form; h.gripNow = grip;
     gripTaps(h, grip);
@@ -1930,7 +1930,7 @@ function vrInputs(){
 
 // ---------- desktop controls ----------
 const keys = {}; let yaw = 0, pitch = 0, grounded = false, stepT = 0;
-addEventListener('keydown', e => { keys[e.code] = true; if(state.mode !== 'desk') return; if(e.code === 'KeyE') deskPress(false); if(e.code === 'KeyQ'){ if(state.eggHeld) hatchEgg(); else useAbility(); } if(e.code === 'KeyH') hatchEgg(); if(e.code === 'KeyF') deskShoot(); if(e.code === 'KeyM') toggleMute(); if(e.code === 'KeyI') toggleEquip(); if(e.code === 'KeyB') secretTeleport(); if(/^Digit[0-9]$/.test(e.code)){ const n = (+e.code.slice(5) + 9) % 10; sayQuick(n); } });
+addEventListener('keydown', e => { keys[e.code] = true; if(state.mode !== 'desk') return; if(e.code === 'KeyE') deskPress(false); if(e.code === 'KeyQ'){ if(state.eggHeld) hatchEgg(); else useAbility(); } if(e.code === 'KeyH') hatchEgg(); if(e.code === 'KeyF') deskShoot(); if(e.code === 'KeyM') toggleMute(); if(e.code === 'KeyI') toggleEquip();  if(/^Digit[0-9]$/.test(e.code)){ const n = (+e.code.slice(5) + 9) % 10; sayQuick(n); } });
 addEventListener('keyup', e => { keys[e.code] = false; });
 let mouseHeld = false;
 renderer.domElement.addEventListener('mousedown', () => { if(state.mode !== 'desk') return; if(document.pointerLockElement !== renderer.domElement){ renderer.domElement.requestPointerLock?.(); return; } mouseHeld = true; if(state.form === 'kebab') sfx.skewer(); deskPress(true); });
@@ -3425,7 +3425,8 @@ function mmItems(){ const out = [];
   else if(mmTab === 'plush'){ for(const it of plushTiles()) out.push(it); }
   else if(mmTab === 'wrist'){ for(const it of wristItems()) out.push(it); }
   else if(mmTab === 'windex'){ for(const it of wristIndexItems()) out.push(it); }
-  else if(mmTab === 'mechs'){ for(const it of mechMenuItems()) out.push(it); }
+  else if(mmTab === 'mechs'){ for(const it of mechMenuItems()) out.push(it); for(const it of partPickerTiles()) out.push(it); }
+  else if(mmTab === 'players'){ for(const it of playersTiles()) out.push(it); }
   else if(mmTab === 'bundle'){ for(const it of bundleTiles()) out.push(it); }
   else if(mmTab === 'mod'){ out.push({ t: 'VR HEIGHT: +' + Math.round(prof.lift * 100) + ' cm', s: 'tap to change (feel taller - great when sitting)', bg: '#2a6fdb', go: () => { const o = [0, .1, .15, .25, .35]; prof.lift = o[(o.indexOf(prof.lift) + 1) % o.length] ?? .15; showMsg('VR height +' + Math.round(prof.lift * 100) + ' cm', 1.4); } }); if(!prof.modOwned) out.push({ t: 'NO MOD MENU', s: 'buy the MOD MENU in the shop', bg: '#5a1a1a', go: () => {} });
     else { out.push({ t: 'LONG ARMS', s: prof.longArms ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.longArms ? '#2e7d4f' : '#2a2f39', go: () => { prof.longArms = !prof.longArms; } }, { t: 'RAINBOW FUR', s: prof.rainbow ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.rainbow ? '#b05cff' : '#2a2f39', go: () => { prof.rainbow = !prof.rainbow; refreshLooks(); } }); } }
@@ -3434,7 +3435,7 @@ function mmItems(){ const out = [];
   return out; }
 mbtn(-.12, .62, 1.12, .13, () => ['MONKE MENU', state.mode === 'desk' ? 'press X to close · aim + click (or E)' : 'press X again to close · tap a tab', '#7a2aa0', '#ffffff'], () => {});
 mbtn(.6, .62, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => closeMM());
-[['me', 'ME (LOOKS)'], ['lvl', 'LEVEL + XP'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['plush', 'PLUSHIES'], ['mod', 'MOD MENU']].forEach(([k, l], i) => mbtn(-.62 + i * .155, .47, .148, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
+[['me', 'ME (LOOKS)'], ['lvl', 'LEVEL + XP'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['plush', 'PLUSHIES'], ['players', 'PLAYERS'], ['mod', 'MOD MENU']].forEach(([k, l], i) => mbtn(-.63 + i * .14, .47, .133, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
   mbtn(-.5 + c * .335, .32 - r * .15, .32, .13, () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return ['', '', '#120c1e', '#120c1e']; return [it.t, it.s, it.bg, '#ffffff']; },
     () => { const it = mmItems()[mmPage * 16 + i]; if(!it || it.blank) return; it.go(); saveProf(); sfx.click(); }, () => { const it = mmItems()[mmPage * 16 + i]; return !!it && !it.blank; }); }
@@ -3659,7 +3660,7 @@ function makeFleshArm(){ const g = new THREE.Group(); const f = new THREE.Mesh(G
 function makeRobotHand(){ const g = new THREE.Group(); const p = new THREE.Mesh(G.sph, robotM); p.scale.set(.075, .06, .09); g.add(p); for(let i = 0; i < 3; i++){ const f = new THREE.Mesh(G.box, robotM); f.scale.set(.018, .018, .07); f.position.set(-.03 + i * .03, -.01, -.1); g.add(f); } const l = new THREE.Mesh(G.sph, basic(0x5dfcff)); l.scale.setScalar(.018); l.position.set(0, .055, 0); g.add(l); const c = new THREE.Mesh(G.cyl6, robotM); c.scale.set(.05, .14, .05); c.rotation.x = Math.PI / 2; c.position.z = .1; g.add(c); return g; }
 const armVis = hands.map(h => { const s = { bone: makeBoneArm(), flesh: makeFleshArm(), robot: makeRobotHand() }; for(const k in s){ s[k].visible = false; h.grip.parent.add(s[k]); } return s; });
 function armStage(i){ if(V19.robot[i]) return 4; const t = V19.regrow[i]; if(t < 0) return 0; return t < 6 ? 1 : t < 12 ? 2 : 3; }
-function ripMyArm(i, why){ if(!inBtmMonkey() || V19.robot[i] || V19.regrow[i] >= 0) return false; state.ripped = state.ripped || [false, false]; state.ripped[i] = true; V19.regrow[i] = 0; V19.rips++;
+function ripMyArm(i, why){ if(!(inBtmMonkey() || koActive()) || V19.robot[i] || V19.regrow[i] >= 0) return false; state.ripped = state.ripped || [false, false]; state.ripped[i] = true; V19.regrow[i] = 0; V19.rips++;
   const h = hands.find(x => x.side === (i === 0 ? 'left' : 'right')); const p = h ? h.grip.getWorldPosition(new V3()) : getHead().clone().add(new V3(i ? .3 : -.3, -.4, 0)); bananaBurst(p, true); sfx.pop(); hands.forEach(x => buzz(x, 1, 200)); dropOldArm(p);
   showMsg(why || 'You RIPPED your own arm off! It will grow back...', 2.4); try { sendLook(); } catch(e){}
   if(V19.rips >= 2 && !V19.crates.length) spawnRobotCrates(); return true; }
@@ -3669,7 +3670,7 @@ function spawnRobotCrates(){ const k = state.btmMap || (mpRound && mpRound.map) 
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 8, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x5dfcff, transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false })); beam.position.y = 4; g.add(beam); g.position.copy(p).setY(0); scene.add(g); V19.crates.push(g); }
   sfx.reveal(); showMsg('Your arm got ripped off 2 times... ROBOT ARMS appeared on the map! Find a glowing blue crate!', 3.5); }
 function clearLimbs(){ V19.regrow = [-1, -1]; V19.rips = 0; V19.robot = [false, false]; V19.pull = null; V19.crates.forEach(g => scene.remove(g)); V19.crates = []; if(state.ripped && !state.grabbedBy){ state.ripped = [false, false]; } hands.forEach(h => h.grip.visible = true); }
-function limbsTick(dt){ const active = inBtmMonkey();
+function limbsTick(dt){ const active = inBtmMonkey() || koActive();
   if(!active){ if(V19.rips || V19.robot[0] || V19.robot[1] || V19.regrow[0] >= 0 || V19.regrow[1] >= 0 || V19.crates.length) clearLimbs(); }
   else {
     for(let i = 0; i < 2; i++){ if(V19.regrow[i] < 0 || V19.robot[i]) continue; const before = armStage(i); V19.regrow[i] += dt; const st = armStage(i);
@@ -3699,7 +3700,7 @@ addEventListener('keydown', e => { if(e.repeat || state.mode !== 'desk' || (e.ta
   if(e.code === 'KeyK' && inBtmMonkey()){ if(sacConfirm > 0){ sacConfirm = 0; sacrifice(); } else { sacConfirm = 2.5; showMsg('Press K again to SACRIFICE yourself for your team!', 2.4); } }
   if(e.code === 'KeyR' && inBtmMonkey()){ if(!ripMyArm(1)) ripMyArm(0); } });
 // ---------- network (relayed by the host) ----------
-function v119Net(m){ if(m.k === 'sacr'){ const who = nameOf(m.by); if(m.by === NET.myId) return; if(state.play === 'monster'){ V19.stunT = 5; sfx.ouch(); state.flashT = .4; showMsg(who + ' SACRIFICED themselves! You are STUNNED for 5 seconds!', 3); } else if(!state.mpOut){ V19.boostT = 10; sfx.transform(); showMsg(who + ' SACRIFICED themselves for the team! You are SUPER FAST - RUN!', 3); } }
+function v119Net(m){ if(v125Net(m)) return; if(m.k === 'sacr'){ const who = nameOf(m.by); if(m.by === NET.myId) return; if(state.play === 'monster'){ V19.stunT = 5; sfx.ouch(); state.flashT = .4; showMsg(who + ' SACRIFICED themselves! You are STUNNED for 5 seconds!', 3); } else if(!state.mpOut){ V19.boostT = 10; sfx.transform(); showMsg(who + ' SACRIFICED themselves for the team! You are SUPER FAST - RUN!', 3); } }
   else if(m.k === 'mgrab'){ if(prof.mechGrab === false || state.play !== 'runner' || mpRound || MECH.on){ return; } MECH.grabbedBy = { id: m.by, side: m.side, t: 0 }; sfx.reveal(); showMsg(nameOf(m.by) + '\'s MECH grabbed you! (turn it off in the X menu > MECHS)', 2.6); }
   else if(m.k === 'mdrop'){ if(MECH.grabbedBy && MECH.grabbedBy.id === m.by){ MECH.grabbedBy = null; vel.set(0, 0, 0); showMsg('The mech let you go!', 1.4); } }
   else if(m.k === 'mhit'){ if(!MECH.on || !inArena(getHead())) return; MECH.hp -= Math.max(1, Number(m.dmg) || 1); state.flashT = .3; sfx.ouch(); hands.forEach(h => buzz(h, 1, 150)); if(MECH.hp <= 0){ exitMech(); tpTo(MECHA.spawn.clone()); showMsg(nameOf(m.by) + ' KNOCKED OUT your mech!', 3); } else showMsg('MECH HIT! ' + MECH.hp + ' HP left', 1); } }
@@ -3723,10 +3724,10 @@ const claws = hands.map(h => { const g = new THREE.Group(); g.visible = false; h
 const deskClaws = [-.3, .3].map(x => { const g = new THREE.Group(); g.position.set(x, -.32, -.55); g.visible = false; camera.add(g); return g; });
 function rebuildMechLook(){ const t = mechTier(); const bk = MECH.fromMini && prof.mini ? 'm' + [prof.mini.t, prof.mini.g, prof.mini.l, prof.mini.r].join() : t; if(bk !== mechBodyTier){ mechBodyTier = bk; mechBody.clear(); const mb = MECH.fromMini && prof.mini ? makeMini2({ h: null, t: prof.mini.t, g: prof.mini.g, l: null, r: null }) : makeMech(t, true); if(MECH.fromMini){ mb.scale.setScalar(4.6); mb.position.y = -.05; } else mb.position.y = -.12; mechBody.add(mb); } const ck = t + '|' + (prof.mini ? prof.mini.l + ',' + prof.mini.r : '') + '|' + (prof.armCos || '') + '|' + hands.map(h => h.side).join(); if(ck !== clawTier){ clawTier = ck; [claws[0], claws[1], deskClaws[0], deskClaws[1]].forEach((g, i) => { g.clear(); g.add(makeMechHand(i < 2 ? (hands[i].side === 'left' ? 'l' : 'r') : (i === 2 ? 'l' : 'r'), t)); }); } }
 function enterMech(viaMini){ MECH.fromMini = !!viaMini; if(!viaMini && prof.level < 200 && !prof.owner){ sfx.nope(); showMsg('Your MECH unlocks at LEVEL 200! (you are level ' + fmt(prof.level) + ')', 2.6); return; } if(state.play !== 'runner' || mpRound || state.form){ sfx.nope(); showMsg('You can\'t pilot your mech right now!', 1.6); return; }
-  rebuildMechLook(); MECH.on = true; MECH.hp = 3 + prof.mech.core * 2; rig.scale.setScalar(3); mechBody.visible = true; MECH.hidden = []; hands.forEach(h => h.grip.children.forEach(c => { if(!claws.includes(c) && c.visible){ c.visible = false; MECH.hidden.push(c); } }));
+  rebuildMechLook(); MECH.on = true; MECH.hp = MECH.maxHp = mechMaxHp(); rig.scale.setScalar(3); mechBody.visible = true; MECH.hidden = []; hands.forEach(h => h.grip.children.forEach(c => { if(!claws.includes(c) && c.visible){ c.visible = false; MECH.hidden.push(c); } }));
   tone(90, .8, 'sawtooth', .25, 300); noise(.6, 800, 100, .3); hands.forEach(h => buzz(h, 1, 400)); showMsg(viaMini ? 'YOU ARE ' + miniName2(prof.mini) + '! Squeeze grip near a monkey to pick it up. X menu > MECHS to change back.' : 'MECH ONLINE! You are piloting your mech! Squeeze grip near a monkey to pick it up. X menu > MECHS to get out.', 4); try { sendLook(); } catch(e){} }
 function exitMech(){ if(!MECH.on) return; MECH.on = false; MECH.fromMini = false; for(let i = 0; i < 2; i++) mechDrop(i); rig.scale.setScalar(1); mechBody.visible = false; MECH.hidden.forEach(c => c.visible = true); MECH.hidden = []; claws.concat(deskClaws).forEach(g => g.visible = false); refreshLooks(); tone(300, .5, 'sawtooth', .2, 60); showMsg('You climbed out of your mech.', 1.8); try { sendLook(); } catch(e){} }
-function mechDrop(i){ const H = MECH.held[i]; if(!H) return; MECH.held[i] = null; if(H.remote) relay(H.id, 'mdrop'); else if(H.tg){ H.tg.held = false; H.tg.mesh.position.y = H.y0; } }
+function mechDrop(i){ const H = MECH.held[i]; if(!H) return; MECH.held[i] = null; if(H.remote){ relay(H.id, 'mdrop'); const v = state.mode === 'vr' ? clawVel[i].clone() : new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())).multiplyScalar(14).add(new V3(0, 4, 0)); if(v.length() > 4) relay(H.id, 'mthrow', { v: v.toArray() }); } else if(H.tg){ H.tg.held = false; H.tg.mesh.position.y = H.y0; } }
 function clawPos(i){ return state.mode === 'vr' ? claws[i].getWorldPosition(new V3()) : deskClaws[i].getWorldPosition(new V3()); }
 // mech dock + helmet + arena pad in the mine entrance hall
 const DOCK = new V3(-592.5, 0, -46.5);
@@ -3748,13 +3749,13 @@ function inArena(p){ return p.x > MECHA.x1 - 1 && p.x < MECHA.x2 + 1 && p.z < ME
 const arena = { on: false, bots: [] };
 addUIButton(-1250, 3.4, -58, 0, 3.4, .9, () => arena.on ? ['MECH BATTLE!', arena.bots.filter(b => b.hp > 0).length + ' bot mechs left · you have ' + MECH.hp + ' HP', '#8a1010', '#ffffff'] : ['START MECH BATTLE', MECH.on ? 'fight 3 bot mechs!' : 'pilot your mech first (mine entrance)', '#1f4a8a', '#ffffff'], () => startArena());
 place(sign('MECH ARENA', 6, 1.4, '#15181e', '#ff6a6a', 120, 'punch with your mech hands!'), -1250, 5.4, -58.02, 0); { const pole = new THREE.Mesh(G.cyl6, M.darkMetal); pole.scale.set(.12, 3, .12); pole.position.set(-1250, 1.5, -58.2); scene.add(pole); }
-function startArena(){ if(arena.on) return; if(!MECH.on){ sfx.nope(); showMsg('Pilot your MECH first! (mine entrance, level 200)', 2.4); return; } arena.on = true; MECH.hp = 3 + prof.mech.core * 2;
+function startArena(){ if(arena.on) return; if(!MECH.on){ sfx.nope(); showMsg('Pilot your MECH first! (mine entrance, level 200)', 2.4); return; } arena.on = true; MECH.hp = MECH.maxHp = mechMaxHp();
   for(let i = 0; i < 3; i++){ const t = Math.min(5, 1 + i + Math.floor(Math.random() * 2)); const m = makeMech(t); m.scale.setScalar(3); m.position.set(-1270 + i * 20, 0, -140); scene.add(m); arena.bots.push({ m, hp: 2 + t, t, cool: 1.5 + i * .4 }); }
   sfx.reveal(); showMsg('MECH BATTLE! Punch the bot mechs with your mech hands!', 3); }
 function endArena(win){ arena.bots.forEach(b => scene.remove(b.m)); arena.bots = []; arena.on = false; if(win){ addGems(150000); addXP(5000); getPart(MINE.R - 1); showMsg('YOU WON THE MECH BATTLE! +150,000 gems, +5,000 XP and a MECH PART!', 4); } }
 function arenaTick(dt, hd){ if(!arena.on) return; if(!MECH.on || !inArena(hd)){ endArena(false); return; }
   for(const b of arena.bots){ if(b.hp <= 0) continue; const to = new V3(hd.x - b.m.position.x, 0, hd.z - b.m.position.z); const d = to.length(); b.m.rotation.y = Math.atan2(to.x, to.z); if(d > 3.2) b.m.position.addScaledVector(to.normalize(), Math.min(d - 3.2, 2.6 * dt)); b.m.position.y = Math.abs(Math.sin(performance.now() / 180 + b.t)) * .15;
-    b.cool -= dt; if(d < 4 && b.cool <= 0){ b.cool = 1.8; MECH.hp--; state.flashT = .3; sfx.ouch(); hands.forEach(h => buzz(h, 1, 150)); if(MECH.hp <= 0){ endArena(false); exitMech(); tpTo(MECHA.spawn.clone()); showMsg('Your mech got KNOCKED OUT! Upgrade it with MECH PARTS from the caves and try again!', 3.5); return; } showMsg('BOT MECH PUNCHED YOU! ' + MECH.hp + ' HP left', 1); } }
+    b.cool -= dt; if(d < 4 && b.cool <= 0){ b.cool = 1.8; MECH.hp -= 3; state.flashT = .3; sfx.ouch(); hands.forEach(h => buzz(h, 1, 150)); if(MECH.hp <= 0){ endArena(false); exitMech(); tpTo(MECHA.spawn.clone()); showMsg('Your mech got KNOCKED OUT! Upgrade it with MECH PARTS from the caves and try again!', 3.5); return; } showMsg('BOT MECH PUNCHED YOU! ' + MECH.hp + ' HP left', 1); } }
   if(arena.bots.every(b => b.hp <= 0)) endArena(true); }
 function mechPunchAt(p, dmg){ let hit = false; for(const b of arena.bots){ if(b.hp <= 0) continue; const c = b.m.position.clone().add(new V3(0, 2.8, 0)); if(c.distanceTo(p) < 2.4){ b.hp -= dmg; hit = true; noise(.25, 1800, 200, .3); tone(90, .2, 'square', .2, 50); chipBurst(c, 4); if(b.hp <= 0){ b.m.rotation.x = -1.4; b.m.position.y = .5; sfx.pop(); setTimeout(() => scene.remove(b.m), 1500); } } }
   for(const a of avatars.values()){ if(!a.seen || !(a.look && a.look.mech) || !inArena(a.head)) continue; if(a.head.clone().add(new V3(0, -1.5, 0)).distanceTo(p) < 2.4 && (a.hitCool || 0) < performance.now()){ a.hitCool = performance.now() + 900; relay(a.id, 'mhit', { dmg }); hit = true; tone(90, .2, 'square', .2, 50); } } return hit; }
@@ -3879,7 +3880,7 @@ const miniGrab = { hand: null, loose: [], removed: {} };
 function slotWorld(k){ return miniMesh.userData.slots[k].getWorldPosition(new V3()).add(new V3(0, k === 'g' ? .08 : k === 'h' ? .08 : k === 't' ? .1 : -.1, 0).multiplyScalar(miniMesh.scale.x)); }
 function makeLoose(kind, id){ const mk = kind === 'h' ? makeHeadPart(id) : kind === 't' ? makeTopPart(id) : kind === 'g' ? makeLegPart(id) : makeArmPart(id, 1); const g = new THREE.Group(); g.add(mk); g.scale.setScalar(1.6); scene.add(g); const L = { g, kind, id, hand: null, t: 25, v: new V3() }; miniGrab.loose.push(L); return L; }
 function looseTick(dt){ for(const L of miniGrab.loose.slice()){ if(L.hand){ L.g.position.copy(L.hand.grip.getWorldPosition(new V3())); L.g.quaternion.copy(L.hand.grip.getWorldQuaternion(new THREE.Quaternion())); continue; } L.t -= dt; if(L.t <= 0){ scene.remove(L.g); miniGrab.loose.splice(miniGrab.loose.indexOf(L), 1); continue; }
-    if(L.g.position.y > .05){ L.v.y -= 9 * dt; L.g.position.addScaledVector(L.v, dt); if(L.g.position.y < .05){ L.g.position.y = .05; L.v.set(0, 0, 0); } } L.g.rotation.y += dt; } }
+    if(L.g.position.y > .05 && !L.float){ L.v.y -= 9 * dt; L.g.position.addScaledVector(L.v, dt); if(L.g.position.y < .05){ L.g.position.y = .05; L.v.set(0, 0, 0); } } L.g.rotation.y += dt; } }
 const miniGripPrev = [false, false];
 function miniEditTick(dt){ looseTick(dt); if(state.mode !== 'vr' || !miniMesh || MECH.on) { if(miniGrab.hand && (!miniMesh || MECH.on)) releaseMini(); return; }
   hands.forEach((h, i) => { if(!h.side) return; const g = !!h.gripNow, pressed = g && !miniGripPrev[i], released = !g && miniGripPrev[i]; miniGripPrev[i] = g; const gp = h.grip.getWorldPosition(new V3());
@@ -3944,6 +3945,8 @@ function v119LookRs(){ try { return myArmStages(); } catch(e){ return null; } }
 // ===================== v1.20: VOLTSTRIKE + RAINBOW MECH BUNDLES, BEAMS, MONKE CREDIT, FULL ARMS, EASIER MECHS =====================
 if(typeof prof.credit !== 'number') prof.credit = 0;
 const SPECIAL_B = { volt: { name: 'VOLTSTRIKE', mini: 500, arms: 'volt', hat: 'volt', color: '#0f2a3a' }, rbmech: { name: 'RAINBOW MECH', mini: 501, arms: 'rainbow', hat: null, color: '#a24bff' } };
+MCAT.push({ id: 508, name: 'SAPPHIRE SOVEREIGN', rar: 'EXCLUSIVE', col: 0x1f4fd0, acc: 0xffc83a, head: 0, top: 4, leg: 0, arm: 'sapph', excl: 'sapph' });
+SPECIAL_B.sapph = { name: 'SAPPHIRE SOVEREIGN', mini: 508, arms: 'sapph', hat: null, color: '#1f4fd0', eyes: true };
 const MON_MINI = { biter: 502, smasher: 503, banana: 504, mimic: 505, kebab: 506, pickaxe: 507 };
 if(!prof.armsOwned) prof.armsOwned = [];
 function giveSpecial(k, from){ const B = SPECIAL_B[k]; if(!B) return false; const first = !prof.bundles.includes(k); if(first) prof.bundles.push(k); if(!prof.armsOwned.includes(B.arms)) prof.armsOwned.push(B.arms); prof.armCos = B.arms; if(B.hat) prof.bh = B.hat; addBananas(2500); saveProf(); hudKey = ''; refreshLooks(); try { sendLook(); } catch(e){}
@@ -3969,7 +3972,7 @@ const beams = []; const beamTrig = [false, false];
 function fireBeam19(from, dir){ const col = prof.armCos === 'rainbow' ? new THREE.Color().setHSL(Math.random(), .9, .6) : prof.armCos === 'sapph' ? new THREE.Color(0xffc83a) : new THREE.Color(0x5dfcff); const len = 40; const m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, len, 8, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }));
   m.position.copy(from).addScaledVector(dir, len / 2); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir); scene.add(m); beams.push({ m, t: .25 }); tone(1600, .25, 'sawtooth', .12, 300); noise(.2, 6000, 1500, .15);
   // hit bot mechs + other mech pilots along the beam
-  for(let d = 2; d < len; d += 1.5){ const p = from.clone().addScaledVector(dir, d); if(inArena(p) && mechPunchAt(p, prof.armCos === 'sapph' ? 3 : 2)) break; for(const tg of practice.concat(bots)){ if(tg.alive && tg.mesh.visible && tg.mesh.position.clone().add(new V3(0, .5, 0)).distanceTo(p) < 1){ bananaBurst(tg.mesh.position.clone().add(new V3(0, .6, 0)), true); tg.alive = false; tg.t = 3; tg.mesh.visible = false; setTimeout(() => { tg.alive = true; tg.mesh.visible = true; }, 3000); } } } }
+  for(let d = 2; d < len; d += 1.5){ const p = from.clone().addScaledVector(dir, d); if(beamHitMon(p, prof.armCos === 'sapph' ? 3 : 2)) break; if(inArena(p) && mechPunchAt(p, prof.armCos === 'sapph' ? 3 : 2)) break; for(const tg of practice.concat(bots)){ if(tg.alive && tg.mesh.visible && tg.mesh.position.clone().add(new V3(0, .5, 0)).distanceTo(p) < 1){ bananaBurst(tg.mesh.position.clone().add(new V3(0, .6, 0)), true); tg.alive = false; tg.t = 3; tg.mesh.visible = false; setTimeout(() => { tg.alive = true; tg.mesh.visible = true; }, 3000); } } } }
 function beamTick(dt){ for(const b of beams.slice()){ b.t -= dt; b.m.material.opacity = Math.max(0, b.t * 3.4); if(b.t <= 0){ scene.remove(b.m); b.m.geometry.dispose(); beams.splice(beams.indexOf(b), 1); } }
   if(!MECH.on || !(prof.armCos === 'volt' || prof.armCos === 'rainbow' || prof.armCos === 'sapph') || state.mode !== 'vr') return;
   hands.forEach((h, i) => { const tr = !!(h.gamepad && h.gamepad.buttons[0] && h.gamepad.buttons[0].pressed); if(tr && !beamTrig[i]){ const from = claws[i].getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(h.grip.getWorldQuaternion(new THREE.Quaternion())).normalize(); fireBeam19(from, dir); buzz(h, 1, 120); } beamTrig[i] = tr; }); }
@@ -4128,7 +4131,7 @@ place(sign('MONSTER ROOM', 4, .9, '#3a1418', '#ff6a6a', 110, 'every monster + it
     for(let b = 0; b < 10; b++){ g.fillStyle = b < d ? (b >= 7 ? '#ff3b3b' : b >= 4 ? '#ffb020' : '#5dff9a') : '#33363e'; g.fillRect(56 + b * 41, 122, 34, 40); } g.fillStyle = '#c8ccd4'; g.font = '700 22px system-ui'; g.fillText('speed x' + dangerSpeed(k).toFixed(2) + (LEVEL_MON[k] !== undefined ? ' · unlock at LEVEL ' + LEVEL_MON[k] : ''), 256, 188);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.8, .7), new THREE.MeshBasicMaterial({ map: t })); pl.position.set(x, 3.0, z + .2); pl.rotation.y = 0; scene.add(pl); }); }
 // the bundle room: every bundle on display with a BUY button
-{ const list = [['volt', 'VOLTSTRIKE', 'mini mech + BEAM arms + helmet + 2,500 bananas'], ['rbmech', 'RAINBOW MECH', 'mini mech + RAINBOW BEAM arms + 2,500 bananas'], ['biter', 'BITER', 'monster + mini mech + Fang Crown'], ['smasher', 'SMASHER', 'monster + mini mech + Hammer Hat'], ['banana', 'BANANA MONSTER', 'monster + mini mech + Banana Halo'], ['mimic', 'MIMIC', 'monster + mini mech + Mimic Eye Hat'], ['kebab', 'KEBAB MONSTER', 'monster + mini mech + Kebab Chef Hat'], ['pickaxe', 'PICKAXE MONSTER', 'monster + mini mech + Miner Helmet']];
+{ const list = [['volt', 'VOLTSTRIKE', 'mini mech + BEAM arms + helmet + 2,500 bananas'], ['rbmech', 'RAINBOW MECH', 'mini mech + RAINBOW BEAM arms + 2,500 bananas'], ['biter', 'BITER', 'monster + mini mech + Fang Crown'], ['smasher', 'SMASHER', 'monster + mini mech + Hammer Hat'], ['banana', 'BANANA MONSTER', 'monster + mini mech + Banana Halo'], ['mimic', 'MIMIC', 'monster + mini mech + Mimic Eye Hat'], ['kebab', 'KEBAB MONSTER', 'monster + mini mech + Kebab Chef Hat'], ['pickaxe', 'PICKAXE MONSTER', 'monster + mini mech + Miner Helmet'], ['sapph', 'SAPPHIRE SOVEREIGN', 'mini mech + GOLD BEAM arms + LASER EYES + 2,500 bananas']];
   list.forEach(([k, nm, what], i) => { const col = i % 4, row = Math.floor(i / 4); const x = 354 + col * 7.5, z = -32 - row * 9;
     const ped = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, .5, 20), toon(0x2a1a4a)); ped.position.set(x, .25, z); scene.add(ped); addBox(x - 1, 0, z - 1, x + 1, .5, z + 1, null);
     const show = new THREE.Group(); show.position.set(x, .5, z); scene.add(show); if(SPECIAL_B[k]){ const mm = makeMini2(miniOf(SPECIAL_B[k].mini)); mm.scale.setScalar(5); show.add(mm); } else { try { const mon = MON[k].make(false, false); mon.scale.setScalar(.8); mon.position.x = -.45; show.add(mon); } catch(e){} const mm = makeMini2(miniOf(MON_MINI[k])); mm.scale.setScalar(3); mm.position.x = .6; show.add(mm); }
@@ -4236,8 +4239,6 @@ applyMe(mannequinN, myMe());
 
 // ===================== v1.22: TRANSFORM INTO YOUR MINI MECH, SAPPHIRE SOVEREIGN (laser eyes), PLUSHIES, MECH INDEX ROBOT STAND =====================
 // ---------- SAPPHIRE SOVEREIGN bundle mech: blue + gold, LASER EYES (hold B) + gold hand beams ----------
-MCAT.push({ id: 508, name: 'SAPPHIRE SOVEREIGN', rar: 'EXCLUSIVE', col: 0x1f4fd0, acc: 0xffc83a, head: 0, top: 4, leg: 0, arm: 'sapph', excl: 'sapph' });
-SPECIAL_B.sapph = { name: 'SAPPHIRE SOVEREIGN', mini: 508, arms: 'sapph', hat: null, color: '#1f4fd0', eyes: true };
 const hasLaserEyes = () => MECH.on && (prof.armCos === 'sapph' || (MECH.fromMini && prof.mini && prof.mini.h === 508));
 const LE = { on: false, t: 0, hit: 0, beams: [] };
 for(let i = 0; i < 2; i++){ const m = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; m.frustumCulled = false; scene.add(m); const core = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1, 6, 1, true), basic(0xfff4c0)); m.add(core); LE.beams.push(m); }
@@ -4247,7 +4248,10 @@ function laserTick(dt, t){ const vr = state.mode === 'vr'; const R = hands.find(
   if(want && !LE.on) showMsg('LASER EYES!', .8); LE.on = want; if(!LE.on){ LE.beams.forEach(b => b.visible = false); return; }
   const hd = getHead(), q = camera.getWorldQuaternion(new THREE.Quaternion()), len = 45; const E = laserEyesFrom(hd, q, rig.scale.x); E.forEach((e, i) => drawBeam(LE.beams[i], e.p, e.d, len, t));
   LE.hit -= dt; if(LE.hit <= 0){ LE.hit = .25; tone(900 + Math.random() * 200, .2, 'sawtooth', .07, 500); if(R) buzz(R, .5, 60); const from = E[0].p.clone().lerp(E[1].p, .5), dir = E[0].d;
-    for(let d = 2; d < len; d += 1.5){ const p = from.clone().addScaledVector(dir, d); if(inArena(p) && mechPunchAt(p, 2)){ chipBurst(p, 6); break; } for(const tg of practice.concat(bots)){ if(tg.alive && tg.mesh.visible && tg.mesh.position.clone().add(new V3(0, .5, 0)).distanceTo(p) < 1){ bananaBurst(tg.mesh.position.clone().add(new V3(0, .6, 0)), true); tg.alive = false; tg.mesh.visible = false; setTimeout(() => { tg.alive = true; tg.mesh.visible = true; }, 3000); } } } } }
+    for(let d = 2; d < len; d += 1.5){ const p = from.clone().addScaledVector(dir, d); if(beamHitMon(p, 2)){ chipBurst(p, 6); break; } if(inArena(p) && mechPunchAt(p, 2)){ chipBurst(p, 6); break; } for(const tg of practice.concat(bots)){ if(tg.alive && tg.mesh.visible && tg.mesh.position.clone().add(new V3(0, .5, 0)).distanceTo(p) < 1){ bananaBurst(tg.mesh.position.clone().add(new V3(0, .6, 0)), true); tg.alive = false; tg.mesh.visible = false; setTimeout(() => { tg.alive = true; tg.mesh.visible = true; }, 3000); } } } } }
+// mech beams, laser eyes (and fire) hurt MONSTERS too
+function beamHitMon(p, dmg){ for(const c of chasers){ if(c.dead || !c.mesh.visible || !chaserActive(c)) continue; const sc = c.mesh.scale.x || 1, q = c.mesh.position.clone(); q.y += 1 * sc; if(q.distanceTo(p) < 1.2 * sc + .7){ const d = new V2(q.x - p.x, q.z - p.z).normalize(); hitMonster(c, d.x, d.y, false, dmg); return true; } }
+  for(const b of botMons){ if(!b.mesh || !b.mesh.visible) continue; const q = b.mesh.position.clone(); q.y += 1; if(q.distanceTo(p) < 1.8){ b.stunT = Math.max(b.stunT || 0, 2.5); chipBurst(q, 4); return true; } } return false; }
 const keysDown19 = {}; addEventListener('keydown', e => { keysDown19[e.code] = true; }); addEventListener('keyup', e => { keysDown19[e.code] = false; });
 // ---------- TRANSFORM: hold your mini mech + pull the trigger on that hand -> cutscene -> you ARE that mech ----------
 const TF = { on: false, t: 0, origin: null, parts: [], fx: [], boomed: false, flash: null, label: null };
@@ -4299,42 +4303,52 @@ function makePlush(id){ const g = new THREE.Group(); let head = null; try { head
   const tag = new THREE.Mesh(G.box, basic(0xff5aa8)); tag.scale.set(.03, .02, .004); tag.position.set(.07, .07, .06); g.add(tag);
   g.userData = { head: hw, limbs: L }; return g; }
 const PL = { mesh: null, id: null, pos: new V3(), vel: new V3(), mode: 'follow', hand: null, spin: new V3(), hop: 0, floorY: 0, deskHeld: false };
-function plushSet(id){ if(PL.mesh){ scene.remove(PL.mesh); PL.mesh = null; } PL.id = id; if(id){ PL.mesh = makePlush(id); PL.mesh.scale.setScalar(1.5); scene.add(PL.mesh); const hd = getHead(); PL.pos.copy(hd).setY(rig.position.y); PL.mode = 'follow'; } }
+function plushSet(id){ if(PL.mesh){ scene.remove(PL.mesh); PL.mesh = null; } PL.id = id; if(id){ PL.mesh = makePlush(id); PL.mesh.scale.setScalar(1.5); scene.add(PL.mesh); const hd = getHead(); PL.pos.copy(hd).setY(myFloor()); PL.mode = 'follow'; } }
 function limbSpring(Lm, target, accel, dt, tb = 0){ Lm.v += ((target - Lm.a) * 60 - Lm.v * 7 - accel * 9) * dt; Lm.a += Lm.v * dt; Lm.bv += ((tb - Lm.b) * 50 - Lm.bv * 6) * dt; Lm.b += Lm.bv * dt; }
-function plushPose(mesh, dt, arms, accel, legs, headTilt){ const L = mesh.userData.limbs; limbSpring(L.la, arms[0], accel.y, dt, accel.x * .05); limbSpring(L.ra, arms[1], accel.y, dt, -accel.x * .05); limbSpring(L.ll, legs[0], accel.y * .5, dt); limbSpring(L.rl, legs[1], accel.y * .5, dt);
-  L.la.p.rotation.set(L.la.b, 0, -L.la.a); L.ra.p.rotation.set(L.ra.b, 0, L.ra.a); L.ll.p.rotation.x = L.ll.a; L.rl.p.rotation.x = L.rl.a; const h = mesh.userData.head; h.rotation.z += ((headTilt ? headTilt[0] : 0) - h.rotation.z) * Math.min(1, dt * 8); h.rotation.x += ((headTilt ? headTilt[1] : 0) - h.rotation.x) * Math.min(1, dt * 8); }
+const DOWN = new V3(0, -1, 0);
+function plushPose(mesh, dt, arms, accel, legs, headTilt, dirs){ const L = mesh.userData.limbs; limbSpring(L.la, arms[0], accel.y, dt, accel.x * .05); limbSpring(L.ra, arms[1], accel.y, dt, -accel.x * .05); limbSpring(L.ll, legs[0], accel.y * .5, dt); limbSpring(L.rl, legs[1], accel.y * .5, dt);
+  if(dirs){ [L.la, L.ra].forEach((Lm, i) => { const d = dirs[i]; if(!d) return; Lm.tq = Lm.tq || new THREE.Quaternion(); Lm.tq.setFromUnitVectors(DOWN, d); Lm.p.quaternion.slerp(Lm.tq, Math.min(1, dt * 14)); }); }
+  else { L.la.p.rotation.set(L.la.b, 0, -L.la.a); L.ra.p.rotation.set(L.ra.b, 0, L.ra.a); } L.ll.p.rotation.x = L.ll.a; L.rl.p.rotation.x = L.rl.a; const h = mesh.userData.head; h.rotation.z += ((headTilt ? headTilt[0] : 0) - h.rotation.z) * Math.min(1, dt * 8); h.rotation.x += ((headTilt ? headTilt[1] : 0) - h.rotation.x) * Math.min(1, dt * 8); }
 const plVelPrev = new V3(); let plGripPrev = [false, false];
+function groundAt(p, from){ const q = new V3(p.x, from, p.z); for(let i = 0; i < 90; i++){ if(inside(q, .02)) return q.y + .04; q.y -= .05; } return null; }
+function myFloor(){ const hd = getHead(); const g = groundAt(hd, hd.y - .3 * rig.scale.x); return g != null ? g : hd.y - 1.5 * rig.scale.x; }
+// your arm direction (in your own body frame) -> the plush's mirrored arm direction
+function armDirs(hd, yaw, s, handPos){ const inv = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -yaw, 0)); return [['right', 1], ['left', -1]].map(([side, sx]) => { const hp = handPos(side); if(!hp) return null; const sh = new V3(sx * .18 * s, -.32 * s, 0); const loc = hp.clone().sub(hd).applyQuaternion(inv).sub(sh); if(loc.length() < .05) return null; loc.normalize(); return new V3(-loc.x, loc.y, -loc.z); }); }
 function plushTick(dt, t){ if((prof.plushOn || null) !== PL.id) plushSet(prof.plushOn && prof.plush.includes(prof.plushOn) ? prof.plushOn : null); const m = PL.mesh; if(!m) return; const hd = getHead(), s = rig.scale.x; const q = camera.getWorldQuaternion(new THREE.Quaternion()); const eul = new THREE.Euler().setFromQuaternion(q, 'YXZ');
-  const fwd = new V3(-Math.sin(eul.y), 0, -Math.cos(eul.y)), right = new V3(Math.cos(eul.y), 0, -Math.sin(eul.y)); const floor = rig.position.y; const prevV = PL.vel.clone();
-  // grab (VR grip) + throw
+  const fwd = new V3(-Math.sin(eul.y), 0, -Math.cos(eul.y)), right = new V3(Math.cos(eul.y), 0, -Math.sin(eul.y)); const prevV = PL.vel.clone();
+  // grab (VR grip): squeeze near it to hold it. Let go while swinging = THROW. Let go gently = it just drops.
   if(state.mode === 'vr') hands.forEach((h, i) => { if(!h.side) return; const g = !!h.gripNow, pr = g && !plGripPrev[i]; plGripPrev[i] = g; const gp = h.grip.getWorldPosition(new V3());
-    if(pr && !PL.hand && !h.held && !miniGrab.hand && gp.distanceTo(PL.pos.clone().add(new V3(0, .2 * m.scale.x, 0))) < .28){ PL.hand = h; PL.mode = 'held'; buzz(h, .5, 50); tone(700, .08, 'sine', .1, 900); }
-    if(PL.hand === h && !g){ PL.hand = null; PL.mode = 'fly'; PL.flyT = 0; const hv = h.handVel ? h.handVel.clone() : new V3(); if(hv.length() > 14) hv.setLength(14); PL.vel.copy(hv); PL.spin.set((Math.random() - .5) * 10, (Math.random() - .5) * 10, (Math.random() - .5) * 10); PL.floorY = floor; if(hv.length() > 3){ tone(500, .15, 'sine', .1, 200); showMsg('WHEEE!', .8); } } });
-  let arms = [.35, .35], legs = [0, 0], tilt = null;
-  if(PL.mode === 'held' && PL.hand){ PL.pos.copy(PL.hand.grip.getWorldPosition(new V3())).add(new V3(0, -.28 * m.scale.x, 0)); m.quaternion.copy(PL.hand.grip.getWorldQuaternion(new THREE.Quaternion())); arms = [1.4, 1.4]; legs = [.5, .5]; PL.vel.set(0, 0, 0); }
+    if(pr && !PL.hand && !h.held && !miniGrab.hand && gp.distanceTo(PL.pos.clone().add(new V3(0, .25 * m.scale.x, 0))) < .3){ PL.hand = h; PL.mode = 'held'; PL.hv = []; buzz(h, .5, 50); tone(700, .08, 'sine', .1, 900); }
+    if(PL.hand === h && g){ PL.hv.push(gp.clone()); if(PL.hv.length > 6) PL.hv.shift(); PL.hvT = dt; }
+    if(PL.hand === h && !g){ PL.hand = null; PL.mode = 'fly'; PL.flyT = 0; const H = PL.hv || []; const v = H.length > 2 ? H[H.length - 1].clone().sub(H[0]).divideScalar(Math.max(.011, (H.length - 1) * Math.max(dt, .011))) : new V3(); if(v.length() < 1.6) v.set(0, 0, 0); if(v.length() > 9) v.setLength(9); PL.vel.copy(v); PL.spin.set(v.length() > 0 ? (Math.random() - .5) * 6 : 0, 0, 0); if(v.length() > 3){ tone(500, .15, 'sine', .1, 200); showMsg('WHEEE!', .8); } } });
+  const yawQ = eul.y; let dirs = null, arms = [.35, .35], legs = [0, 0], tilt = null;
+  if(PL.mode === 'held' && PL.hand){ PL.pos.copy(PL.hand.grip.getWorldPosition(new V3())).add(new V3(0, -.3 * m.scale.x, 0)); m.rotation.set(0, Math.atan2(hd.x - PL.pos.x, hd.z - PL.pos.z), 0); arms = [1.4, 1.4]; legs = [.4, -.4]; PL.vel.set(0, 0, 0); }
   else if(PL.mode === 'deskHeld'){ PL.pos.copy(hd).addScaledVector(fwd, .7).add(new V3(0, -.45, 0)); m.rotation.set(0, eul.y + Math.PI, 0); arms = [1.2, 1.2]; }
-  else if(PL.mode === 'fly'){ PL.flyT = (PL.flyT || 0) + dt; if(PL.flyT > 6){ PL.mode = 'follow'; PL.flyT = 0; } PL.vel.y -= 9.8 * dt; PL.pos.addScaledVector(PL.vel, dt); m.rotation.x += PL.spin.x * dt; m.rotation.y += PL.spin.y * dt; m.rotation.z += PL.spin.z * dt; arms = [2.4, 2.4]; legs = [.9, -.9];
-    if(inside(PL.pos.clone().add(new V3(0, .15, 0)), .05)){ PL.pos.addScaledVector(PL.vel, -dt * 1.5); PL.vel.x *= -.4; PL.vel.z *= -.4; tone(260, .05, 'sine', .08); }
-    if(PL.pos.y < PL.floorY){ PL.pos.y = PL.floorY; if(Math.abs(PL.vel.y) > 2){ PL.vel.y = -PL.vel.y * .45; PL.vel.x *= .6; PL.vel.z *= .6; PL.spin.multiplyScalar(.5); tone(180, .06, 'sine', .1, 120); } else { PL.mode = 'follow'; PL.vel.set(0, 0, 0); } }
-    if(PL.pos.distanceTo(hd) > 40 || PL.pos.y < floor - 20){ PL.mode = 'follow'; PL.pos.copy(hd).setY(floor); } }
-  if(PL.mode === 'follow'){ let want = hd.clone().addScaledVector(right, -.45 * s).addScaledVector(fwd, .75 * s); want.y = floor; want = safeFollow(want, hd); const d = Math.hypot(want.x - PL.pos.x, want.z - PL.pos.z); if(d > 14) PL.pos.copy(want);
-    const sp = Math.min(d, (1.2 + d * 2.4) * dt); if(d > .08){ const dir = new V3(want.x - PL.pos.x, 0, want.z - PL.pos.z).normalize(); PL.pos.addScaledVector(dir, sp); PL.hop += dt * 11; } else PL.hop = Math.round(PL.hop / Math.PI) * Math.PI + (PL.hop % Math.PI) * .8;
-    PL.pos.y += ((want.y + Math.abs(Math.sin(PL.hop)) * .07 * s) - PL.pos.y) * Math.min(1, dt * 14);
-    // face you + MIRROR you: your left hand up = its right arm up, your head tilt = its head tilt, you jump = it jumps
+  else if(PL.mode === 'fly'){ PL.flyT = (PL.flyT || 0) + dt; PL.vel.y -= 9.8 * dt; const np = PL.pos.clone().addScaledVector(PL.vel, dt);
+    // hits a wall: no bouncing, it just stops and drops straight down
+    if(inside(np.clone().add(new V3(0, .2, 0)), .04)){ PL.vel.x = 0; PL.vel.z = 0; np.x = PL.pos.x; np.z = PL.pos.z; }
+    PL.pos.copy(np); m.rotation.x += PL.spin.x * dt; arms = [2.2, 2.2]; legs = [.6, -.6];
+    const gy = groundAt(PL.pos, PL.pos.y + .35); if(gy != null && PL.pos.y <= gy && PL.vel.y <= 0){ PL.pos.y = gy; PL.vel.set(0, 0, 0); PL.mode = 'follow'; m.rotation.x = 0; tone(200, .06, 'sine', .08, 140); }
+    if(PL.flyT > 4 || PL.pos.distanceTo(hd) > 30){ PL.mode = 'follow'; PL.pos.copy(hd).setY(myFloor()); m.rotation.x = 0; } }
+  if(PL.mode === 'follow'){ let want = hd.clone().addScaledVector(right, -.45 * s).addScaledVector(fwd, .75 * s); want = safeFollow(want, hd); const fl = myFloor(); const gw = groundAt(want, hd.y - .3 * s); want.y = gw != null && Math.abs(gw - fl) < .6 ? gw : fl;
+    const d = Math.hypot(want.x - PL.pos.x, want.z - PL.pos.z); if(d > 12 || PL.pos.y < fl - 1.5) PL.pos.copy(want);
+    const sp = Math.min(d, (1.2 + d * 2.4) * dt); if(d > .08){ const dir = new V3(want.x - PL.pos.x, 0, want.z - PL.pos.z).normalize(); PL.pos.addScaledVector(dir, sp); PL.hop += dt * 11; } else PL.hop = 0;
+    PL.pos.y += ((want.y + Math.abs(Math.sin(PL.hop)) * .07 * s) - PL.pos.y) * Math.min(1, dt * 14); if(PL.pos.y < want.y) PL.pos.y = want.y;
     m.rotation.set(0, Math.atan2(hd.x - PL.pos.x, hd.z - PL.pos.z), 0); tilt = [-eul.z, eul.x * .6];
-    if(state.mode === 'vr'){ const up = side => { const h = hands.find(k => k.side === side); if(!h) return .35; const y = h.grip.getWorldPosition(new V3()).y; return Math.max(0, Math.min(2.9, (y - (hd.y - .75 * s)) / (.7 * s) * 2.9)); }; arms = [up('right'), up('left')]; }
+    if(state.mode === 'vr') dirs = armDirs(hd, yawQ, s, side => { const h = hands.find(k => k.side === side); return h ? h.grip.getWorldPosition(new V3()) : null; });
     else arms = d > .1 ? [.4 + Math.sin(PL.hop) * .5, .4 - Math.sin(PL.hop) * .5] : [.35, .35];
-    legs = d > .08 ? [Math.sin(PL.hop) * .6, -Math.sin(PL.hop) * .6] : [0, 0]; if(vel.y > 2 && PL.pos.y < floor + .02){ PL.mode = 'fly'; PL.vel.set(0, 3.2, 0); PL.spin.set(0, 0, 0); PL.floorY = floor; } }
-  m.position.copy(PL.pos); const acc = PL.vel.clone().sub(prevV).divideScalar(Math.max(dt, 1e-3)).multiplyScalar(.02); plushPose(m, Math.min(dt, .05), arms, acc, legs, tilt); }
-addEventListener('keydown', e => { if(e.code !== 'KeyY' || e.repeat || state.mode !== 'desk' || !PL.mesh) return; const hd = getHead(); if(PL.mode === 'deskHeld'){ const d = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); PL.mode = 'fly'; PL.vel.copy(d.multiplyScalar(8)).add(new V3(0, 3, 0)); PL.spin.set(6, 3, 2); PL.floorY = rig.position.y; showMsg('WHEEE!', .8); }
+    legs = d > .08 ? [Math.sin(PL.hop) * .6, -Math.sin(PL.hop) * .6] : [0, 0]; if(vel.y > 2.5 && PL.pos.y < want.y + .03){ PL.mode = 'fly'; PL.flyT = 0; PL.vel.set(0, 3.2, 0); PL.spin.set(0, 0, 0); } }
+  m.position.copy(PL.pos); const acc = PL.vel.clone().sub(prevV).divideScalar(Math.max(dt, 1e-3)).multiplyScalar(.02); plushPose(m, Math.min(dt, .05), arms, acc, legs, tilt, dirs); }
+addEventListener('keydown', e => { if(e.code !== 'KeyY' || e.repeat || state.mode !== 'desk' || !PL.mesh) return; const hd = getHead(); if(PL.mode === 'deskHeld'){ const d = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); PL.mode = 'fly'; PL.flyT = 0; PL.vel.copy(d.multiplyScalar(7)).add(new V3(0, 2.5, 0)); PL.spin.set(5, 0, 0); showMsg('WHEEE!', .8); }
   else if(PL.pos.distanceTo(hd) < 2.5){ PL.mode = 'deskHeld'; tone(700, .08, 'sine', .1, 900); } });
 // remote players' plushies (simple: follows them, mirrors their hands)
 function v124Avatar(a, L, yawA, vis){ const pid = L && typeof L.pl === 'string' && plushIds().includes(L.pl) ? L.pl : null; if(pid !== a.plId){ if(a.plM) scene.remove(a.plM); a.plM = null; a.plId = pid; if(pid){ a.plM = makePlush(pid); a.plM.scale.setScalar(1.5); scene.add(a.plM); a.plPos = a.head.clone(); } }
-  if(a.plM){ a.plM.visible = vis && !(L && L.mech); const fwd = new V3(-Math.sin(yawA), 0, -Math.cos(yawA)), rt = new V3(Math.cos(yawA), 0, -Math.sin(yawA)); const want = a.head.clone().addScaledVector(rt, -.45).addScaledVector(fwd, .75); want.y = a.head.y - 1.5; if(a.plPos.distanceTo(want) > 8) a.plPos.copy(want); a.plPos.lerp(want, .08); a.plM.position.copy(a.plPos); a.plM.position.y += Math.abs(Math.sin(performance.now() / 120)) * (a.plPos.distanceTo(want) > .15 ? .07 : 0); a.plM.rotation.y = Math.atan2(a.head.x - a.plPos.x, a.head.z - a.plPos.z);
-    const up = p => Math.max(0, Math.min(2.9, (p.y - (a.head.y - .75)) / .7 * 2.9)); plushPose(a.plM, .016, [a.rh ? up(a.rh) : .35, a.lh ? up(a.lh) : .35], new V3(), [0, 0], null); }
+  if(a.plM){ a.plM.visible = vis && !(L && L.mech); const fwd = new V3(-Math.sin(yawA), 0, -Math.cos(yawA)), rt = new V3(Math.cos(yawA), 0, -Math.sin(yawA)); const want = a.head.clone().addScaledVector(rt, -.45).addScaledVector(fwd, .75); { const gy = groundAt(want, a.head.y - .3); want.y = gy != null ? gy : a.head.y - 1.5; } if(a.plPos.distanceTo(want) > 8) a.plPos.copy(want); a.plPos.lerp(want, .08); a.plM.position.copy(a.plPos); a.plM.position.y += Math.abs(Math.sin(performance.now() / 120)) * (a.plPos.distanceTo(want) > .15 ? .07 : 0); a.plM.rotation.y = Math.atan2(a.head.x - a.plPos.x, a.head.z - a.plPos.z);
+    const dirs = armDirs(a.head, yawA, 1, side => side === 'right' ? a.rh : a.lh); plushPose(a.plM, .016, [.35, .35], new V3(), [0, 0], null, dirs); }
+  try { v125Avatar(a, L, yawA, vis); } catch(e){}
   // laser eyes
   const le = !!(L && L.le && L.mech) && vis; if(le && !a.leB){ a.leB = LE.beams.map(b => { const c = b.clone(); c.material = b.material; scene.add(c); return c; }); } if(a.leB){ if(!le) a.leB.forEach(b => b.visible = false); else { const E = laserEyesFrom(a.head, a.q, 3); E.forEach((e, i) => drawBeam(a.leB[i], e.p, e.d, 45, performance.now() / 1000)); } } }
-function v124Remove(a){ if(a.plM) scene.remove(a.plM); if(a.leB) a.leB.forEach(b => scene.remove(b)); }
+function v124Remove(a){ if(a.hpBar) scene.remove(a.hpBar); if(a.plM) scene.remove(a.plM); if(a.leB) a.leB.forEach(b => scene.remove(b)); }
 // X menu PLUSHIES tab
 function plushTiles(){ const out = [{ t: 'PLUSHIES · $4.99 EACH', s: 'MONKE CREDIT: ' + money(prof.credit) + ' · tap one twice to buy', bg: '#ff5aa8', go: () => {} }];
   out.push({ t: 'MY PLUSH: ' + (prof.plushOn ? plushName(prof.plushOn) : 'NONE'), s: prof.plush.length ? 'tap to switch (' + prof.plush.length + ' owned) · grab + THROW it!' : 'buy one below!', bg: '#8a2a6a', go: () => { if(!prof.plush.length) return; const o = [null].concat(prof.plush); prof.plushOn = o[(o.indexOf(prof.plushOn || null) + 1) % o.length]; try { sendLook(); } catch(e){} } });
@@ -4389,6 +4403,7 @@ for(let i = 0; i < 6; i++){ const c = i % 2, r = Math.floor(i / 2); const p = ix
 { const p = ixAt(-1, .3, -.33); addUIButton(p.x, p.y, p.z, ixTh(-1), .2, .08, () => ['ARM: ' + IXS.side.toUpperCase(), 'tap', '#2a6fdb', '#ffffff'], () => { const o = ['both', 'left', 'right']; IXS.side = o[(o.indexOf(IXS.side) + 1) % 3]; sfx.click(); }, () => IXS.tab === 'arm'); }
 function ixUse(){ const id = IXS.sel; if(id == null){ sfx.nope(); showMsg('Tap a mech on the right page first!', 1.6); return; } const S = mser(id);
   if(IXS.tab === 'mech'){ prof.mini = miniOf(id); showMsg(S.name + ' is your mini mech now!', 2); }
+  else if(state.mode === 'vr'){ const k = IXS.tab === 'arm' ? (IXS.side === 'left' ? 'l' : 'r') : IXS.tab; spawnPart(k, id, ixAt(-1, 0, .1, .45)); return; }
   else { if(!prof.mini) prof.mini = miniOf(id); if(IXS.tab === 'arm'){ if(IXS.side !== 'right') prof.mini.l = id; if(IXS.side !== 'left') prof.mini.r = id; } else prof.mini[IXS.tab] = id; showMsg('Put ' + S.name + ' ' + ({ h: 'HEAD', t: 'TOP', g: 'LEGS', arm: 'ARMS' })[IXS.tab] + ' on your mini mech!', 2); }
   saveProf(); refreshMini(); sfx.win(); if(MECH.on && MECH.fromMini) rebuildMechLook(); }
 function ixFlip(dir){ IXS.flip = { t: 0, dir }; noise(.25, 3000, 800, .12); }
@@ -4397,10 +4412,116 @@ function ixTick(dt, t){ if(IXS.bulb) IXS.bulb.visible = Math.sin(t * 4) > 0; con
   const id = IXS.sel != null ? IXS.sel : prof.mini ? (IXS.tab === 'mech' || IXS.tab === 'arm' ? prof.mini.r : prof.mini[IXS.tab]) : null; const key = IXS.tab + ':' + id + (IXS.tab === 'mech' && IXS.sel == null && prof.mini ? [prof.mini.h, prof.mini.t, prof.mini.g, prof.mini.l, prof.mini.r].join() : '');
   if(key !== IXS.prevKey){ IXS.prevKey = key; IXS.pv.clear(); if(id != null){ const m = IXS.tab === 'mech' ? makeMini2(IXS.sel == null && prof.mini ? prof.mini : miniOf(id)) : IXS.tab === 'h' ? makeHeadPart(id) : IXS.tab === 't' ? makeTopPart(id) : IXS.tab === 'g' ? makeLegPart(id) : makeArmPart(id, 1); m.scale.setScalar(IXS.tab === 'mech' ? 1.25 : IXS.tab === 'arm' ? 2.2 : 2.6); if(IXS.tab === 'mech') m.position.y = -.2; else if(IXS.tab === 'arm') m.position.y = .2; else m.position.y = -.08; IXS.pv.add(m); } }
   IXS.pv.rotation.y = t * .8; }
-function v124Look(){ try { return { mmd: MECH.on && MECH.fromMini && prof.mini ? { h: prof.mini.h, t: prof.mini.t, g: prof.mini.g, l: prof.mini.l, r: prof.mini.r } : null, le: LE.on ? 1 : 0, pl: prof.plushOn || null }; } catch(e){ return {}; } }
+function v124Look(){ try { return { ...v125Look(), mmd: MECH.on && MECH.fromMini && prof.mini ? { h: prof.mini.h, t: prof.mini.t, g: prof.mini.g, l: prof.mini.l, r: prof.mini.r } : null, le: LE.on ? 1 : 0, pl: prof.plushOn || null }; } catch(e){ return {}; } }
 let leSent = false;
-function v124Tick(dt, t){ transformTick(dt, t); laserTick(dt, t); plushTick(dt, t); plushPrevTick(t); ixTick(dt, t); if(LE.on !== leSent){ leSent = LE.on; try { sendLook(); } catch(e){} } }
+function v124Tick(dt, t){ try { v125Tick(dt, t); } catch(e){ console.warn(e); } transformTick(dt, t); laserTick(dt, t); plushTick(dt, t); plushPrevTick(t); ixTick(dt, t); if(LE.on !== leSent){ leSent = LE.on; try { sendLook(); } catch(e){} } }
 window.__v124 = { test: { plush: id => { if(!prof.plush.includes(id)) prof.plush.push(id); prof.plushOn = id; }, special: k => giveSpecial(k), setMini: id => { prof.mini = miniOf(id); refreshMini(); }, prof: () => prof }, startTransform, TF, LE, PL, plushIds, makePlush, plushName, IXS, ixList, ixUse, ixFlip, hasLaserEyes, SPINE };
+
+// ===================== v1.23: MECH HEALTH BARS, PvP REQUESTS, KNOCKOUTS + ARM STRETCH, MECH TRADING, PART PICKER =====================
+// ---------- health: better mech + more upgrades = more HP ----------
+const RAR_HP = { COMMON: 10, RARE: 13, EPIC: 16, LEGENDARY: 20, MYTHIC: 24, GEM: 27, GALAXY: 30, RAINBOW: 33, EXCLUSIVE: 36 };
+function mechMaxHp(){ const up = (prof.mech.core - 1) * 3 + (prof.mech.arms - 1) + (prof.mech.legs - 1);
+  if(MECH.fromMini && prof.mini){ const ks = ['h', 't', 'g', 'l', 'r']; const avg = ks.reduce((s, k) => s + (RAR_HP[mser(prof.mini[k]).rar] || 10), 0) / ks.length; return Math.round(avg + up); }
+  return 14 + mechTier() * 4 + up; }
+// ---------- my HP bar (in front of you, bottom of your view) ----------
+function makeHpBar(w){ const g = new THREE.Group(); const bg = new THREE.Mesh(new THREE.PlaneGeometry(w + .02, .05), new THREE.MeshBasicMaterial({ color: 0x15181e, depthTest: false, transparent: true, opacity: .85 })); g.add(bg); const fill = new THREE.Mesh(new THREE.PlaneGeometry(w, .035), new THREE.MeshBasicMaterial({ color: 0x5dff9a, depthTest: false })); fill.position.z = .001; g.add(fill); fill.geometry.translate(w / 2, 0, 0); fill.position.x = -w / 2; g.userData = { fill, w }; g.renderOrder = 998; bg.renderOrder = 998; fill.renderOrder = 999; return g; }
+function setHpBar(g, f){ f = Math.max(0, Math.min(1, f)); g.userData.fill.scale.x = Math.max(.001, f); g.userData.fill.material.color.setHex(f > .5 ? 0x5dff9a : f > .25 ? 0xffb020 : 0xff3b3b); }
+const myHp = makeHpBar(.36); myHp.position.set(0, -.2, -.6); myHp.visible = false; camera.add(myHp);
+const myHpLabel = sign('MECH HP', .2, .045, '#15181e', '#ffffff', 34); myHpLabel.position.set(0, -.165, -.6); myHpLabel.visible = false; camera.add(myHpLabel); myHpLabel.material.depthTest = false; myHpLabel.renderOrder = 999;
+// ---------- PvP DUELS ----------
+const DUEL = { on: null, out: null, inv: [], ko: null, win: null, t: 0, tr: [] };
+const koActive = () => !!(DUEL.ko && DUEL.ko.t > 0);
+const DUEL_SPOT = [new V3(-1250, 0, -72), new V3(-1250, 0, -128)];
+function canMech(){ return MECH.on || !!prof.mini || prof.level >= 200 || prof.owner; }
+function sendPvp(id){ if(!canMech()){ sfx.nope(); showMsg('You need a MECH for PvP! Get a mini mech (MECH HUNT / MECH EGG) or reach level 200.', 2.8); return; } if(DUEL.on){ showMsg('You are already in a PvP fight!', 1.4); return; }
+  DUEL.out = { id, t: 30 }; relay(id, 'pvpReq'); sfx.click(); showMsg('PvP request sent to ' + nameOf(id) + '!', 1.8); }
+function acceptPvp(id){ DUEL.inv = DUEL.inv.filter(r => r.id !== id); if(!canMech()){ sfx.nope(); showMsg('You need a MECH to accept! (mini mech or level 200)', 2.4); relay(id, 'pvpNo'); return; } relay(id, 'pvpOk'); startDuel(id, 0); }
+function startDuel(id, side){ if(state.play !== 'runner' || mpRound){ showMsg('Finish your game first!', 1.6); relay(id, 'pvpNo'); return; } DUEL.on = { id, t: 180 }; DUEL.out = null; DUEL.ko = null; DUEL.win = null; try { closeMM(); } catch(e){}
+  tpTo(DUEL_SPOT[side].clone()); setTimeout(() => { if(!MECH.on){ if(prof.mini) enterMech(true); else enterMech(); } MECH.maxHp = MECH.hp = mechMaxHp(); showMsg('PvP vs ' + nameOf(id) + '! Knock their health bar to 0! (' + MECH.hp + ' HP)', 3); sfx.transform(); }, 350); }
+function endDuel(){ DUEL.on = null; }
+function koMe(by){ DUEL.ko = { by, t: 25 }; endDuel(); exitMech(); state.flashT = .5; sfx.ouch(); hands.forEach(h => buzz(h, 1, 300)); relay(by, 'pvpWin'); showMsg('KNOCKED OUT! Your mech broke - you are a monkey now! RUN! (' + nameOf(by) + ' can grab you for 25 seconds)', 4); }
+function v125Net(m){ const k = m.k;
+  if(k === 'pvpReq'){ if(DUEL.on){ relay(m.by, 'pvpNo'); return true; } if(!DUEL.inv.some(r => r.id === m.by)) DUEL.inv.push({ id: m.by, t: 30 }); sfx.reveal(); showMsg(nameOf(m.by) + ' wants a MECH PvP fight! X menu > PLAYERS to accept.', 3.5); return true; }
+  if(k === 'pvpOk'){ if(DUEL.out && DUEL.out.id === m.by) startDuel(m.by, 1); return true; }
+  if(k === 'pvpNo'){ if(DUEL.out && DUEL.out.id === m.by){ DUEL.out = null; showMsg(nameOf(m.by) + ' said no to PvP.', 1.8); } return true; }
+  if(k === 'mhit' && DUEL.on && DUEL.on.id === m.by){ if(!MECH.on) return true; MECH.hp -= Math.max(1, Number(m.dmg) || 1) * 2; state.flashT = .3; sfx.ouch(); hands.forEach(h => buzz(h, 1, 150)); try { sendLook(); } catch(e){} if(MECH.hp <= 0) koMe(m.by); return true; }
+  if(k === 'pvpWin'){ if(DUEL.on && DUEL.on.id === m.by){ endDuel(); DUEL.win = { id: m.by, t: 25 }; const rw = performance.now() - (DUEL.lastRw || -1e9) > 180000; if(rw){ DUEL.lastRw = performance.now(); addGems(20000); addXP(1000); } saveProf(); sfx.win(); showMsg('YOU WON THE PvP!' + (rw ? ' +20,000 gems +1,000 XP.' : '') + ' Grab them and STRETCH their arms off, or slam them into a wall!' + (state.mode === 'desk' ? ' (computer: R to grab, R again to stretch)' : ''), 5); } return true; }
+  if(k === 'pvpQuit'){ if(DUEL.on && DUEL.on.id === m.by){ endDuel(); showMsg(nameOf(m.by) + ' left the fight. Nobody wins.', 2); } return true; }
+  if(k === 'mrip'){ if(!(DUEL.ko && DUEL.ko.by === m.by)) return true; const i = m.side === 'left' ? 0 : 1; if(!ripMyArm(i, nameOf(m.by) + ' STRETCHED your arm right off! (it grows back)')) ripMyArm(1 - i, nameOf(m.by) + ' STRETCHED your other arm off!'); return true; }
+  if(k === 'mthrow'){ if(!Array.isArray(m.v)) return true; const v = new V3().fromArray(m.v.map(Number)); if(v.length() > 22) v.setLength(22); vel.copy(v); showMsg('WHOOSH!', .8); return true; }
+  if(k === 'trReq' || k === 'trOk' || k === 'trNo' || k === 'trOffer' || k === 'trReady' || k === 'trDone' || k === 'trQuit'){ tradeNet(m); return true; }
+  return false; }
+// stretch: hold a monkey in one claw, grab them with the other claw and PULL apart
+const STR = { on: null }; const clawVel = [new V3(), new V3()], clawPrev = [null, null];
+function stretchTick(dt){ if(!MECH.on) { STR.on = null; return; }
+  hands.forEach((h, i) => { const cp = claws[i].getWorldPosition(new V3()); if(clawPrev[i]) clawVel[i].copy(cp).sub(clawPrev[i]).divideScalar(Math.max(dt, 1e-3)); clawPrev[i] = cp; });
+  if(state.mode !== 'vr' || !DUEL.win) return; const H0 = MECH.held[0], H1 = MECH.held[1]; const remoteHeld = H0 && H0.remote ? H0 : H1 && H1.remote ? H1 : null;
+  if(!remoteHeld) { STR.on = null; return; } const otherI = remoteHeld === H0 ? 1 : 0; const oh = hands.find(h => h.side === (otherI === 0 ? 'left' : 'right')); if(!oh) return; const a = avatars.get(remoteHeld.id); if(!a) return;
+  const cpO = claws[hands.indexOf(oh)].getWorldPosition(new V3()), cpH = claws[hands.indexOf(oh) ^ 1].getWorldPosition(new V3());
+  if(!STR.on && oh.gripNow && cpO.distanceTo(a.head.clone().add(new V3(0, -.5, 0))) < 1.3){ STR.on = { id: a.id, d0: cpO.distanceTo(cpH), side: otherI === 0 ? 'left' : 'right' }; buzz(oh, .6, 80); showMsg('PULL YOUR HANDS APART!', 1.2); }
+  if(STR.on){ if(!oh.gripNow){ STR.on = null; return; } const d = cpO.distanceTo(cpH); const k = (d - STR.on.d0) / 1.6; hands.forEach(h => buzz(h, Math.min(1, .2 + k), 30)); if(Math.random() < dt * 8) tone(200 + k * 500, .08, 'sine', .08, 260 + k * 600);
+    if(k >= 1){ relay(STR.on.id, 'mrip', { side: STR.on.side }); const p = cpO.clone().lerp(cpH, .5); bananaBurst(p, true); sfx.pop(); tone(120, .3, 'square', .2, 900); showMsg('STREEETCH... POP! Their arm came off!', 2); STR.on = null; } } }
+addEventListener('keydown', e => { if(e.code !== 'KeyR' || e.repeat || state.mode !== 'desk' || !MECH.on || !DUEL.win) return; const H = MECH.held[1];
+  if(H && H.remote){ relay(H.id, 'mrip', { side: Math.random() < .5 ? 'left' : 'right' }); bananaBurst(getHead().clone().add(new V3(0, -1, -2)), true); sfx.pop(); showMsg('STREEETCH... POP!', 1.6); return; }
+  const a = avatars.get(DUEL.win.id); if(a && a.head.distanceTo(getHead()) < 8){ MECH.held[1] = { remote: true, id: a.id }; relay(a.id, 'mgrab', { side: 'right' }); tone(220, .2, 'square', .15, 440); showMsg('GOT THEM! Press R to STRETCH, click to drop.', 2); } });
+function duelTick(dt){ DUEL.inv.forEach(r => r.t -= dt); DUEL.inv = DUEL.inv.filter(r => r.t > 0); if(DUEL.out){ DUEL.out.t -= dt; if(DUEL.out.t <= 0) DUEL.out = null; }
+  if(DUEL.ko){ DUEL.ko.t -= dt; if(DUEL.ko.t <= 0){ DUEL.ko = null; clearLimbs(); try { sendLook(); } catch(e){} showMsg('Your arms grew back!', 1.6); } }
+  if(DUEL.win){ DUEL.win.t -= dt; if(DUEL.win.t <= 0) DUEL.win = null; }
+  if(DUEL.on){ DUEL.on.t -= dt; if(!avatars.get(DUEL.on.id) || DUEL.on.t <= 0 || (!MECH.on && DUEL.on.t < 178)){ relay(DUEL.on.id, 'pvpQuit'); showMsg(DUEL.on.t <= 0 ? 'Time is up! Nobody wins.' : 'PvP ended.', 2); endDuel(); } }
+  const show = MECH.on && (!!DUEL.on || arena.on) && state.mode === 'vr'; myHp.visible = myHpLabel.visible = show || (MECH.on && (!!DUEL.on || arena.on)); if(myHp.visible) setHpBar(myHp, MECH.hp / (MECH.maxHp || 1)); }
+// remote health bars over mechs
+function v125Avatar(a, L, yawA, vis){ const on = !!(L && L.mech && L.mmx > 0) && vis; if(on && !a.hpBar){ a.hpBar = makeHpBar(2.4); a.hpBar.scale.setScalar(1); a.hpBar.children.forEach(c => { c.material = c.material.clone(); c.material.depthTest = true; }); a.hpBar.userData.fill = a.hpBar.children[1]; scene.add(a.hpBar); }
+  if(a.hpBar){ a.hpBar.visible = on; if(on){ a.hpBar.position.copy(a.head).add(new V3(0, 1.4, 0)); a.hpBar.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); a.hpBar.scale.set(1, 3, 1); setHpBar(a.hpBar, (L.mhp || 0) / L.mmx); } } }
+// ---------- MECH TRADING (whole mechs + single parts) ----------
+if(!prof.xparts || typeof prof.xparts !== 'object') prof.xparts = {}; if(!Array.isArray(prof.gone)) prof.gone = [];
+const pk = (k, id) => ((k === 'l' || k === 'r') ? 'a' : k) + ':' + id;
+function canUsePart(k, id){ return (prof.mown.includes(id) && !prof.gone.includes(pk(k, id))) || (prof.xparts[pk(k, id)] || 0) > 0; }
+function partList(k){ const s = new Set(); prof.mown.forEach(id => { if(canUsePart(k, id)) s.add(id); }); Object.keys(prof.xparts).forEach(x => { const [kk, id] = x.split(':'); if(kk === ((k === 'l' || k === 'r') ? 'a' : k) && prof.xparts[x] > 0) s.add(+id); }); return [...s].sort((a, b) => MR_ORDER.indexOf(mser(b).rar) - MR_ORDER.indexOf(mser(a).rar) || a - b); }
+function fixMini(){ if(!prof.mini) return; for(const k of ['h', 't', 'g', 'l', 'r']){ if(!canUsePart(k, prof.mini[k])){ const L = partList(k); prof.mini[k] = L.length ? L[0] : null; } } if(['h', 't', 'g', 'l', 'r'].some(k => prof.mini[k] == null)) prof.mini = prof.mown.length ? miniOf(prof.mown[0]) : null; saveProf(); refreshMini(); }
+const TRADE = { on: null, out: null, inv: [], mine: [], theirs: [], rM: false, rT: false };
+const itemKey = o => o.w === 'mech' ? 'm' + o.id : 'p' + o.k + o.id; const itemName = o => o.w === 'mech' ? mser(o.id).name + ' (whole mech)' : mser(o.id).name + ' ' + ({ h: 'HEAD', t: 'TOP', g: 'LEGS', a: 'ARM' })[o.k];
+function sendTrade(id){ if(TRADE.on){ showMsg('Finish your trade first!', 1.4); return; } TRADE.out = { id, t: 30 }; relay(id, 'trReq'); sfx.click(); showMsg('Mech trade request sent to ' + nameOf(id) + '!', 1.8); }
+function openMechTrade(id){ TRADE.on = { id }; TRADE.mine = []; TRADE.theirs = []; TRADE.rM = TRADE.rT = false; TRADE.out = null; TRADE.inv = TRADE.inv.filter(r => r.id !== id); try { if(!mmOpen) toggleMM(); mmTab = 'players'; mmPage = 0; } catch(e){} sfx.reveal(); showMsg('TRADING with ' + nameOf(id) + '! Pick what to give, then both tap READY.', 3); }
+function tradeNet(m){ const k = m.k;
+  if(k === 'trReq'){ if(TRADE.on){ relay(m.by, 'trNo'); return; } if(!TRADE.inv.some(r => r.id === m.by)) TRADE.inv.push({ id: m.by, t: 30 }); sfx.reveal(); showMsg(nameOf(m.by) + ' wants to TRADE mechs! X menu > PLAYERS to accept.', 3.5); }
+  else if(k === 'trOk'){ if(TRADE.out && TRADE.out.id === m.by) openMechTrade(m.by); }
+  else if(k === 'trNo'){ if(TRADE.out && TRADE.out.id === m.by){ TRADE.out = null; showMsg(nameOf(m.by) + ' said no to trading.', 1.8); } }
+  else if(!TRADE.on || TRADE.on.id !== m.by) return;
+  else if(k === 'trOffer'){ TRADE.theirs = (Array.isArray(m.o) ? m.o : []).slice(0, 8).filter(o => o && (o.w === 'mech' || o.w === 'part') && MCAT[o.id | 0] && (o.w === 'mech' || ['h', 't', 'g', 'a'].includes(o.k))).map(o => ({ w: o.w, id: o.id | 0, k: o.k })); TRADE.rM = TRADE.rT = false; tone(600, .08, 'sine', .1); }
+  else if(k === 'trReady'){ TRADE.rT = !!m.r; if(TRADE.rT && TRADE.rM) finishMechTrade(); }
+  else if(k === 'trQuit'){ TRADE.on = null; showMsg(nameOf(m.by) + ' cancelled the trade.', 1.8); } }
+function pushOffer(){ relay(TRADE.on.id, 'trOffer', { o: TRADE.mine }); TRADE.rM = TRADE.rT = false; }
+function toggleOffer(o){ const key = itemKey(o), i = TRADE.mine.findIndex(x => itemKey(x) === key); if(i >= 0) TRADE.mine.splice(i, 1); else { if(TRADE.mine.length >= 8){ sfx.nope(); return; } TRADE.mine.push(o); } pushOffer(); sfx.click(); }
+function finishMechTrade(){ const mine = TRADE.mine.slice(), theirs = TRADE.theirs.slice(), who = TRADE.on.id; TRADE.on = null;
+  for(const o of mine){ if(o.w === 'mech'){ const j = prof.mown.indexOf(o.id); if(j >= 0) prof.mown.splice(j, 1); } else { const x = o.k + ':' + o.id; if((prof.xparts[x] || 0) > 0) prof.xparts[x]--; else if(!prof.gone.includes(x)) prof.gone.push(x); } }
+  for(const o of theirs){ if(o.w === 'mech'){ if(!prof.mown.includes(o.id)) prof.mown.push(o.id); else addGems(1000); ['h', 't', 'g', 'a'].forEach(k => { const g = prof.gone.indexOf(k + ':' + o.id); if(g >= 0) prof.gone.splice(g, 1); }); } else { const x = o.k + ':' + o.id; const g = prof.gone.indexOf(x); if(g >= 0) prof.gone.splice(g, 1); else prof.xparts[x] = (prof.xparts[x] || 0) + 1; } }
+  fixMini(); saveProf(); sfx.win(); showMsg('TRADE DONE with ' + nameOf(who) + '! You got: ' + (theirs.length ? theirs.map(itemName).join(', ') : 'nothing'), 4); }
+function mechTradeTick(dt){ TRADE.inv.forEach(r => r.t -= dt); TRADE.inv = TRADE.inv.filter(r => r.t > 0); if(TRADE.out){ TRADE.out.t -= dt; if(TRADE.out.t <= 0) TRADE.out = null; } if(TRADE.on && !avatars.get(TRADE.on.id)){ TRADE.on = null; showMsg('The other player left - trade cancelled.', 2); } }
+// ---------- X menu: PLAYERS tab (PvP + trade requests) ----------
+function playersTiles(){ const out = [];
+  if(TRADE.on){ const id = TRADE.on.id; out.push({ t: 'TRADING WITH ' + nameOf(id), s: 'you give ' + TRADE.mine.length + ' · they give ' + TRADE.theirs.length, bg: '#2a6fdb', go: () => {} });
+    out.push({ t: 'THEY GIVE:', s: TRADE.theirs.length ? TRADE.theirs.map(itemName).join(', ').slice(0, 60) : 'nothing yet', bg: '#15181e', go: () => {} });
+    out.push({ t: TRADE.rM ? 'READY! (tap to undo)' : 'TAP WHEN READY', s: TRADE.rT ? nameOf(id) + ' is READY' : 'waiting for ' + nameOf(id), bg: TRADE.rM ? '#2e7d4f' : '#c27a00', go: () => { TRADE.rM = !TRADE.rM; relay(id, 'trReady', { r: TRADE.rM }); if(TRADE.rM && TRADE.rT) finishMechTrade(); } });
+    out.push({ t: 'CANCEL TRADE', s: '', bg: '#8a1010', go: () => { relay(id, 'trQuit'); TRADE.on = null; } });
+    if(prof.mini) [['h', 'h', 'HEAD'], ['t', 't', 'TOP'], ['g', 'g', 'LEGS'], ['r', 'a', 'ARM']].forEach(([slot, k, nm]) => { const pid = prof.mini[slot]; if(pid == null || pid >= 500) return; const o = { w: 'part', k, id: pid }, on = TRADE.mine.some(x => itemKey(x) === itemKey(o)); out.push({ t: 'RIP OFF MY ' + nm, s: mser(pid).name + (on ? ' · IN TRADE' : ' · tap to give it'), bg: on ? '#2e7d4f' : '#5a3a8a', go: () => toggleOffer(o) }); });
+    prof.mown.filter(i => i < 500).sort((a, b) => MR_ORDER.indexOf(mser(b).rar) - MR_ORDER.indexOf(mser(a).rar)).forEach(id => { const o = { w: 'mech', id }, on = TRADE.mine.some(x => itemKey(x) === itemKey(o)); out.push({ t: mser(id).name, s: mser(id).rar + (on ? ' · IN TRADE' : ' · whole mech'), bg: on ? '#2e7d4f' : MRAR[mser(id).rar][1], go: () => toggleOffer(o) }); });
+    return out; }
+  DUEL.inv.forEach(r => { out.push({ t: 'PvP FROM ' + nameOf(r.id), s: 'tap to FIGHT! (' + Math.ceil(r.t) + 's)', bg: '#c2183a', go: () => acceptPvp(r.id) }); out.push({ t: 'NO THANKS', s: 'say no to ' + nameOf(r.id), bg: '#2a2f39', go: () => { DUEL.inv = DUEL.inv.filter(x => x !== r); relay(r.id, 'pvpNo'); } }); });
+  TRADE.inv.forEach(r => { out.push({ t: 'TRADE FROM ' + nameOf(r.id), s: 'tap to trade mechs (' + Math.ceil(r.t) + 's)', bg: '#2a6fdb', go: () => { relay(r.id, 'trOk'); openMechTrade(r.id); } }); out.push({ t: 'NO THANKS', s: 'say no to ' + nameOf(r.id), bg: '#2a2f39', go: () => { TRADE.inv = TRADE.inv.filter(x => x !== r); relay(r.id, 'trNo'); } }); });
+  const ps = [...avatars.values()].filter(a => a.seen); if(!ps.length) out.push({ t: 'NOBODY HERE YET', s: 'join or host a room to PvP + trade', bg: '#15181e', go: () => {} });
+  ps.forEach(a => { out.push({ t: 'PvP: ' + nameOf(a.id), s: DUEL.out && DUEL.out.id === a.id ? 'request sent...' : 'send a mech fight request', bg: '#8a1a2a', go: () => sendPvp(a.id) }); out.push({ t: 'TRADE: ' + nameOf(a.id), s: TRADE.out && TRADE.out.id === a.id ? 'request sent...' : 'send a mech trade request', bg: '#1a4a8a', go: () => sendTrade(a.id) }); });
+  return out; }
+// ---------- part picker (X menu > MECHS): tap a part = it POPS OUT in front of you to grab + stick on ----------
+let pickSlot = 'h'; const SLOT_NM = { h: 'HEADS', t: 'TOPS', g: 'LEGS', l: 'LEFT ARMS', r: 'RIGHT ARMS' };
+function spawnPart(k, id, at){ const S = mser(id); if(state.mode === 'vr'){ if(MECH.on){ sfx.nope(); showMsg('Change back from your mech first!', 1.6); return; } if(!prof.mini) prof.mini = miniOf(id); const L = makeLoose(k, id); const hd = getHead(), f = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize(); L.g.position.copy(at || hd.clone().addScaledVector(f, .45).add(new V3(0, -.35, 0))); L.v.set(0, 0, 0); L.t = 60; L.float = true; sfx.click(); showMsg('The ' + S.name + ' part POPPED OUT! Grab your mini mech with one hand, grab the part with the other, and touch it on!', 3.4); return; }
+  if(!prof.mini) prof.mini = miniOf(id); prof.mini[k] = id; saveProf(); refreshMini(); sfx.click(); showMsg('Put the ' + S.name + ' part on your mini mech!', 1.6); if(MECH.on && MECH.fromMini) rebuildMechLook(); }
+function partPickerTiles(){ const out = [{ t: 'PART PICKER: ' + SLOT_NM[pickSlot], s: 'tap to switch · tap a part below to make it pop out', bg: '#2a6fdb', go: () => { const o = ['h', 't', 'g', 'l', 'r']; pickSlot = o[(o.indexOf(pickSlot) + 1) % o.length]; } }];
+  for(const id of partList(pickSlot)){ const S = mser(id), using = prof.mini && prof.mini[pickSlot] === id; out.push({ t: S.name, s: S.rar + (using ? ' · ON YOUR MINI' : ' · tap: pop it out'), bg: using ? '#2e7d4f' : MRAR[S.rar][1], go: () => spawnPart(pickSlot, id) }); } return out; }
+// loose parts that popped out float in the air (instead of falling) so you can grab them
+function floatTick(dt){ for(const L of miniGrab.loose){ if(L.float && !L.hand){ L.v.set(0, 0, 0); L.g.position.y += Math.sin(performance.now() / 300) * .0008; } if(L.hand) L.float = false; } }
+function v125Look(){ return MECH.on ? { mhp: Math.max(0, MECH.hp | 0), mmx: MECH.maxHp | 0 } : { mhp: 0, mmx: 0 }; }
+let hpSent = -1; function v125Tick(dt, t){ duelTick(dt); stretchTick(dt); mechTradeTick(dt); floatTick(dt); const hk = MECH.on ? MECH.hp : -1; if(hk !== hpSent){ hpSent = hk; try { sendLook(); } catch(e){} } }
+window.__v125 = { DUEL, TRADE, mechMaxHp, sendPvp, acceptPvp, startDuel, koMe, sendTrade, openTrade: openMechTrade, finishTrade: finishMechTrade, toggleOffer, playersTiles, partPickerTiles, canUsePart, partList, spawnPart, v125Net };
 
 // ---------- toxic waste traps ----------
 const traps = [];
