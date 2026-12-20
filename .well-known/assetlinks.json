@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.playmonkestudios.playmonke",
+    "sha256_cert_fingerprints": ["D5:1F:45:94:7C:C2:7C:C6:F3:A0:63:AA:AA:F5:DD:08:C0:2F:87:CD:8D:FE:FD:9F:03:C2:09:17:47:0A:11:FC"]
+  }
+}]
