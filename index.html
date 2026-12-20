@@ -2004,7 +2004,7 @@ function interact(dt){
   for(const t of touchers()){
     if(state.mode === 'vr'){
       if(t.p.distanceTo(buttonPos) < .2 || t.p.distanceTo(buttonPos2) < .2){ toggleDoor(); buzz(t.h, .6, 60); }
-      for(const b of uiButtons){ if(b.onlyOther && t.h && t.h.grip === quickGroup.parent) continue; if(b.mesh.visible && quickVisibleOk(b) && b.cool <= 0 && buttonTouched(b, t.p, b.onlyOther ? .015 : .03)){ pressButton(b); buzz(t.h, .5, 50); } }
+      for(const b of uiButtons){ if(b.onlyOther && t.h && t.h.grip === quickGroup.parent) continue; if(b.mesh.visible && quickVisibleOk(b) && b.cool <= 0 && (b.finger && t.h ? buttonTouched(b, fingerTip(t.h), .014) : buttonTouched(b, t.p, b.onlyOther ? .015 : .03) || (t.h && !b.onlyOther && buttonTouched(b, fingerTip(t.h), .02)))){ pressButton(b); buzz(t.h, .5, 50); } }
     }
     if(state.play === 'runner'){
       if(diamondReady && canGrabT(t) && t.p.distanceTo(diamond.position) < t.r + .3){ diamondReady = false; diamondTimer = RESPAWN; diamond.visible = false; state.carryDiamonds++; if(vrPhysical() && t.h){ state.carryDiamonds--; grabItem(t.h, 'diamond'); } sfx.pickup(); if(t.h) buzz(t.h, .7, 80); prof.diamondsFound = (prof.diamondsFound || 0) + 1; saveProf(); showMsg(prof.diamondsFound === 2 ? 'DIAMOND SWORD UNLOCKED! Get it at the shop' : 'Diamond banana! Run it back to SELL!', prof.diamondsFound === 2 ? 3.2 : 2.2); refreshCarry(); }
@@ -3258,7 +3258,7 @@ function pubNoVoice(){ try { return String(NET.code || '').startsWith('PUB') || 
 function inRoomSafe(){ try { return inRoom(); } catch(e){ return false; } }
 const COMP_POS = new V3(-3.4, 0, -6.6);
 // ---- a real-looking computer: desk on the floor, monitor, PC tower, keyboard lying on the desk ----
-const DESK_Y = .66; addBox(COMP_POS.x - .95, DESK_Y - .05, COMP_POS.z - .42, COMP_POS.x + .95, DESK_Y, COMP_POS.z + .38, M.wood, { unit: 1 });
+const DESK_Y = .66; addBox(COMP_POS.x - .95, DESK_Y - .05, COMP_POS.z - .42, COMP_POS.x + .95, DESK_Y, COMP_POS.z + .38, M.wood, { unit: 1 }).max.y -= .09; // hands can dip into the desk top so fingers reach the keys
 { const dk = toon(0x2a2f39), blk = toon(0x15181e), add = (geo, mat, x, y, z, sx, sy, sz, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.scale.set(sx, sy, sz); m.position.set(COMP_POS.x + x, y, COMP_POS.z + z); m.rotation.x = rx; scene.add(m); return m; };
   for(const [x, z] of [[-.88, -.36], [.88, -.36], [-.88, .32], [.88, .32]]) add(G.box, dk, x, (DESK_Y - .05) / 2, z, .06, DESK_Y - .05, .06);
   add(G.box, dk, 0, .3, -.38, 1.7, .5, .03);
@@ -3285,7 +3285,7 @@ function drawComp(){ const g = compCtx; g.fillStyle = '#0b1a10'; g.fillRect(0, 0
   g.fillStyle = '#4dff7a'; g.font = '700 30px monospace'; g.fillText(comp.status.slice(0, 62), 36, 480); g.fillStyle = '#2f6a40'; g.font = '700 24px monospace'; g.fillText('keys are on the keyboard below - press them!', 36, 540); compTex.needsUpdate = true; }
 // keys lie on the keyboard (tilted almost flat) so you press them like a real keyboard
 const KEY_TILT = -1.25;
-const ckey = (x, row, w, label, press, fs) => { const b = addUIButton(COMP_POS.x + x, DESK_Y + .045 + row * .012, COMP_POS.z + .33 - row * .095, 0, w, .082, label, press); b.mesh.rotation.x = KEY_TILT; b.mesh.updateMatrixWorld(true); if(fs) b.fs = fs; return b; };
+const ckey = (x, row, w, label, press, fs) => { const b = addUIButton(COMP_POS.x + x, DESK_Y + .045 + row * .012, COMP_POS.z + .33 - row * .095, 0, w, .082, label, press); b.mesh.rotation.x = KEY_TILT; b.mesh.updateMatrixWorld(true); b.finger = w < .2; if(fs) b.fs = fs; return b; };
 // function keys (back row)
 ckey(-.48, 5, .23, () => ['NAME', 'type a name', comp.field === 'name' ? '#2e7d4f' : '#1f6fa0', '#ffffff'], () => compField('name'), 70);
 ckey(-.24, 5, .23, () => ['ROOM CODE', 'join or make', comp.field === 'code' ? '#2e7d4f' : '#1f6fa0', '#ffffff'], () => compField('code'), 60);
@@ -5021,6 +5021,8 @@ async function checkSecret(t){ const h = await sha256(String(t).trim().toUpperCa
 // ---------- DIFFICULTY switch inside the game (the store app skips the start page) ----------
 function setDiff(k){ if(!DIFFS[k]) return; if(NET.role === 'client'){ sfx.nope(); showMsg('Only the room host can change the difficulty.', 2); return; } diffKey = k; D = DIFFS[k]; save('monke.diff', k); try { document.querySelectorAll('.dbtn').forEach(b => b.classList.toggle('on', b.dataset.d === k)); } catch(e){} hudKey = ''; sfx.click(); showMsg('Difficulty: ' + D.label.toUpperCase(), 1.8); try { if(NET.role === 'host') broadcast(rosterMsg()); } catch(e){} }
 function diffTiles(){ return [['green', '#2e7d4f', 'easy'], ['ripe', '#b8860b', 'normal'], ['rotten', '#6a3a1a', 'hard']].map(([k, bg, s]) => ({ t: (diffKey === k ? '✔ ' : '') + DIFFS[k].label.toUpperCase(), s: s + (diffKey === k ? ' · ON' : ' · tap to switch'), bg: diffKey === k ? bg : '#2a2f39', go: () => setDiff(k) })); }
+// ---------- fingertip: press buttons and the computer keyboard with your pointing finger (not just your palm) ----------
+const _ft = new V3(); function fingerTip(h){ return h.grip.localToWorld(_ft.set(0, -.012, -.105)); }
 // ---------- X menu > PLAY: everything from the 2D start page (solo, room codes, public lobby, difficulty, name, codes) ----------
 function goComputer(field){ if(!canTeleportNow()){ sfx.nope(); showMsg('Finish your game first!', 1.6); return; } closeMM(); tpTo(new V3(COMP_POS.x, 0, COMP_POS.z + .95)); setTimeout(() => compField(field), 150); showMsg(field === 'code' ? 'Type a ROOM CODE on the computer keyboard, then press ENTER' : field === 'name' ? 'Type your name on the computer keyboard, then press ENTER' : field === 'secret' ? 'Type your secret code, then press ENTER' : 'Parent: type your PIN, then press ENTER', 3.5); }
 function playTiles(){ const pub = inRoomSafe() && String(NET.code || '').startsWith('PUB');
