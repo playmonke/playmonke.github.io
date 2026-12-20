@@ -3280,8 +3280,8 @@ const compCv = document.createElement('canvas'); compCv.width = 1024; compCv.hei
 function drawComp(){ const g = compCtx; g.fillStyle = '#0b1a10'; g.fillRect(0, 0, 1024, 576); g.fillStyle = '#4dff7a'; g.font = '900 50px monospace'; g.textAlign = 'left'; g.fillText('MONKE COMPUTER', 36, 70);
   g.font = '700 36px monospace'; const pub = String(NET.code || '').startsWith('PUB'); const room = inRoomSafe() ? (pub ? 'PUBLIC LOBBY ' + NET.code.slice(3) : NET.code) + '  (' + playerCount() + ' monke' + (playerCount() === 1 ? '' : 's') + ')' : 'not in a room';
   const rows = [['NAME', playerName], ['ROOM', room], ['PUBLIC', (!prof.ageBand ? 'pick your age group first' : isKid() ? 'under-13 lobbies' : '13+ lobbies') + ' · no voice']]; rows.forEach(([k, v], i) => { g.fillStyle = '#8affa8'; g.fillText(k + ':', 36, 140 + i * 56); g.fillStyle = '#ffffff'; g.fillText(String(v).slice(0, 38), 230, 140 + i * 56); });
-  g.fillStyle = '#163a22'; g.fillRect(30, 330, 964, 92); g.fillStyle = '#ffe14d'; g.font = '900 48px monospace'; const lbl = comp.field === 'name' ? 'NAME: ' : comp.field === 'code' ? 'CODE: ' : comp.field === 'parent' ? 'PARENT CODE: ' : '';
-  g.fillText(comp.field ? lbl + (comp.field === 'parent' ? '*'.repeat(comp.text.length) : comp.text) + (Math.floor(performance.now() / 500) % 2 ? '_' : '') : '> press NAME or ROOM CODE', 48, 392);
+  g.fillStyle = '#163a22'; g.fillRect(30, 330, 964, 92); g.fillStyle = '#ffe14d'; g.font = '900 48px monospace'; const lbl = comp.field === 'name' ? 'NAME: ' : comp.field === 'code' ? 'CODE: ' : comp.field === 'parent' ? 'PARENT CODE: ' : comp.field === 'secret' ? 'SECRET CODE: ' : '';
+  g.fillText(comp.field ? lbl + (comp.field === 'parent' || comp.field === 'secret' ? '*'.repeat(comp.text.length) : comp.text) + (Math.floor(performance.now() / 500) % 2 ? '_' : '') : '> press NAME or ROOM CODE', 48, 392);
   g.fillStyle = '#4dff7a'; g.font = '700 30px monospace'; g.fillText(comp.status.slice(0, 62), 36, 480); g.fillStyle = '#2f6a40'; g.font = '700 24px monospace'; g.fillText('keys are on the keyboard below - press them!', 36, 540); compTex.needsUpdate = true; }
 // keys lie on the keyboard (tilted almost flat) so you press them like a real keyboard
 const KEY_TILT = -1.25;
@@ -3296,12 +3296,12 @@ const KB = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 KB.forEach((row, r) => [...row].forEach((ch, i) => ckey((i - (row.length - 1) / 2) * .1 + (r === 2 ? .02 : r === 3 ? .04 : 0), 4 - r, .09, () => [ch, '', '#2a2f39', '#ffffff'], () => compKey(ch), 230)));
 ckey(-.5, 1, .16, () => ['ENTER', '', '#2e7d4f', '#ffffff'], () => compKey('ENTER'), 110);
 ckey(.5, 1, .16, () => ['DEL', '', '#5a2a2a', '#ffffff'], () => compKey('DEL'), 120);
-ckey(0, 0, .5, () => ['', '', '#3a3f4a', '#ffffff'], () => {});
-function compField(f){ comp.field = f; comp.text = ''; comp.status = f === 'name' ? 'Type your monke name (3-14 letters/numbers), then ENTER' : f === 'code' ? 'Type any code (like MONKE), then ENTER. Friends type the same code!' : prof.pinH ? 'Parent: type your PIN, then ENTER' : 'Parent: make up a PIN (4+ letters/numbers) and press ENTER'; sfx.click(); drawComp(); refreshButtons(); }
+ckey(0, 0, .5, () => ['SECRET CODE', 'admin / special codes', comp.field === 'secret' ? '#2e7d4f' : '#5a2a8a', '#ffffff'], () => compField('secret'), 80);
+function compField(f){ comp.field = f; comp.text = ''; comp.status = f === 'name' ? 'Type your monke name (3-14 letters/numbers), then ENTER' : f === 'code' ? 'Type any code (like MONKE), then ENTER. Friends type the same code!' : f === 'secret' ? 'Type your secret code, then ENTER' : prof.pinH ? 'Parent: type your PIN, then ENTER' : 'Parent: make up a PIN (4+ letters/numbers) and press ENTER'; sfx.click(); drawComp(); refreshButtons(); }
 function compKey(k){ if(!comp.field){ comp.status = 'Tap NAME or ROOM CODE first!'; drawComp(); return; } sfx.click(); hands.forEach(h => buzz(h, .3, 30));
   if(k === 'DEL'){ comp.text = comp.text.slice(0, -1); drawComp(); return; }
-  if(k !== 'ENTER'){ if(comp.text.length < (comp.field === 'code' ? 10 : comp.field === 'parent' ? 20 : 14)) comp.text += k; drawComp(); return; }
-  const t = comp.text; if(comp.field === 'name') setMyName(t); else if(comp.field === 'code') goToCode(t); else checkParent(t); }
+  if(k !== 'ENTER'){ if(comp.text.length < (comp.field === 'code' ? 10 : comp.field === 'parent' || comp.field === 'secret' ? 20 : 14)) comp.text += k; drawComp(); return; }
+  const t = comp.text; if(comp.field === 'name') setMyName(t); else if(comp.field === 'code') goToCode(t); else if(comp.field === 'secret') checkSecret(t); else checkParent(t); }
 function setMyName(t){ t = String(t).replace(/[^A-Za-z0-9]/g, ''); if(t.length < 3){ comp.status = 'Names need at least 3 letters!'; drawComp(); return; }
   if(isBadWord(t)){ bleepSound(); t = 'BLEEP' + (10 + Math.floor(Math.random() * 90)); comp.status = '*BLEEP!* No bad words! You are ' + t + ' now :)'; showMsg('*BLEEP!* No bad words allowed!', 2.5); }
   else { t = t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); comp.status = 'Your name is now ' + t + '!' + (inRoom() ? ' (others see it next time you join a room)' : ''); sfx.win(); }
@@ -5011,10 +5011,16 @@ function safetyTiles(){ const out = [];
   return out; }
 const voiceOK = () => prof.codeVoice === undefined ? !isKid() : !!prof.codeVoice;
 function v131Tick(dt, t){ try { v132Tick(dt, t); } catch(e){ console.warn(e); } kidTick(); blockTick(); rememberBlocks(); }
+// ---------- SECRET CODE key on the lobby computer (owner/admin code, special codes) - works inside VR and the store app ----------
+async function checkSecret(t){ const h = await sha256(String(t).trim().toUpperCase().replace(/\s+/g, '')); comp.field = null; comp.text = '';
+  if(h === OWNER_HASH){ prof.owner = true; prof.tester = true; saveProf(); sfx.win(); try { renderOwnerRow(); } catch(e){} try { drawBadgeBoard(); } catch(e){} hudKey = ''; comp.status = 'OWNER + ADMIN unlocked! Admin pad is on in the lobby.'; }
+  else if(h === MOMMY_HASH){ try { unlockMommy(); } catch(e){} comp.status = 'Special code accepted!'; }
+  else { sfx.nope(); comp.status = 'That code does not work.'; }
+  drawComp(); refreshButtons(); }
 // ---------- DIFFICULTY switch inside the game (the store app skips the start page) ----------
 function setDiff(k){ if(!DIFFS[k]) return; if(NET.role === 'client'){ sfx.nope(); showMsg('Only the room host can change the difficulty.', 2); return; } diffKey = k; D = DIFFS[k]; save('monke.diff', k); try { document.querySelectorAll('.dbtn').forEach(b => b.classList.toggle('on', b.dataset.d === k)); } catch(e){} hudKey = ''; sfx.click(); showMsg('Difficulty: ' + D.label.toUpperCase(), 1.8); try { if(NET.role === 'host') broadcast(rosterMsg()); } catch(e){} }
 function diffTiles(){ return [['green', '#2e7d4f', 'easy'], ['ripe', '#b8860b', 'normal'], ['rotten', '#6a3a1a', 'hard']].map(([k, bg, s]) => ({ t: (diffKey === k ? '✔ ' : '') + DIFFS[k].label.toUpperCase(), s: s + (diffKey === k ? ' · ON' : ' · tap to switch'), bg: diffKey === k ? bg : '#2a2f39', go: () => setDiff(k) })); }
-window.__v131 = { setDiff, diffTiles, get diffKey(){ return diffKey; }, get prof(){ return prof; }, get gems(){ return gems; }, get bananas(){ return bananas; }, addGems, buyPack, creditBuy, chaserActive, petName, bundleTiles, plushTiles, mmItemsFor(tab){ mmTab = tab; mmPage = 0; return mmItems(); }, get code(){ return NET.code; }, pubNoVoice, gemPrice, priceTxt, setBand, pubCode, chatOK, sayTyped, safetyTiles, CHAT, PARENT, checkParentPin, kidMode, typedAllowed, voiceOK };
+window.__v131 = { checkSecret, setDiff, diffTiles, get diffKey(){ return diffKey; }, get prof(){ return prof; }, get gems(){ return gems; }, get bananas(){ return bananas; }, addGems, buyPack, creditBuy, chaserActive, petName, bundleTiles, plushTiles, mmItemsFor(tab){ mmTab = tab; mmPage = 0; return mmItems(); }, get code(){ return NET.code; }, pubNoVoice, gemPrice, priceTxt, setBand, pubCode, chatOK, sayTyped, safetyTiles, CHAT, PARENT, checkParentPin, kidMode, typedAllowed, voiceOK };
 
 // ===================== v1.30: OVERLORD bundle (green villain mech: beams, laser eyes, FINGER SNAP, DECOY, CHEST BEAM) + TROPHY ORES for every bundle =====================
 const overlordOn = () => MECH.on && (prof.armCos === 'overlord' || (MECH.fromMini && prof.mini && prof.mini.h === 514));
