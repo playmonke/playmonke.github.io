@@ -3258,7 +3258,7 @@ function pubNoVoice(){ try { return String(NET.code || '').startsWith('PUB') || 
 function inRoomSafe(){ try { return inRoom(); } catch(e){ return false; } }
 const COMP_POS = new V3(-3.4, 0, -6.6);
 // ---- a real-looking computer: desk on the floor, monitor, PC tower, keyboard lying on the desk ----
-const DESK_Y = .92; addBox(COMP_POS.x - .95, DESK_Y - .05, COMP_POS.z - .42, COMP_POS.x + .95, DESK_Y, COMP_POS.z + .38, M.wood, { unit: 1 });
+const DESK_Y = .66; addBox(COMP_POS.x - .95, DESK_Y - .05, COMP_POS.z - .42, COMP_POS.x + .95, DESK_Y, COMP_POS.z + .38, M.wood, { unit: 1 });
 { const dk = toon(0x2a2f39), blk = toon(0x15181e), add = (geo, mat, x, y, z, sx, sy, sz, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.scale.set(sx, sy, sz); m.position.set(COMP_POS.x + x, y, COMP_POS.z + z); m.rotation.x = rx; scene.add(m); return m; };
   for(const [x, z] of [[-.88, -.36], [.88, -.36], [-.88, .32], [.88, .32]]) add(G.box, dk, x, (DESK_Y - .05) / 2, z, .06, DESK_Y - .05, .06);
   add(G.box, dk, 0, .3, -.38, 1.7, .5, .03);
@@ -3441,6 +3441,7 @@ function mmItems(){ const out = [];
   else if(mmTab === 'players'){ for(const it of safetyTiles()) out.push(it); for(const it of playersTiles()) out.push(it); }
   else if(mmTab === 'stash'){ for(const it of stashTiles()) out.push(it); }
   else if(mmTab === 'bundle'){ for(const it of olTiles()) out.push(it); for(const it of dragonTiles()) out.push(it); for(const it of bundleTiles()) out.push(it); }
+  else if(mmTab === 'play'){ for(const it of playTiles()) out.push(it); }
   else if(mmTab === 'mod'){ for(const it of diffTiles()) out.push(it); out.push({ t: 'VR HEIGHT: +' + Math.round(prof.lift * 100) + ' cm', s: 'tap to change (feel taller - great when sitting)', bg: '#2a6fdb', go: () => { const o = [0, .1, .15, .25, .35]; prof.lift = o[(o.indexOf(prof.lift) + 1) % o.length] ?? .15; showMsg('VR height +' + Math.round(prof.lift * 100) + ' cm', 1.4); } }); if(!prof.modOwned) out.push({ t: 'NO MOD MENU', s: 'buy the MOD MENU in the shop', bg: '#5a1a1a', go: () => {} });
     else { out.push({ t: 'LONG ARMS', s: prof.longArms ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.longArms ? '#2e7d4f' : '#2a2f39', go: () => { prof.longArms = !prof.longArms; } }, { t: 'RAINBOW FUR', s: prof.rainbow ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.rainbow ? '#b05cff' : '#2a2f39', go: () => { prof.rainbow = !prof.rainbow; refreshLooks(); } }); } }
   else { out.push({ t: PICKS[curPick()].n, s: 'your pickaxe', bg: '#6a4a1a', go: () => {} }, { t: PACKS[curPack()].n, s: bagCount() + ' / ' + (PACKS[curPack()].cap === Infinity ? '\u221E' : PACKS[curPack()].cap) + ' ores', bg: '#1f4a5a', go: () => {} }, { t: 'BACKPACK WORTH', s: fmt(bagValue()) + ' gems', bg: '#13897f', go: () => {} });
@@ -3448,7 +3449,7 @@ function mmItems(){ const out = [];
   return out; }
 mbtn(-.12, .62, 1.12, .13, () => ['MONKE MENU', state.mode === 'desk' ? 'press X to close · aim + click (or E)' : 'press X again to close · tap a tab', '#7a2aa0', '#ffffff'], () => {});
 mbtn(.6, .62, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => closeMM());
-[['me', 'ME'], ['lvl', 'LEVEL'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['plush', 'PLUSHIES'], ['players', 'PLAYERS'], ['stash', 'STASH'], ['mod', 'MOD']].forEach(([k, l], i) => mbtn(-.635 + i * .127, .47, .12, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
+[['play', 'PLAY'], ['me', 'ME'], ['lvl', 'LEVEL'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['plush', 'PLUSHIES'], ['players', 'PLAYERS'], ['stash', 'STASH'], ['mod', 'MOD']].forEach(([k, l], i) => mbtn(-.638 + i * .116, .47, .108, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
   mbtn(-.5 + c * .335, .32 - r * .15, .32, .13, () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return ['', '', '#120c1e', '#120c1e']; return [it.t, it.s, it.bg, '#ffffff']; },
     () => { const it = mmItems()[mmPage * 16 + i]; if(!it || it.blank) return; it.go(); saveProf(); sfx.click(); }, () => { const it = mmItems()[mmPage * 16 + i]; return !!it && !it.blank; }); }
@@ -4177,7 +4178,7 @@ place(sign('MONSTER ROOM', 4, .9, '#3a1418', '#ff6a6a', 110, 'every monster + it
     const show = new THREE.Group(); show.position.set(x, .5, z); scene.add(show); if(SPECIAL_B[k]){ const mm = makeMini2(miniOf(SPECIAL_B[k].mini)); mm.scale.setScalar(5); show.add(mm); } else { try { const mon = MON[k].make(false, false); mon.scale.setScalar(.8); mon.position.x = -.45; show.add(mon); } catch(e){} const mm = makeMini2(miniOf(MON_MINI[k])); mm.scale.setScalar(3); mm.position.x = .6; show.add(mm); }
     galShows.push(show);
     addUIButton(x, 3.0, z + 1.2, 0, 2.2, .42, () => [nm + ' BUNDLE', prof.bundles.includes(k) ? 'OWNED!' : what, prof.bundles.includes(k) ? '#2e7d4f' : SPECIAL_B[k] ? SPECIAL_B[k].color : MON_BG[k] || '#2a2f39', '#ffffff'], () => {});
-    addUIButton(x, 2.45, z + 1.2, 0, 1.2, .32, () => prof.bundles.includes(k) ? ['OWNED', '', '#2e7d4f', '#ffffff'] : ['BUY ' + bPriceTxt(k), gems >= gemPrice(bPrice(k)) ? 'tap twice' : 'need more gems', '#ffd23f', '#15181e'], () => { if(prof.bundles.includes(k)) return; creditBuy('b:' + k, bPrice(k), 'the ' + nm + ' BUNDLE', () => giveBundle(k)); }); }); }
+    addUIButton(x, 1.05, z + 1.35, 0, 1.2, .32, () => prof.bundles.includes(k) ? ['OWNED', '', '#2e7d4f', '#ffffff'] : ['BUY ' + bPriceTxt(k), gems >= gemPrice(bPrice(k)) ? 'tap twice' : 'need more gems', '#ffd23f', '#15181e'], () => { if(prof.bundles.includes(k)) return; creditBuy('b:' + k, bPrice(k), 'the ' + nm + ' BUNDLE', () => giveBundle(k)); }); }); }
 function inGallery(p){ return p.x > GAL.x1 - 1 && p.x < GAL.x2 + 1 && p.z < GAL.z1 + 1 && p.z > GAL.z2 - 1; }
 function galleryTick(dt, hd){ galShows.forEach((s, i) => s.rotation.y += dt * .5);
   for(const P of [galPad, galBack]){ P.cool = Math.max(0, P.cool - dt); if(P.cool <= 0 && Math.hypot(hd.x - P.p.x, hd.z - P.p.z) < .55 && hd.y < 2.6 && canTeleportNow() && !MECH.on){ P.cool = 2; galPad.cool = galBack.cool = 2; if(P === galPad){ tpTo(GAL.spawn.clone()); showMsg('MONSTER ROOM on the left, BUNDLE ROOM on the right!', 3); } else { tpTo(spawnPos()); } sfx.transform(); } } }
@@ -5020,7 +5021,22 @@ async function checkSecret(t){ const h = await sha256(String(t).trim().toUpperCa
 // ---------- DIFFICULTY switch inside the game (the store app skips the start page) ----------
 function setDiff(k){ if(!DIFFS[k]) return; if(NET.role === 'client'){ sfx.nope(); showMsg('Only the room host can change the difficulty.', 2); return; } diffKey = k; D = DIFFS[k]; save('monke.diff', k); try { document.querySelectorAll('.dbtn').forEach(b => b.classList.toggle('on', b.dataset.d === k)); } catch(e){} hudKey = ''; sfx.click(); showMsg('Difficulty: ' + D.label.toUpperCase(), 1.8); try { if(NET.role === 'host') broadcast(rosterMsg()); } catch(e){} }
 function diffTiles(){ return [['green', '#2e7d4f', 'easy'], ['ripe', '#b8860b', 'normal'], ['rotten', '#6a3a1a', 'hard']].map(([k, bg, s]) => ({ t: (diffKey === k ? '✔ ' : '') + DIFFS[k].label.toUpperCase(), s: s + (diffKey === k ? ' · ON' : ' · tap to switch'), bg: diffKey === k ? bg : '#2a2f39', go: () => setDiff(k) })); }
-window.__v131 = { checkSecret, setDiff, diffTiles, get diffKey(){ return diffKey; }, get prof(){ return prof; }, get gems(){ return gems; }, get bananas(){ return bananas; }, addGems, buyPack, creditBuy, chaserActive, petName, bundleTiles, plushTiles, mmItemsFor(tab){ mmTab = tab; mmPage = 0; return mmItems(); }, get code(){ return NET.code; }, pubNoVoice, gemPrice, priceTxt, setBand, pubCode, chatOK, sayTyped, safetyTiles, CHAT, PARENT, checkParentPin, kidMode, typedAllowed, voiceOK };
+// ---------- X menu > PLAY: everything from the 2D start page (solo, room codes, public lobby, difficulty, name, codes) ----------
+function goComputer(field){ if(!canTeleportNow()){ sfx.nope(); showMsg('Finish your game first!', 1.6); return; } closeMM(); tpTo(new V3(COMP_POS.x, 0, COMP_POS.z + .95)); setTimeout(() => compField(field), 150); showMsg(field === 'code' ? 'Type a ROOM CODE on the computer keyboard, then press ENTER' : field === 'name' ? 'Type your name on the computer keyboard, then press ENTER' : field === 'secret' ? 'Type your secret code, then press ENTER' : 'Parent: type your PIN, then press ENTER', 3.5); }
+function playTiles(){ const pub = inRoomSafe() && String(NET.code || '').startsWith('PUB');
+  const where = !inRoomSafe() ? 'SOLO' : pub ? 'PUBLIC LOBBY' : 'ROOM ' + NET.code;
+  const out = [{ t: 'YOU ARE IN: ' + where, s: inRoomSafe() ? playerCount() + ' monke' + (playerCount() === 1 ? '' : 's') + ' here' : 'just you', bg: '#15181e', go: () => {} },
+    { t: 'PLAY SOLO', s: inRoomSafe() ? 'leave this room' : 'you are solo', bg: !inRoomSafe() ? '#2e7d4f' : '#1f6fa0', go: () => { if(!inRoom()){ showMsg('You are already playing solo.', 1.4); return; } leaveRoom(true); sfx.click(); showMsg('Playing SOLO now.', 1.6); } },
+    { t: 'ROOM CODE', s: 'play with friends: join or make a room', bg: '#1f6fa0', go: () => goComputer('code') },
+    { t: 'PUBLIC LOBBY', s: !prof.ageBand ? 'pick your age group first' : (isKid() ? 'under-13' : '13+') + ' players · no voice', bg: '#b8860b', go: () => { closeMM(); joinPublic(1); } }];
+  for(const it of diffTiles()) out.push(it);
+  out.push({ t: 'NAME: ' + playerName, s: 'tap for a new random name', bg: '#3a3f4a', go: () => { setMyName(genName()); try { save('monke.nameV1', playerName); } catch(e){} sfx.click(); } });
+  out.push({ t: 'TYPE MY OWN NAME', s: 'at the lobby computer', bg: '#3a3f4a', go: () => goComputer('name') });
+  out.push({ t: 'SECRET CODE', s: 'admin / special codes', bg: '#5a2a8a', go: () => goComputer('secret') });
+  out.push({ t: 'PARENT PIN', s: parentOn() ? 'unlocked' : prof.pinH ? 'unlock parent controls' : 'set a parent PIN', bg: '#5a2a8a', go: () => goComputer('parent') });
+  return out; }
+setTimeout(() => { try { if(IS_APP) showMsg('Welcome to PLAY MONKE! Press X for the menu - the PLAY tab picks SOLO, ROOM CODE, PUBLIC LOBBY and difficulty.', 6); } catch(e){} }, 7000);
+window.__v131 = { playTiles, goComputer, checkSecret, setDiff, diffTiles, get diffKey(){ return diffKey; }, get prof(){ return prof; }, get gems(){ return gems; }, get bananas(){ return bananas; }, addGems, buyPack, creditBuy, chaserActive, petName, bundleTiles, plushTiles, mmItemsFor(tab){ mmTab = tab; mmPage = 0; return mmItems(); }, get code(){ return NET.code; }, pubNoVoice, gemPrice, priceTxt, setBand, pubCode, chatOK, sayTyped, safetyTiles, CHAT, PARENT, checkParentPin, kidMode, typedAllowed, voiceOK };
 
 // ===================== v1.30: OVERLORD bundle (green villain mech: beams, laser eyes, FINGER SNAP, DECOY, CHEST BEAM) + TROPHY ORES for every bundle =====================
 const overlordOn = () => MECH.on && (prof.armCos === 'overlord' || (MECH.fromMini && prof.mini && prof.mini.h === 514));
