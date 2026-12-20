@@ -1,15 +1,25 @@
 {
-  "name": "MONKE",
-  "short_name": "MONKE",
-  "description": "A banana monkey VR game by Orion",
-  "start_url": "./index.html",
-  "scope": "./",
+  "name": "Play Monke",
+  "short_name": "Play Monke",
+  "description": "A banana monkey VR game made by Orion and his mom",
+  "start_url": "https://playmonke.github.io/index.html",
+  "scope": "https://playmonke.github.io/",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#15181e",
   "theme_color": "#15181e",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
