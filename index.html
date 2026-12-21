@@ -141,7 +141,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
 renderer.xr.setFoveation(1);
-try{ renderer.xr.setFramebufferScaleFactor(1.15); }catch(e){}
+try{ renderer.xr.setFramebufferScaleFactor(1); }catch(e){}
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const FOG_FOREST = new THREE.Color(0x9cc8a0), FOG_ROY = new THREE.Color(0xa8d4f0), FOG_DARK = new THREE.Color(0x000000), FOG_OBBY = new THREE.Color(0xbfe6ff), FOG_XMAS = new THREE.Color(0x0e1f45), FOG_PLAY = new THREE.Color(0xf1ddff), FOG_SAFE = new THREE.Color(0x14171c), FOG_BR = new THREE.Color(0x4a4124), FOG_POOL = new THREE.Color(0x9fd8e6), FOG_NM = new THREE.Color(0x1a0508), FOG_DREAM = new THREE.Color(0xf3dcff);
@@ -1441,8 +1441,9 @@ function pushOut(p, b, pad){
 function losClear(a, b){
   const dx = b.x - a.x, dz = b.y - a.y;
   for(const s of solids){ if(s.off) continue; if(s.max.y - s.min.y < .9 || s.min.y > 1.2 || s.max.y < .5) continue;
-    let t0 = 0, t1 = 1; const ok = [[a.x, dx, s.min.x - .35, s.max.x + .35], [a.y, dz, s.min.z - .35, s.max.z + .35]].every(([o, d, lo, hi]) => {
-      if(Math.abs(d) < 1e-6) return o > lo && o < hi; let ta = (lo - o) / d, tb = (hi - o) / d; if(ta > tb) [ta, tb] = [tb, ta]; t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); return t0 <= t1; });
+    let t0 = 0, t1 = 1, ok = true; // same slab test as before, without making new arrays every call
+    for(let ax = 0; ax < 2 && ok; ax++){ const o = ax ? a.y : a.x, d = ax ? dz : dx, lo = (ax ? s.min.z : s.min.x) - .35, hi = (ax ? s.max.z : s.max.x) + .35;
+      if(Math.abs(d) < 1e-6){ ok = o > lo && o < hi; continue; } let ta = (lo - o) / d, tb = (hi - o) / d; if(ta > tb){ const q = ta; ta = tb; tb = q; } t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); ok = t0 <= t1; }
     if(ok && t0 <= t1) return false; }
   return true;
 }
@@ -1723,10 +1724,12 @@ const uiButtons = [];
 function addUIButton(x, y, z, ry, w, h, label, onPress, visible = () => true){
   const c = document.createElement('canvas'); c.width = 384; c.height = Math.round(384 * h / w);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, .05), [M.darkMetal, M.darkMetal, M.darkMetal, M.darkMetal, new THREE.MeshBasicMaterial({ map: tex }), M.darkMetal]);
+  const _bg = new THREE.BoxGeometry(w, h, .05); { const ix = _bg.index.array, gs = _bg.groups, out = []; for(const g of gs) if(g.materialIndex !== 4) for(let i = g.start; i < g.start + g.count; i++) out.push(ix[i]); const side = out.length; for(const g of gs) if(g.materialIndex === 4) for(let i = g.start; i < g.start + g.count; i++) out.push(ix[i]); _bg.setIndex(out); _bg.clearGroups(); _bg.addGroup(0, side, 0); _bg.addGroup(side, out.length - side, 4); } // 2 draw calls per button instead of 6
+  const mesh = new THREE.Mesh(_bg, [M.darkMetal, M.darkMetal, M.darkMetal, M.darkMetal, new THREE.MeshBasicMaterial({ map: tex }), M.darkMetal]);
   place(mesh, x, y, z, ry);
   const b = { mesh, w, h, c, tex, label, onPress, visible, cool: 0, key: '' }; uiButtons.push(b); return b;
 }
+let _rbT = 0;
 function refreshButtons(){
   for(const b of uiButtons){ const vis = b.visible(); b.mesh.visible = vis; if(!vis) continue;
     const [text, sub, bg, fg] = b.label(); const key = text + sub + bg; if(key === b.key) continue; b.key = key;
@@ -4404,7 +4407,8 @@ const ixTh = sd => sd < 0 ? IX0 + IXA : IX0 - IXA; const ixTan = sd => { const t
 const ixPage = sd => SPINE.clone().addScaledVector(ixTan(sd), sd * .44);
 const ixAt = (sd, u, v, n = .014) => ixPage(sd).addScaledVector(ixTan(sd), u).add(new V3(0, v, 0)).addScaledVector(ixNrm(sd), n);
 const IX_TABS = [['mech', 'WHOLE MECHS'], ['h', 'HEADS'], ['t', 'TOPS'], ['g', 'LEGS'], ['arm', 'ARMS']];
-const ixList = () => MCAT.filter(S => IXS.rar === 'ALL' || S.rar === IXS.rar).sort((a, b) => MR_ORDER.indexOf(b.rar) - MR_ORDER.indexOf(a.rar) || a.id - b.id).map(S => S.id);
+let _ixMemo = null, _ixKey = '';
+const ixList = () => { const k = IXS.rar + '|' + MCAT.length; if(k !== _ixKey || !_ixMemo){ _ixKey = k; _ixMemo = MCAT.filter(S => IXS.rar === 'ALL' || S.rar === IXS.rar).sort((a, b) => MR_ORDER.indexOf(b.rar) - MR_ORDER.indexOf(a.rar) || a.id - b.id).map(S => S.id); } return _ixMemo; };
 const ixPages = () => Math.max(1, Math.ceil(ixList().length / 6));
 { // the robot stand + the book
   const dk = M.darkMetal, st = M.steel, glow = basic(0x5dfcff), gold = toon(0xffc83a, { emissive: 0x4a3000 }), cover = new THREE.MeshPhongMaterial({ color: 0x1a2a5a, shininess: 70 }), pg = new THREE.MeshBasicMaterial({ color: 0x0c1226 });
@@ -5114,6 +5118,51 @@ function olTiles(){ if(!prof.bundles.includes('overlord')) return []; const st =
   return [{ t: 'OVERLORD: SNAP ' + st('olSnapAt', SNAP_CD), s: state.mode === 'vr' ? 'tap A as a mech' : 'press Z as a mech', bg: '#1d3a24', go: () => {} }, { t: 'OVERLORD: DECOY ' + st('olDecoyAt', DECOY_CD), s: state.mode === 'vr' ? 'hold A as a mech' : 'press C as a mech', bg: '#1d3a24', go: () => {} }, { t: 'OVERLORD: CHEST BEAM ' + st('olUltAt', ULT_CD), s: state.mode === 'vr' ? 'hands together + both triggers' : 'press P as a mech', bg: '#1d3a24', go: () => {} }]; }
 let tro132 = 0; function v132Tick(dt, t){ olInputTick(dt); decoyTick(dt); ultTick(dt, t); trophyShowTick(dt); for(const f of OL.fx.slice()){ f.t += dt; const k = f.t / f.d; f.m.scale.setScalar(.3 + k * f.s); f.m.material.opacity = Math.max(0, .8 * (1 - k)); if(k >= 1){ scene.remove(f.m); f.m.material.dispose(); OL.fx.splice(OL.fx.indexOf(f), 1); } } tro132 += dt; if(tro132 > 2){ tro132 = 0; trophyTick(); } }
 window.__v132 = { overlordOn, olSnap, olDecoy, olUlt, OL, trophyInfo, trophyTick, showTrophy, olTiles, olDecoyState, v132Net, get prof(){ return prof; } };
+
+// ---------- v133: performance (Quest frame rate) ----------
+const PERF = { frame: 0, render: 0, calls: 0, tris: 0, fps: 0, culled: 0, _rt: 0, _n: 0, _t0: performance.now(), on: true };
+{ const _r = renderer.render.bind(renderer); renderer.render = (sc, cam) => { const t0 = performance.now(); _r(sc, cam); PERF._rt += performance.now() - t0; PERF.calls = renderer.info.render.calls; PERF.tris = renderer.info.render.triangles; }; }
+// 1) don't do matrix maths for hidden things (most of the world is hidden at any moment)
+{ const O3 = THREE.Object3D.prototype;
+  O3.updateMatrixWorld = function(force){
+    if(this.matrixAutoUpdate) this.updateMatrix();
+    if(this.matrixWorldNeedsUpdate || force){
+      if(this.matrixWorldAutoUpdate === true){ if(this.parent === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); }
+      this.matrixWorldNeedsUpdate = false; force = true;
+    }
+    const ch = this.children;
+    for(let i = 0, l = ch.length; i < l; i++){ const c = ch[i]; if(c.visible === false && PERF.on && !c.isCamera && !c.isLight) continue; c.updateMatrixWorld(force); }
+  };
+}
+// 2) stop drawing past the fog (it is fully fog-coloured there anyway, and the sky is the fog colour)
+function perfFar(){ const f = scene.fog ? scene.fog.far : 200; const want = PERF.on ? Math.min(260, Math.ceil((f + 6) / 10) * 10) : 200; if(want !== camera.far){ camera.far = want; camera.updateProjectionMatrix(); } }
+// 3) skip tiny far-away details that would only be a couple of pixels
+const _cullList = []; let _cullI = 0, _cullRefresh = 0; const _cp = new THREE.Vector3(), _sp = new THREE.Vector3();
+const _lights = [];
+function perfCullRebuild(){ _cullList.length = 0; _lights.length = 0; scene.traverse(o => { if((o.isPointLight || o.isSpotLight)){ _lights.push(o); return; } if(!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry) return; let p = o.parent; while(p){ if(p === camera || p === rig) return; p = p.parent; } if(o.layers.mask !== 1 && !o.userData._pfMask) return; if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if(o.geometry.boundingSphere) _cullList.push(o); }); _cullI = 0; }
+function perfCull(dt){
+  _cullRefresh -= dt; if(_cullRefresh <= 0){ perfCullRebuild(); _cullRefresh = 4; }
+  camera.getWorldPosition(_cp);
+  // extra lights cost on every lit pixel: only light things when they are on and near the player
+  for(const L of _lights){ const off = PERF.on && (L.intensity <= .001 || (L.distance > 0 && L.getWorldPosition(_sp).distanceTo(_cp) > L.distance + 10));
+    if(off && !L.userData._pfMask){ L.userData._pfMask = L.layers.mask; L.layers.mask = 0; } else if(!off && L.userData._pfMask){ L.layers.mask = L.userData._pfMask; L.userData._pfMask = 0; } }
+  const n = _cullList.length; if(!n) return; const step = Math.min(n, 900);
+  for(let k = 0; k < step; k++){ const o = _cullList[_cullI]; _cullI = (_cullI + 1) % n;
+    if(!PERF.on){ if(o.userData._pfMask){ o.layers.mask = o.userData._pfMask; o.userData._pfMask = 0; } continue; }
+    const bs = o.geometry.boundingSphere; const e = o.matrixWorld.elements; _sp.copy(bs.center).applyMatrix4(o.matrixWorld);
+    const sc = Math.sqrt(Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]));
+    const r = bs.radius * sc, d = _sp.distanceTo(_cp); const tiny = d > 12 && r / d < .006;
+    if(tiny && !o.userData._pfMask){ o.userData._pfMask = o.layers.mask; o.layers.mask = 0; PERF.culled++; }
+    else if(!tiny && o.userData._pfMask){ o.layers.mask = o.userData._pfMask; o.userData._pfMask = 0; PERF.culled--; }
+  }
+}
+// 4) ask the headset for a steady 72 Hz (more time per frame than 90/120)
+renderer.xr.addEventListener('sessionstart', () => { try{ const s = renderer.xr.getSession(); if(s && s.updateTargetFrameRate && s.supportedFrameRates && [...s.supportedFrameRates].includes(72)) s.updateTargetFrameRate(72).catch(() => {}); }catch(e){} });
+let _pfLast = performance.now();
+function perfFrameEnd(ms){ const now = performance.now(); const dt = Math.min(.1, (now - _pfLast) / 1000); _pfLast = now;
+  try{ perfFar(); perfCull(dt); }catch(e){}
+  PERF.frame = PERF.frame * .9 + ms * .1; PERF.render = PERF.render * .9 + PERF._rt * .1; PERF._rt = 0; PERF._n++; if(now - PERF._t0 > 1000){ PERF.fps = Math.round(PERF._n * 1000 / (now - PERF._t0)); PERF._n = 0; PERF._t0 = now; } }
+window.__v133 = { renderer, scene, PERF, perfCullRebuild, get lightsOn(){ return _lights.filter(L => L.layers.mask !== 0 && L.visible).length; }, get lightsAll(){ return _lights.length; } };
 
 // ---------- toxic waste traps ----------
 const traps = [];
@@ -6209,7 +6258,7 @@ const clock = new THREE.Clock();
 refreshButtons(); updateHud();
 const fogTarget = new THREE.Color(); let tubeGlowT = 0;
 let frameErrs = 0;
-renderer.setAnimationLoop(() => { try{ gameFrame(); }catch(e){ if(frameErrs++ < 5) console.error('MONKE frame error (game keeps running):', e); try{ renderer.render(scene, camera); }catch(e2){} } });
+renderer.setAnimationLoop(() => { const _pf0 = performance.now(); try{ gameFrame(); perfFrameEnd(performance.now() - _pf0); }catch(e){ if(frameErrs++ < 5) console.error('MONKE frame error (game keeps running):', e); try{ renderer.render(scene, camera); }catch(e2){} } });
 function gameFrame(){
   const dt = Math.min(clock.getDelta(), .05); const t = clock.elapsedTime;
   door.open += (door.target - door.open) * Math.min(1, dt * 2.5);
@@ -6284,7 +6333,7 @@ function gameFrame(){
       if(state.round <= 0){ if(state.enteredZone && !state.caughtThisRound){ addXP(100); sfx.win(); showMsg('You survived the round! +100 XP', 3); } else showMsg('New round!', 2);
         state.round = 120; state.caughtThisRound = false; state.enteredZone = false; } }
     if(state.msgT > 0){ state.msgT -= dt; if(state.msgT <= 0){ msgEl.style.display = 'none'; msgMesh.visible = false; } }
-    refreshButtons(); updateHud();
+    _rbT -= dt; if(_rbT <= 0){ _rbT = .1; refreshButtons(); updateHud(); } // labels/HUD 10x a second is plenty (was every frame)
   }
   renderer.render(scene, camera);
 }
