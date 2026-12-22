@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Unboxed Chess</title>
+<meta name="claude:search" content="Unboxed Chess, a playable 3D chess game for a computer or a VR headset. Players open 15 themed boxes to collect 60 abilities, put them on chess pieces, and play against a computer opponent or a friend on the same screen. A colourful toy-room chess hall with blocky floating characters, chairs, hats and auras.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f6b6b;color:#fff8e7;font:700 16px/1.5 Nunito,system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%}
+#tray{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(720px,calc(100vw - 12px))}
+#menu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,96vw,calc(94vh * 960 / 900))}
+#top{position:fixed;left:12px;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+#top button{pointer-events:auto;font:400 18px/1 "Lilita One",Nunito,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#ffc93c;color:#3b1d4a;cursor:pointer;box-shadow:0 4px 0 #b9770e}
+#top button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9770e}
+#top button:focus-visible{outline:3px solid #fff}
+#vr{background:#ff6b5e!important;color:#fff!important;box-shadow:0 4px 0 #a8323e!important}
+[hidden]{display:none!important}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0f6b6b}
+#load h1{font:400 clamp(40px,9vw,72px)/1 "Lilita One",sans-serif;margin:0 0 12px}
+</style></head><body>
+<canvas id="view" aria-label="Chess table"></canvas>
+<div id="top"><button id="bMenu">Menu</button><button id="bSit">Sit down</button><button id="vr" hidden>Play in VR</button></div>
+<canvas id="tray"></canvas><canvas id="menu" hidden></canvas>
+<div id="load"><h1>Unboxed Chess</h1><div id="msg">Setting up the chess room...</div></div>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script>addEventListener('error',e=>{if(e.target!==window&&e.target.tagName!=='SCRIPT')return;const m=document.getElementById('msg');if(m)m.textContent='Something went wrong: '+(e.message||'a file did not load')+'. Try reloading.'},true)</script>
+<script src="engine.js"></script>
+<script type="module" src="main.js"></script>
+</body></html>
