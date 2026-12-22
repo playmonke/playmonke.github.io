@@ -3952,7 +3952,7 @@ function startMechHunt(){ if(!canTeleportNow() || MECH.on){ sfx.nope(); showMsg(
   for(const [x, z] of m.extract){ const b = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 30, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x5dfcff, transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false })); b.position.set(x, 15, z); scene.add(b); hunt19.beams.push(b); }
   sfx.reveal(); showMsg('MECH HUNT! 5 MINUTES! Grab the little mechs and bring them to a BLUE BEAM!', 4); }
 function endMechHunt(){ hunt19.wild.forEach(w => scene.remove(w.g)); hunt19.beams.forEach(b => scene.remove(b)); hunt19.wild = []; hunt19.beams = []; if(hunt19.carry){ scene.remove(hunt19.carry.g); hunt19.carry = null; } hunt19.on = false; tpTo(spawnPos()); showMsg('MECH HUNT over! See your mechs at the MECH INDEX (mine entrance).', 3.5); }
-function huntTick19(dt, hd){ if(!hunt19.on) return; hunt19.grace = Math.max(0, hunt19.grace - dt); hunt19.t -= dt; timeWarn('hunt', hunt19.t, dt); if(hunt19.t <= 0){ endMechHunt(); return; } state.invuln = Math.max(state.invuln || 0, .3); if(hunt19.grace <= 0 && mapAt(hd) !== 'forest'){ const m = MAPS.forest; hunt19.grace = 1.5; tpTo(new V3(m.spawn[0], 0, m.spawn[1] - 6)); sfx.nope(); showMsg('Stay in the forest - the MECH HUNT is still going! (' + Math.ceil(hunt19.t / 60) + ' min left. X menu > MECHS > END MECH HUNT to stop.)', 3); return; }
+function huntTick19(dt, hd){ if(!hunt19.on) return; hunt19.grace = Math.max(0, hunt19.grace - dt); hunt19.t -= dt; timeWarn('hunt', hunt19.t, dt); if(hunt19.t <= 0){ endMechHunt(); return; } state.invuln = Math.max(state.invuln || 0, .3); // (no reset line: you can walk anywhere during the hunt)
   for(const w of hunt19.wild){ if(w.g.position.distanceTo(w.goal) < .5) w.goal = w.g.position.clone().add(new V3(rnd(-6, 6), 0, rnd(-6, 6))); const m = MAPS.forest; w.goal.x = Math.max(m.x1 + 4, Math.min(m.x2 - 4, w.goal.x)); w.goal.z = Math.max(m.z2 + 4, Math.min(m.z1 - 4, w.goal.z));
     const to = w.goal.clone().sub(w.g.position); to.y = 0; const d = to.length(); if(d > .01){ w.g.position.addScaledVector(to.normalize(), Math.min(.9 * dt, d)); w.g.rotation.y = Math.atan2(to.x, to.z); } w.step += dt * 10; w.g.position.y = Math.abs(Math.sin(w.step)) * .05; }
   const pts = state.mode === 'vr' ? hands.filter(h => h.side).map(h => h.grip.getWorldPosition(new V3())).concat([hd]) : [hd.clone().setY(.6)];
@@ -5051,7 +5051,10 @@ setTimeout(() => { try { if(IS_APP) showMsg('Welcome to PLAY MONKE! Press X for 
 window.__v131 = { playTiles, goComputer, checkSecret, setDiff, diffTiles, get diffKey(){ return diffKey; }, get prof(){ return prof; }, get gems(){ return gems; }, get bananas(){ return bananas; }, addGems, buyPack, creditBuy, chaserActive, petName, bundleTiles, plushTiles, mmItemsFor(tab){ mmTab = tab; mmPage = 0; return mmItems(); }, get code(){ return NET.code; }, pubNoVoice, gemPrice, priceTxt, setBand, pubCode, chatOK, sayTyped, safetyTiles, CHAT, PARENT, checkParentPin, kidMode, typedAllowed, voiceOK };
 
 // ===================== v1.30: OVERLORD bundle (green villain mech: beams, laser eyes, FINGER SNAP, DECOY, CHEST BEAM) + TROPHY ORES for every bundle =====================
-const overlordOn = () => MECH.on && (prof.armCos === 'overlord' || (MECH.fromMini && prof.mini && prof.mini.h === 514));
+// which bundle's powers you have right now: a bundle mini mech (OVERLORD 514 / FIGHTER 515) decides; otherwise your bundle arms do
+const BUNDLE_MINI = { 514: 'overlord', 515: 'fighter' };
+const bundlePowers = () => { if(!MECH.on) return null; if(MECH.fromMini && prof.mini && BUNDLE_MINI[prof.mini.h]) return BUNDLE_MINI[prof.mini.h]; return prof.armCos === 'overlord' || prof.armCos === 'fighter' ? prof.armCos : null; };
+const overlordOn = () => bundlePowers() === 'overlord';
 const OL_GREEN = 0x3dff6a;
 const SNAP_CD = 5 * 60000, ULT_CD = 10 * 60000, DECOY_CD = 90000, DECOY_T = 20, ULT_T = 6;
 const OL = { aDown: 0, aWas: false, decoy: null, ult: 0, ultHit: 0, fx: [], trophyShow: 0, trophyM: null, tSent: '' };
@@ -5172,7 +5175,7 @@ window.__v133 = { renderer, scene, PERF, perfCullRebuild, get lightsOn(){ return
 
 // ===================== v1.31: FIGHTER bundle (boxing mech, 7 RAINBOW STONES, RAINBOW SLAM ultimate) + BOXING GLOVE SHOP (everyone) =====================
 // Orion's idea. Fling stones with a trigger as the FIGHTER mech; hands together + both triggers = RAINBOW SLAM (watch it from a still camera spot).
-const fighterOn = () => MECH.on && (prof.armCos === 'fighter' || (MECH.fromMini && prof.mini && prof.mini.h === 515));
+const fighterOn = () => bundlePowers() === 'fighter';
 const FG_COLS = [0xff3b3b, 0xff8a1a, 0xffe14a, 0x3dff6a, 0x2f9bff, 0x5a4bff, 0xc04bff];
 const FG_MAX = 7, FG_REGEN = 1.4, SLAM_CD = 10 * 60000, SLAM_T = 6.2;
 const FG = { n: FG_MAX, regen: 0, spin: 0, trig: [false, false], flying: [], fx: [], slam: null, sent: -1 };
@@ -5327,7 +5330,9 @@ function v134Avatar(a, L, yawA, vis){ // rainbow stones around another FIGHTER
   // their boxing gloves
   const gk = L && !L.mech && vis && L.gl && glInfo(String(L.gl)) ? String(L.gl) : ''; if(gk !== (a.glK || '')){ (a.glM || []).forEach(g => scene.remove(g)); a.glM = null; a.glK = gk; if(gk){ a.glM = [makeGlove(gk, 1), makeGlove(gk, -1)]; a.glM.forEach(g => scene.add(g)); } }
   if(a.glM){ const q = new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), yawA || 0); const rip = a.rip || []; [a.lh, a.rh].forEach((p, i) => { const g = a.glM[i]; if(!p || rip[i]){ g.visible = false; return; } g.visible = true; g.position.copy(p); g.quaternion.copy(q); }); } }
-function v134Tick(dt, t){ fgInputTick(); fgOrbitTick(dt); fgFlyTick(dt); fgFxTick(dt); fgSlamTick(dt); myGlovesTick(); glovePunchTick(dt); if(FG.slam && !fighterOn()) fgSlamEnd(); const n = fighterOn() && !FG.slam ? FG.n : 0; if(n !== FG.sent){ FG.sent = n; try { sendLook(); } catch(e){} } }
+function v134Tick(dt, t){ { // flying a bundle mech (OVERLORD / FIGHTER)? use that bundle's arms too, so its beams/eyes/stones all match
+    const bk = MECH.on && MECH.fromMini && prof.mini ? BUNDLE_MINI[prof.mini.h] : null; if(bk && prof.armCos !== bk && (prof.armsOwned || []).includes(bk)){ prof.armCos = bk; saveProf(); try { refreshLooks(); sendLook(); } catch(e){} } }
+  fgInputTick(); fgOrbitTick(dt); fgFlyTick(dt); fgFxTick(dt); fgSlamTick(dt); myGlovesTick(); glovePunchTick(dt); if(FG.slam && !fighterOn()) fgSlamEnd(); const n = fighterOn() && !FG.slam ? FG.n : 0; if(n !== FG.sent){ FG.sent = n; try { sendLook(); } catch(e){} } }
 window.__v134 = { bossBody: () => bossBody(), fighterOn, fgFling, fgSlam, FG, fgTiles, gloveTiles, buyGlove, glInfo, GLOVES, GL_PRICE, makeGlove, v134Net, v134Look, glovePunchTick, get prof(){ return prof; } };
 
 // ---------- toxic waste traps ----------
