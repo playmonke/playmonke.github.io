@@ -3443,7 +3443,8 @@ function mmItems(){ const out = [];
   else if(mmTab === 'mechs'){ for(const it of mechMenuItems()) out.push(it); for(const it of partPickerTiles()) out.push(it); }
   else if(mmTab === 'players'){ for(const it of safetyTiles()) out.push(it); for(const it of playersTiles()) out.push(it); }
   else if(mmTab === 'stash'){ for(const it of stashTiles()) out.push(it); }
-  else if(mmTab === 'bundle'){ for(const it of olTiles()) out.push(it); for(const it of dragonTiles()) out.push(it); for(const it of bundleTiles()) out.push(it); }
+  else if(mmTab === 'gloves'){ for(const it of gloveTiles()) out.push(it); }
+  else if(mmTab === 'bundle'){ for(const it of fgTiles()) out.push(it); for(const it of olTiles()) out.push(it); for(const it of dragonTiles()) out.push(it); for(const it of bundleTiles()) out.push(it); }
   else if(mmTab === 'play'){ for(const it of playTiles()) out.push(it); }
   else if(mmTab === 'mod'){ for(const it of diffTiles()) out.push(it); out.push({ t: 'VR HEIGHT: +' + Math.round(prof.lift * 100) + ' cm', s: 'tap to change (feel taller - great when sitting)', bg: '#2a6fdb', go: () => { const o = [0, .1, .15, .25, .35]; prof.lift = o[(o.indexOf(prof.lift) + 1) % o.length] ?? .15; showMsg('VR height +' + Math.round(prof.lift * 100) + ' cm', 1.4); } }); if(!prof.modOwned) out.push({ t: 'NO MOD MENU', s: 'buy the MOD MENU in the shop', bg: '#5a1a1a', go: () => {} });
     else { out.push({ t: 'LONG ARMS', s: prof.longArms ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.longArms ? '#2e7d4f' : '#2a2f39', go: () => { prof.longArms = !prof.longArms; } }, { t: 'RAINBOW FUR', s: prof.rainbow ? 'ON - tap for off' : 'OFF - tap for on', bg: prof.rainbow ? '#b05cff' : '#2a2f39', go: () => { prof.rainbow = !prof.rainbow; refreshLooks(); } }); } }
@@ -3452,7 +3453,7 @@ function mmItems(){ const out = [];
   return out; }
 mbtn(-.12, .62, 1.12, .13, () => ['MONKE MENU', state.mode === 'desk' ? 'press X to close · aim + click (or E)' : 'press X again to close · tap a tab', '#7a2aa0', '#ffffff'], () => {});
 mbtn(.6, .62, .16, .13, () => ['CLOSE', '', '#5a1a1a', '#ffffff'], () => closeMM());
-[['play', 'PLAY'], ['me', 'ME'], ['lvl', 'LEVEL'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['plush', 'PLUSHIES'], ['players', 'PLAYERS'], ['stash', 'STASH'], ['mod', 'MOD']].forEach(([k, l], i) => mbtn(-.638 + i * .116, .47, .108, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
+[['play', 'PLAY'], ['me', 'ME'], ['lvl', 'LEVEL'], ['tp', 'TELEPORT'], ['mine', 'MINING'], ['mechs', 'MECHS'], ['wrist', 'WRIST'], ['bundle', 'BUNDLES'], ['gloves', 'GLOVES'], ['plush', 'PLUSHIES'], ['players', 'PLAYERS'], ['stash', 'STASH'], ['mod', 'MOD']].forEach(([k, l], i) => mbtn(-.642 + i * .107, .47, .1, .11, () => [l, mmTab === k ? 'SHOWING' : '', mmTab === k ? '#7a2aa0' : '#2a2f39', '#ffffff'], () => { mmTab = k; mmPage = 0; sfx.click(); }));
 for(let i = 0; i < 16; i++){ const c = i % 4, r = Math.floor(i / 4);
   mbtn(-.5 + c * .335, .32 - r * .15, .32, .13, () => { const it = mmItems()[mmPage * 16 + i]; if(!it) return ['', '', '#120c1e', '#120c1e']; return [it.t, it.s, it.bg, '#ffffff']; },
     () => { const it = mmItems()[mmPage * 16 + i]; if(!it || it.blank) return; it.go(); saveProf(); sfx.click(); }, () => { const it = mmItems()[mmPage * 16 + i]; return !!it && !it.blank; }); }
@@ -3841,7 +3842,8 @@ function mmBox(g, m, x, y, z, sx, sy, sz){ const o = new THREE.Mesh(G.box, m); o
 function mmSph(g, m, x, y, z, sx, sy, sz){ const o = new THREE.Mesh(G.sph, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; }
 function makeArmPart(id, side){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'), dk = toon(0x2a2e34);
   mmBox(g, m, 0, -.03, 0, .04, .07, .04); mmBox(g, dk, 0, -.08, 0, .03, .04, .03); const st = S.arm;
-  if(st === 'overlord'){ mmSph(g, m, 0, -.13, 0, .045, .04, .045); const r = new THREE.Mesh(new THREE.TorusGeometry(.034, .007, 6, 14), olGlowMat); r.rotation.x = Math.PI / 2; r.position.y = -.1; g.add(r); for(let k = 0; k < 3; k++){ const c = new THREE.Mesh(G.cone, m); c.scale.set(.011, .04, .011); c.position.set(-.022 + k * .022, -.175, .015); c.rotation.x = Math.PI * .9; g.add(c); } mmSph(g, olGlowMat, 0, -.13, .04, .016, .016, .008); }
+  if(st === 'fighter'){ const gm = toon(0xc62828, { emissive: 0x3a0000, emissiveIntensity: .3 }); mmSph(g, gm, 0, -.14, .008, .06, .055, .065); mmSph(g, gm, side * .05, -.125, .03, .02, .018, .03); const cf = new THREE.Mesh(G.cyl, toon(0xffffff)); cf.scale.set(.045, .03, .045); cf.position.y = -.09; g.add(cf); }
+  else if(st === 'overlord'){ mmSph(g, m, 0, -.13, 0, .045, .04, .045); const r = new THREE.Mesh(new THREE.TorusGeometry(.034, .007, 6, 14), olGlowMat); r.rotation.x = Math.PI / 2; r.position.y = -.1; g.add(r); for(let k = 0; k < 3; k++){ const c = new THREE.Mesh(G.cone, m); c.scale.set(.011, .04, .011); c.position.set(-.022 + k * .022, -.175, .015); c.rotation.x = Math.PI * .9; g.add(c); } mmSph(g, olGlowMat, 0, -.13, .04, .016, .016, .008); }
   else if(st === 'thunder'){ mmSph(g, m, 0, -.13, 0, .04, .036, .04); for(let k = 0; k < 3; k++){ const r = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 6, 12), basic(0xffe14a)); r.rotation.x = Math.PI / 2; r.position.y = -.07 - k * .025; g.add(r); } }
   else if(st === 'dragon'){ mmSph(g, m, 0, -.13, 0, .04, .035, .04); for(let k = 0; k < 3; k++){ const c = new THREE.Mesh(G.cone, toon(0xf2e6c8)); c.scale.set(.012, .045, .012); c.position.set(-.022 + k * .022, -.17, .02); c.rotation.x = Math.PI * .85; g.add(c); } mmSph(g, basic(0xff6a1a), 0, -.13, .035, .015, .015, .008); }
   else if(st === 'saw'){ mmBox(g, acc, 0, -.12, 0, .05, .05, .06); mmBox(g, toon(0xb8bec8), 0, -.2, 0, .012, .14, .035); for(let k = 0; k < 6; k++) mmBox(g, toon(0x2a2e34), 0, -.14 - k * .022, .02, .014, .008, .008); }
@@ -3859,7 +3861,7 @@ function makeArmPart(id, side){ const S = mser(id), g = new THREE.Group(), m = m
   else if(st === 'spike'){ for(const a of [-.4, 0, .4]){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.012, .05, .012); c.rotation.set(Math.PI, 0, a); c.position.set(a * .03, -.13, 0); g.add(c); } }
   else if(st === 'galaxy' || st === 'gem' || st === 'rainbow'){ const o = new THREE.Mesh(new THREE.OctahedronGeometry(.04, 0), st === 'galaxy' ? galaxyMat : st === 'gem' ? gemMat : rainbowMat); o.position.y = -.14; o.scale.y = 1.4; g.add(o); }
   return g; }
-function makeHeadPart(id){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'), eye = basic(S.excl === 'overlord' ? 0x3dff6a : S.excl === 'crawler' ? 0x55525c : S.excl === 'thunder' ? 0xfff07a : S.excl === 'dragon' ? 0xff8a1a : S.excl === 'kong' ? 0xffd23f : S.excl === 'sapph' ? 0xffb020 : S.excl === 'volt' ? 0x5dfcff : S.rar === 'MYTHIC' ? 0xff2a5a : 0x5dfcff); const hs = S.head;
+function makeHeadPart(id){ const S = mser(id), g = new THREE.Group(), m = mmat(S.col, S.rar), acc = mmat(S.acc, S.rar === 'RAINBOW' ? 'RAINBOW' : 'X'), eye = basic(S.excl === 'fighter' ? 0xffd23f : S.excl === 'overlord' ? 0x3dff6a : S.excl === 'crawler' ? 0x55525c : S.excl === 'thunder' ? 0xfff07a : S.excl === 'dragon' ? 0xff8a1a : S.excl === 'kong' ? 0xffd23f : S.excl === 'sapph' ? 0xffb020 : S.excl === 'volt' ? 0x5dfcff : S.rar === 'MYTHIC' ? 0xff2a5a : 0x5dfcff); const hs = S.head;
   if(hs % 3 === 0) mmBox(g, m, 0, .04, 0, .11, .08, .1); else if(hs % 3 === 1) mmSph(g, m, 0, .045, 0, .065, .055, .06); else { const c = new THREE.Mesh(G.cyl, m); c.scale.set(.055, .08, .055); c.position.y = .04; g.add(c); }
   if(hs < 4) mmBox(g, eye, 0, .05, .052, .08, .018, .01); else { mmSph(g, eye, -.025, .05, .055, .014, .014, .01); mmSph(g, eye, .025, .05, .055, .014, .014, .01); }
   if(hs === 5 || hs === 9){ const a = new THREE.Mesh(G.cyl6, acc); a.scale.set(.006, .05, .006); a.position.set(.03, .1, 0); g.add(a); mmSph(g, basic(0xff2a2a), .03, .125, 0, .01, .01, .01); }
@@ -3867,6 +3869,7 @@ function makeHeadPart(id){ const S = mser(id), g = new THREE.Group(), m = mmat(S
   if(hs === 9){ mmBox(g, beamGlowMat, 0, .05, .056, .09, .012, .008); const bolt = mmBox(g, beamGlowMat, 0, .09, .05, .012, .04, .006); bolt.rotation.z = .5; }
   if(hs === 8) mmBox(g, acc, 0, .09, 0, .12, .012, .11);
   if(S.excl === 'crawler'){ mmSph(g, basic(0x1a0a0a), 0, .02, .06, .045, .02, .01); }
+  if(S.excl === 'fighter'){ mmBox(g, toon(0xffffff), 0, .075, 0, .118, .02, .108); mmBox(g, toon(0xffd23f), 0, .075, -.056, .03, .02, .01); for(let k = 0; k < 7; k++) mmSph(g, basic([0xff3b3b, 0xff8a1a, 0xffe14a, 0x3dff6a, 0x2f9bff, 0x5a4bff, 0xc04bff][k]), -.045 + k * .015, .1, .03, .007, .007, .007); }
   if(S.excl === 'overlord'){ mmBox(g, acc, 0, .088, 0, .118, .014, .108); for(let k = 0; k < 5; k++){ const c = new THREE.Mesh(G.cone, k === 2 ? olGlowMat : acc); const a = (k - 2) * .4; c.scale.set(.012, k === 2 ? .06 : .045, .012); c.position.set(Math.sin(a) * .05, .115 + (k === 2 ? .01 : 0), Math.cos(a) * .045 - .01); c.rotation.z = -a * .5; g.add(c); } for(const s of [-1, 1]){ const f = new THREE.Mesh(G.cone, m); f.scale.set(.012, .05, .012); f.position.set(s * .062, .06, -.01); f.rotation.z = -s * .9; g.add(f); } mmBox(g, olGlowMat, 0, .03, .052, .06, .006, .006); }
   if(S.excl === 'thunder'){ mmBox(g, basic(0xffe14a), 0, .045, .058, .1, .018, .008); const b1 = new THREE.Mesh(G.box, basic(0xffe14a)); b1.scale.set(.014, .07, .01); b1.position.set(.01, .11, .02); b1.rotation.z = .5; g.add(b1); const b2 = b1.clone(); b2.position.set(-.008, .15, .02); b2.rotation.z = -.4; g.add(b2); for(const s of [-1, 1]){ const f = new THREE.Mesh(G.box, acc); f.scale.set(.012, .05, .04); f.position.set(s * .062, .07, -.01); f.rotation.z = s * .35; g.add(f); } }
   if(S.excl === 'dragon'){ mmBox(g, m, 0, .03, .07, .07, .04, .06); mmSph(g, toon(0x0a1a0a), -.018, .045, .1, .006, .006, .004); mmSph(g, toon(0x0a1a0a), .018, .045, .1, .006, .006, .004); for(let k = 0; k < 4; k++){ const c = new THREE.Mesh(G.cone, toon(0xf2e6c8)); c.scale.set(.006, .016, .006); c.position.set(-.024 + k * .016, .008, .1); c.rotation.x = Math.PI; g.add(c); } for(const s of [-1, 1]){ const h = new THREE.Mesh(G.cone, acc); h.scale.set(.014, .07, .014); h.position.set(s * .04, .11, -.03); h.rotation.set(-.6, 0, s * -.3); g.add(h); } for(let k = 0; k < 3; k++){ const c = new THREE.Mesh(G.cone, acc); c.scale.set(.01, .03, .01); c.position.set(0, .1, .02 - k * .035); g.add(c); } }
@@ -3983,17 +3986,19 @@ MCAT.push({ id: 510, name: 'EMERALD DRAGON', rar: 'EXCLUSIVE', col: 0x1f7a3a, ac
 MCAT.push({ id: 511, name: 'SAW BOT', rar: 'EXCLUSIVE', col: 0x3a3f2a, acc: 0xff7a1a, head: 3, top: 2, leg: 2, arm: 'saw', excl: 'saw' });
 MCAT.push({ id: 512, name: 'THUNDERBOLT', rar: 'EXCLUSIVE', col: 0x3a4250, acc: 0xffe14a, head: 2, top: 4, leg: 0, arm: 'thunder', excl: 'thunder' });
 MCAT.push({ id: 513, name: 'CRAWLER BOT', rar: 'EXCLUSIVE', col: 0x4a4650, acc: 0x8a8490, head: 4, top: 0, leg: 1, arm: 'kong', excl: 'crawler' });
+MCAT.push({ id: 515, name: 'FIGHTER', rar: 'EXCLUSIVE', col: 0xc62828, acc: 0xffd23f, head: 0, top: 4, leg: 0, arm: 'fighter', excl: 'fighter' });
 MCAT.push({ id: 514, name: 'OVERLORD', rar: 'EXCLUSIVE', col: 0x262a33, acc: 0x3dff6a, head: 6, top: 4, leg: 0, arm: 'overlord', excl: 'overlord' });
 SPECIAL_B.sapph = { name: 'SAPPHIRE SOVEREIGN', mini: 508, arms: 'sapph', hat: null, color: '#1f4fd0', eyes: true };
 SPECIAL_B.dragon = { name: 'EMERALD DRAGON', mini: 510, arms: 'dragon', hat: null, color: '#1f7a3a', fire: true, price: 2999 };
 SPECIAL_B.thunder = { name: 'THUNDERBOLT', mini: 512, arms: 'thunder', hat: null, color: '#3a4250', thunder: true, price: 4999 };
+SPECIAL_B.fighter = { name: 'FIGHTER', mini: 515, arms: 'fighter', hat: null, color: '#c62828', fighter: true, price: 999 };
 SPECIAL_B.overlord = { name: 'OVERLORD', mini: 514, arms: 'overlord', hat: 'overlord', color: '#1d3a24', eyes: true, overlord: true, price: 4999 };
 const bPrice = k => (SPECIAL_B[k] && SPECIAL_B[k].price) || 999; const bPriceTxt = k => priceTxt(bPrice(k));
 MON.chainsaw = { name: 'Chainsaw Monster', price: 0, make: (tx, sh = true) => makeChainsawMon(tx, sh), hand: 0x3a3f2a, ability: 'chainsaw rage' }; BUNDLE_MONS.push('chainsaw');
 const MON_MINI = { biter: 502, smasher: 503, banana: 504, mimic: 505, kebab: 506, pickaxe: 507, chainsaw: 511, crawler: 513 };
 if(!prof.armsOwned) prof.armsOwned = [];
 function giveSpecial(k, from){ const B = SPECIAL_B[k]; if(!B) return false; const first = !prof.bundles.includes(k); if(first) prof.bundles.push(k); if(!prof.armsOwned.includes(B.arms)) prof.armsOwned.push(B.arms); prof.armCos = B.arms; if(B.hat) prof.bh = B.hat; addBananas(2500); saveProf(); hudKey = ''; refreshLooks(); try { sendLook(); } catch(e){}
-  giveMech(B.mini, 'BUNDLE MECH!'); if(k === 'dragon'){ dragonExtras(); return true; } if(k === 'thunder'){ thunderExtras(); return true; } if(k === 'overlord'){ overlordExtras(); return true; } sfx.win(); showMsg('You got the ' + B.name + ' BUNDLE' + (from ? ' from the owner' : '') + '! ' + B.name + ' mini mech + ' + B.name + ' arms that shoot BEAMS' + (B.eyes ? ' + LASER EYES (hold B while you are a mech!)' : '') + (B.hat ? ' + the ' + B.name + ' HELMET' : '') + ' + 2,500 bananas!', 5); return true; }
+  giveMech(B.mini, 'BUNDLE MECH!'); if(k === 'dragon'){ dragonExtras(); return true; } if(k === 'thunder'){ thunderExtras(); return true; } if(k === 'overlord'){ overlordExtras(); return true; } if(k === 'fighter'){ fighterExtras(); return true; } sfx.win(); showMsg('You got the ' + B.name + ' BUNDLE' + (from ? ' from the owner' : '') + '! ' + B.name + ' mini mech + ' + B.name + ' arms that shoot BEAMS' + (B.eyes ? ' + LASER EYES (hold B while you are a mech!)' : '') + (B.hat ? ' + the ' + B.name + ' HELMET' : '') + ' + 2,500 bananas!', 5); return true; }
 function v120Grant(what, n, from){ if(what === 'credit') return true; return false; }
 // ---------- MONKE CREDIT: spend it on bundles + banana packs (tap twice to buy) ----------
 const money = c => '$' + (c / 100).toFixed(2); let buyConfirm = { k: null, t: 0 };
@@ -4003,14 +4008,15 @@ function creditBuy(key, cents, label, give){ const cost = gemPrice(cents); if(ge
 const BAN_X = [[3000, 300], [15000, 1700], [30000, 3500], [80000, 10000]];
 function buyPack(i){ const P = BAN_X[i]; if(gems < P[0]){ sfx.nope(); showMsg(fmt(P[1]) + ' bananas costs ' + fmt(P[0]) + ' gems. You have ' + fmt(gems) + '.', 2.6); return; } if(buyConfirm.k !== 'pack' + i || performance.now() > buyConfirm.t){ buyConfirm = { k: 'pack' + i, t: performance.now() + 3500 }; sfx.click(); showMsg('Trade ' + fmt(P[0]) + ' gems for ' + fmt(P[1]) + ' bananas? Tap again!', 3); return; } buyConfirm = { k: null, t: 0 }; addGems(-P[0]); addBananas(P[1]); sfx.sell(); showMsg('+' + fmt(P[1]) + ' bananas!', 2.4); }
 function bundleTiles(){ const out = [{ t: 'BUNDLES · BUY WITH GEMS', s: 'you have ' + fmt(gems) + ' gems · tap a bundle twice to buy', bg: '#a24bff', go: () => {} }];
-  for(const [k, B] of Object.entries(SPECIAL_B)){ const own = prof.bundles.includes(k); out.push({ t: B.name + ' BUNDLE', s: own ? 'OWNED' : 'mini mech + BEAM arms' + (B.eyes ? ' + LASER EYES' : '') + (B.fire ? ' + FIRE BREATH + plush + fire gauntlet + dragon scales' : '') + (B.thunder ? ' + HAMMER + STORM AXE + plush + badge + 10,000 bananas' : '') + (B.overlord ? ' + SNAP + DECOY + CHEST BEAM + plush + ore + 5,000 bananas' : '') + (B.hat ? ' + helmet' : '') + ' · ' + bPriceTxt(k), bg: own ? '#2e7d4f' : B.color, go: () => { if(!own) creditBuy('b:' + k, bPrice(k), 'the ' + B.name + ' BUNDLE', () => giveSpecial(k)); } }); }
+  for(const [k, B] of Object.entries(SPECIAL_B)){ const own = prof.bundles.includes(k); out.push({ t: B.name + ' BUNDLE', s: own ? 'OWNED' : B.fighter ? 'boxing mech + 7 RAINBOW STONES + RAINBOW SLAM + gloves + plush + ore + 2,500 bananas · ' + bPriceTxt(k) : 'mini mech + BEAM arms' + (B.eyes ? ' + LASER EYES' : '') + (B.fire ? ' + FIRE BREATH + plush + fire gauntlet + dragon scales' : '') + (B.thunder ? ' + HAMMER + STORM AXE + plush + badge + 10,000 bananas' : '') + (B.overlord ? ' + SNAP + DECOY + CHEST BEAM + plush + ore + 5,000 bananas' : '') + (B.hat ? ' + helmet' : '') + ' · ' + bPriceTxt(k), bg: own ? '#2e7d4f' : B.color, go: () => { if(!own) creditBuy('b:' + k, bPrice(k), 'the ' + B.name + ' BUNDLE', () => giveSpecial(k)); } }); }
   for(const k of ['crawler', 'chainsaw', 'biter', 'smasher', 'banana', 'mimic', 'kebab', 'pickaxe']){ const own = (prof.bundles || []).includes(k); out.push({ t: MON[k].name.toUpperCase(), s: own ? 'BUNDLE OWNED' : 'monster + mini mech + ' + bundleHatName(k) + ' · ' + priceTxt(999), bg: own ? '#2e7d4f' : MON_BG[k] || '#2a2f39', go: () => { if(!own) creditBuy('b:' + k, 999, 'the ' + MON[k].name.toUpperCase() + ' BUNDLE', () => giveBundle(k)); } }); }
   if(prof.armsOwned.length){ out.push({ t: 'MECH ARMS: ' + (prof.armCos ? prof.armCos.toUpperCase() : 'OFF'), s: 'tap to change your arms cosmetic', bg: '#2a6fdb', go: () => { const o = [null].concat(prof.armsOwned); prof.armCos = o[(o.indexOf(prof.armCos || null) + 1) % o.length]; refreshLooks(); try { sendLook(); } catch(e){} } }); }
   return out; }
 // ---------- mech hands: your mini mech's arms (or your bundle arms) ----------
 function makeMechHand(side, tier){ const g = new THREE.Group(); const base = makeClaw(tier); base.scale.setScalar(.7); g.add(base);
   if(prof.armCos === 'volt' || prof.armCos === 'rainbow' || prof.armCos === 'sapph' || prof.armCos === 'dragon' || prof.armCos === 'overlord'){ const m = prof.armCos === 'volt' ? new THREE.MeshPhongMaterial({ color: 0x15181e, shininess: 90 }) : prof.armCos === 'dragon' ? dragonArmMat() : prof.armCos === 'overlord' ? olArmMat() : prof.armCos === 'sapph' ? new THREE.MeshPhongMaterial({ color: 0x1f4fd0, shininess: 100, specular: 0xffc83a }) : rainbowMat; const can = new THREE.Mesh(G.cyl, m); can.scale.set(.05, .14, .05); can.rotation.x = Math.PI / 2; can.position.z = -.06; g.add(can); if(prof.armCos === 'sapph'){ const ring = new THREE.Mesh(new THREE.TorusGeometry(.055, .014, 6, 16), toon(0xffc83a, { emissive: 0x6a4a00 })); ring.position.z = -.1; g.add(ring); } if(prof.armCos === 'dragon') for(let k = 0; k < 3; k++){ const c = new THREE.Mesh(G.cone, toon(0xf2e6c8)); c.scale.set(.025, .09, .025); c.position.set(-.04 + k * .04, 0, -.16); c.rotation.x = -Math.PI / 2; g.add(c); } const tip = new THREE.Mesh(G.sph, prof.armCos === 'volt' ? beamGlowMat : prof.armCos === 'sapph' ? sapphGlowMat : prof.armCos === 'dragon' ? basic(0xff6a1a) : rainbowMat); tip.scale.setScalar(.045); tip.position.z = -.14; g.add(tip); return g; }
-  if(prof.mini){ const a = makeArmPart(prof.mini[side], side === 'l' ? -1 : 1); a.scale.setScalar(1.3); a.rotation.x = -Math.PI / 2; a.position.z = -.04; g.add(a); } return g; }
+  if(prof.mini){ const a = makeArmPart(prof.mini[side], side === 'l' ? -1 : 1); a.scale.setScalar(1.3); a.rotation.x = -Math.PI / 2; a.position.z = -.04; g.add(a); }
+  if(prof.armCos === 'fighter' && !(prof.mini && prof.mini[side] === 515)){ const a = makeArmPart(515, side === 'l' ? -1 : 1); a.scale.setScalar(1.3); a.rotation.x = -Math.PI / 2; a.position.z = -.04; g.add(a); } return g; }
 // ---------- BEAMS: pilot your mech with VOLTSTRIKE or RAINBOW arms, pull the trigger (computer: F) ----------
 const beams = []; const beamTrig = [false, false];
 function fireBeam19(from, dir){ const col = prof.armCos === 'rainbow' ? new THREE.Color().setHSL(Math.random(), .9, .6) : prof.armCos === 'sapph' ? new THREE.Color(0xffc83a) : prof.armCos === 'dragon' ? new THREE.Color().setHSL(.02 + Math.random() * .08, 1, .55) : prof.armCos === 'overlord' ? new THREE.Color(0x3dff6a) : new THREE.Color(0x5dfcff); const len = 40; const m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, len, 8, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -4030,8 +4036,8 @@ function myArmsTick(){ const on = state.mode === 'vr' && !MECH.on; const hd = ge
     if(!on || si < 0 || !h.grip.visible && st === 0 || st === 1){ arm.visible = false; return; }
     const sh = hd.clone().add(new V3(si ? .19 : -.19, -.3 - (state.mode === 'vr' ? prof.lift : 0), .06).multiplyScalar(s).applyQuaternion(yq)); const hp = h.grip.localToWorld(new V3(0, 0, .05)); const len = sh.distanceTo(hp); if(len < .05 || len > 1.4 * s){ arm.visible = false; return; }
     arm.visible = true; arm.position.copy(sh).add(hp).multiplyScalar(.5); arm.scale.set(s, len, s); arm.quaternion.setFromUnitVectors(new V3(0, 1, 0), hp.clone().sub(sh).normalize());
-    arm.material = st === 2 ? boneM : st === 3 ? fleshM : st === 4 ? robotM : cos === 'rainbow' ? rainbowMat : cos === 'volt' ? voltArmMat : cos === 'sapph' ? sapphArmMat : cos === 'dragon' ? dragonArmMat() : cos === 'thunder' ? thunderArmMat() : cos === 'overlord' ? olArmMat() : myArmMat; arm.userData.stripe.visible = (cos === 'volt' || cos === 'sapph' || cos === 'overlord') && st === 0; arm.userData.stripe.material = cos === 'sapph' ? sapphGlowMat : cos === 'overlord' ? olGlowMat : beamGlowMat; }); }
-function v120ArmCos(a, L, i, arm){ if(!L || !L.ac || (L.rs && L.rs[i])) return; arm.material = L.ac === 'rainbow' ? rainbowMat : L.ac === 'sapph' ? sapphArmMat : L.ac === 'dragon' ? dragonArmMat() : L.ac === 'thunder' ? thunderArmMat() : L.ac === 'overlord' ? olArmMat() : voltArmMat; a.hs[i].material = L.ac === 'rainbow' ? rainbowMat : robotM; }
+    arm.material = st === 2 ? boneM : st === 3 ? fleshM : st === 4 ? robotM : cos === 'rainbow' ? rainbowMat : cos === 'volt' ? voltArmMat : cos === 'sapph' ? sapphArmMat : cos === 'dragon' ? dragonArmMat() : cos === 'thunder' ? thunderArmMat() : cos === 'overlord' ? olArmMat() : cos === 'fighter' ? fighterArmMat() : myArmMat; arm.userData.stripe.visible = (cos === 'volt' || cos === 'sapph' || cos === 'overlord') && st === 0; arm.userData.stripe.material = cos === 'sapph' ? sapphGlowMat : cos === 'overlord' ? olGlowMat : beamGlowMat; }); }
+function v120ArmCos(a, L, i, arm){ if(!L || !L.ac || (L.rs && L.rs[i])) return; arm.material = L.ac === 'rainbow' ? rainbowMat : L.ac === 'sapph' ? sapphArmMat : L.ac === 'dragon' ? dragonArmMat() : L.ac === 'thunder' ? thunderArmMat() : L.ac === 'overlord' ? olArmMat() : L.ac === 'fighter' ? fighterArmMat() : voltArmMat; a.hs[i].material = L.ac === 'rainbow' ? rainbowMat : robotM; }
 // ---------- per frame ----------
 function v120Tick(dt, t){ if(MECH.on) rebuildMechLook(); beamTick(dt); myArmsTick(); try { v121Tick(dt); } catch(e){ console.warn(e); } try { v122Tick(dt, t); } catch(e){ console.warn(e); } try { v123Tick(dt, t); } catch(e){ console.warn(e); } try { v124Tick(dt, t); } catch(e){ console.warn(e); } }
 function v120StickWalk(){ try { return MECH.on && prof.mechStick !== false; } catch(e){ return false; } }
@@ -4175,7 +4181,7 @@ place(sign('MONSTER ROOM', 4, .9, '#3a1418', '#ff6a6a', 110, 'every monster + it
     for(let b = 0; b < 10; b++){ g.fillStyle = b < d ? (b >= 7 ? '#ff3b3b' : b >= 4 ? '#ffb020' : '#5dff9a') : '#33363e'; g.fillRect(56 + b * 41, 122, 34, 40); } g.fillStyle = '#c8ccd4'; g.font = '700 22px system-ui'; g.fillText('speed x' + dangerSpeed(k).toFixed(2) + (LEVEL_MON[k] !== undefined ? ' · unlock at LEVEL ' + LEVEL_MON[k] : ''), 256, 188);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.8, .7), new THREE.MeshBasicMaterial({ map: t })); pl.position.set(x, 3.0, z + .2); pl.rotation.y = 0; scene.add(pl); }); }
 // the bundle room: every bundle on display with a BUY button
-{ const list = [['overlord', 'OVERLORD', 'mech + GREEN BEAMS + SNAP + DECOY + CHEST BEAM + crown + plush + 5,000 bananas'], ['volt', 'VOLTSTRIKE', 'mini mech + BEAM arms + helmet + 2,500 bananas'], ['rbmech', 'RAINBOW MECH', 'mini mech + RAINBOW BEAM arms + 2,500 bananas'], ['biter', 'BITER', 'monster + mini mech + Fang Crown'], ['smasher', 'SMASHER', 'monster + mini mech + Hammer Hat'], ['banana', 'BANANA MONSTER', 'monster + mini mech + Banana Halo'], ['mimic', 'MIMIC', 'monster + mini mech + Mimic Eye Hat'], ['kebab', 'KEBAB MONSTER', 'monster + mini mech + Kebab Chef Hat'], ['pickaxe', 'PICKAXE MONSTER', 'monster + mini mech + Miner Helmet'], ['sapph', 'SAPPHIRE SOVEREIGN', 'mini mech + GOLD BEAM arms + LASER EYES + 2,500 bananas'], ['dragon', 'EMERALD DRAGON', 'FIRE arms + FIRE BREATH + plush + gauntlet + scales + 5,000 bananas'], ['chainsaw', 'CHAINSAW MONSTER', 'monster + mini mech + Saw Blade Hat'], ['thunder', 'THUNDERBOLT', 'HAMMER + STORM AXE + plush + badge + 10,000 bananas'], ['crawler', 'THE CRAWLER', 'monster + mech + plushie + 1,000 bananas']];
+{ const list = [['overlord', 'OVERLORD', 'mech + GREEN BEAMS + SNAP + DECOY + CHEST BEAM + crown + plush + 5,000 bananas'], ['volt', 'VOLTSTRIKE', 'mini mech + BEAM arms + helmet + 2,500 bananas'], ['rbmech', 'RAINBOW MECH', 'mini mech + RAINBOW BEAM arms + 2,500 bananas'], ['biter', 'BITER', 'monster + mini mech + Fang Crown'], ['smasher', 'SMASHER', 'monster + mini mech + Hammer Hat'], ['banana', 'BANANA MONSTER', 'monster + mini mech + Banana Halo'], ['mimic', 'MIMIC', 'monster + mini mech + Mimic Eye Hat'], ['kebab', 'KEBAB MONSTER', 'monster + mini mech + Kebab Chef Hat'], ['pickaxe', 'PICKAXE MONSTER', 'monster + mini mech + Miner Helmet'], ['sapph', 'SAPPHIRE SOVEREIGN', 'mini mech + GOLD BEAM arms + LASER EYES + 2,500 bananas'], ['dragon', 'EMERALD DRAGON', 'FIRE arms + FIRE BREATH + plush + gauntlet + scales + 5,000 bananas'], ['chainsaw', 'CHAINSAW MONSTER', 'monster + mini mech + Saw Blade Hat'], ['thunder', 'THUNDERBOLT', 'HAMMER + STORM AXE + plush + badge + 10,000 bananas'], ['crawler', 'THE CRAWLER', 'monster + mech + plushie + 1,000 bananas'], ['fighter', 'FIGHTER', 'boxing mech + 7 RAINBOW STONES + RAINBOW SLAM + gloves + plush + 2,500 bananas']];
   list.forEach(([k, nm, what], i) => { const col = i % 5, row = Math.floor(i / 5); const x = 353 + col * 6, z = -32 - row * 9;
     const ped = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, .5, 20), toon(0x2a1a4a)); ped.position.set(x, .25, z); scene.add(ped); addBox(x - 1, 0, z - 1, x + 1, .5, z + 1, null);
     const show = new THREE.Group(); show.position.set(x, .5, z); scene.add(show); if(SPECIAL_B[k]){ const mm = makeMini2(miniOf(SPECIAL_B[k].mini)); mm.scale.setScalar(5); show.add(mm); } else { try { const mon = MON[k].make(false, false); mon.scale.setScalar(.8); mon.position.x = -.45; show.add(mon); } catch(e){} const mm = makeMini2(miniOf(MON_MINI[k])); mm.scale.setScalar(3); mm.position.x = .6; show.add(mm); }
@@ -4328,8 +4334,8 @@ function transformTick(dt, t){ // VR: hold your mini (grip) + top trigger on THA
   if(T > 3.6){ TF.on = false; TF.flash.visible = false; TF.fx.forEach(m => { scene.remove(m); if(m.geometry) m.geometry.dispose(); }); TF.fx = []; } }
 addEventListener('keydown', e => { if(e.code !== 'KeyU' || e.repeat || state.mode !== 'desk' || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return; if(MECH.on && MECH.fromMini) exitMech(); else startTransform(null); });
 // ---------- PLUSHIES: a floppy plush of ANY pet (or a monke, or a mech) that follows you, copies you, and you can throw ----------
-const PLUSH_MECH = { 'mech:overlord': 514, 'mech:thunder': 512, 'mech:volt': 500, 'mech:sapph': 508, 'mech:rbmech': 501, 'mech:dragon': 510, 'mech:kong': 509, 'mech:saw': 511 };
-let PLUSH_IDS = null; function plushIds(){ if(PLUSH_IDS) return PLUSH_IDS; const L = ['monke', 'mech:overlord', 'mon:crawler', 'mech:thunder', 'mech:dragon', 'mech:volt', 'mech:sapph', 'mech:rbmech', 'mech:saw', 'c:PINK', 'c:BLUE', 'epic', 'gold', 'rainbow', 'dream', 'claude', 'chest'];
+const PLUSH_MECH = { 'mech:fighter': 515, 'mech:overlord': 514, 'mech:thunder': 512, 'mech:volt': 500, 'mech:sapph': 508, 'mech:rbmech': 501, 'mech:dragon': 510, 'mech:kong': 509, 'mech:saw': 511 };
+let PLUSH_IDS = null; function plushIds(){ if(PLUSH_IDS) return PLUSH_IDS; const L = ['monke', 'mech:fighter', 'mech:overlord', 'mon:crawler', 'mech:thunder', 'mech:dragon', 'mech:volt', 'mech:sapph', 'mech:rbmech', 'mech:saw', 'c:PINK', 'c:BLUE', 'epic', 'gold', 'rainbow', 'dream', 'claude', 'chest'];
   try { Object.keys(GEN_PETS).forEach(k => L.push(k)); } catch(e){} try { Object.keys(TAG_PETS).forEach(k => L.push('tg:' + k)); } catch(e){} try { Object.keys(BR_PETS).forEach(k => L.push('br:' + k)); } catch(e){} try { MON_PET_KEYS.forEach(k => L.push('mn:' + k)); } catch(e){}
   PLUSH_IDS = L; return L; }
 function plushName(id){ if(id === 'monke') return 'MONKE'; if(id.startsWith('mon:') && MON[id.slice(4)]) return MON[id.slice(4)].name.toUpperCase(); if(PLUSH_MECH[id] != null) return mser(PLUSH_MECH[id]).name; try { return petName(id).replace(/ pet$/i, '').toUpperCase(); } catch(e){ return 'PLUSH'; } }
@@ -4687,7 +4693,7 @@ function bossTpTiles(){ const out = []; if(BOSS.cur && !BOSS.cur.dying) out.push
   if(prof.owner){ out.push({ t: 'ADMIN: SPAWN PICKAXE BOSS', s: 'for everyone in the room', bg: '#6a2a00', go: () => ownerSpawnBoss('pick') }); out.push({ t: 'ADMIN: SPAWN MECH BOSS', s: 'for everyone in the room', bg: '#6a0010', go: () => ownerSpawnBoss('mech') }); } return out; }
 // ---------- hold BOTH triggers for 2 seconds = change back from ANY mech ----------
 const UNT = { t: 0 };
-function untransformTick(dt){ if(state.mode !== 'vr' || !MECH.on || TF.on){ UNT.t = 0; return; } const both = hands.filter(h => h.side && h.gamepad && h.gamepad.buttons[0] && h.gamepad.buttons[0].pressed).length === 2;
+function untransformTick(dt){ if(state.mode !== 'vr' || !MECH.on || TF.on || (window.__v134 && window.__v134.FG.slam)){ UNT.t = 0; return; } const both = hands.filter(h => h.side && h.gamepad && h.gamepad.buttons[0] && h.gamepad.buttons[0].pressed).length === 2;
   if(!both){ if(UNT.t > .4) showMsg('', .1); UNT.t = 0; return; } UNT.t += dt; if(UNT.t > .4 && Math.floor(UNT.t * 4) !== Math.floor((UNT.t - dt) * 4)){ showMsg('Keep holding both triggers to CHANGE BACK... ' + Math.max(0, Math.ceil(2 - UNT.t)), .5); hands.forEach(h => buzz(h, Math.min(1, UNT.t / 2), 60)); tone(300 + UNT.t * 300, .08, 'sine', .08); }
   if(UNT.t >= 2){ UNT.t = 0; const p = getHead().clone(); exitMech(); for(let i = 0; i < 6; i++) chipBurst(p.clone().add(new V3((Math.random() - .5) * 3, -Math.random() * 3, (Math.random() - .5) * 3)), 4); noise(.5, 2400, 200, .2); tone(700, .3, 'triangle', .15, 200); showMsg('You changed back into a monkey!', 1.6); } }
 function v126Tick(dt, t){ bossTick(dt); untransformTick(dt); backPad.cool = Math.max(0, backPad.cool - dt); const hd = getHead(); if(backPad.cool <= 0 && Math.hypot(hd.x - backPad.p.x, hd.z - backPad.p.z) < .7 && hd.y < 3){ backPad.cool = 3; tpTo(spawnPos()); sfx.transform(); } if(BOSS.outT > 0) BOSS.outT -= dt; }
@@ -5100,10 +5106,10 @@ function olInputTick(dt){ if(!overlordOn() || state.mode !== 'vr') { OL.aWas = f
   if(R && L && OL.ult <= 0){ const tr = h => !!(h.gamepad && h.gamepad.buttons[0] && h.gamepad.buttons[0].pressed); if(tr(R) && tr(L)){ const d = R.grip.getWorldPosition(new V3()).distanceTo(L.grip.getWorldPosition(new V3())); if(d < .35 * rig.scale.x) olUlt(); } } }
 addEventListener('keydown', e => { if(e.repeat || state.mode !== 'desk' || !overlordOn() || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return; if(e.code === 'KeyZ') olSnap(); else if(e.code === 'KeyC') olDecoy(); else if(e.code === 'KeyP') olUlt(); });
 // ---------- network ----------
-function v132Net(m){ if(m.k === 'olsnap'){ if(NET.blocked.has(m.by)) return true; if(MECH.on){ if(OL.decoy){ olDecoyHit(); return true; } MECH.hp = Math.max(1, Math.ceil(MECH.hp / 2)); state.flashT = .4; sfx.ouch(); hands.forEach(h => buzz(h, 1, 250)); greenBoom(getHead().clone().add(new V3(0, -1, 0)), true); showMsg(nameOf(m.by) + ' SNAPPED! Your mech lost HALF its health!', 2.6); try { sendLook(); } catch(e){} } return true; }
+function v132Net(m){ if(v134Net(m)) return true; if(m.k === 'olsnap'){ if(NET.blocked.has(m.by)) return true; if(MECH.on){ if(OL.decoy){ olDecoyHit(); return true; } MECH.hp = Math.max(1, Math.ceil(MECH.hp / 2)); state.flashT = .4; sfx.ouch(); hands.forEach(h => buzz(h, 1, 250)); greenBoom(getHead().clone().add(new V3(0, -1, 0)), true); showMsg(nameOf(m.by) + ' SNAPPED! Your mech lost HALF its health!', 2.6); try { sendLook(); } catch(e){} } return true; }
   if(m.k === 'olfx'){ const p = Array.isArray(m.p) ? new V3().fromArray(m.p.map(Number)) : null; if(p && isFinite(p.x) && p.distanceTo(getHead()) < 150){ noise(.12, 9000, 3000, .3); tone(2400, .08, 'square', .14, 1800); greenBoom(p, false); } return true; } return false; }
-function v132Look(){ return { ou: OL.ult > 0 ? 1 : 0, tro: OL.trophyShow > 0 ? OL.tSent : '' }; }
-function v132Avatar(a, L, yawA, vis){ const on = !!(L && L.ou && L.mech) && vis; if(on && !a.olB){ a.olB = ultBeam.clone(); a.olB.material = ultBeam.material; scene.add(a.olB); } if(a.olB){ if(!on) a.olB.visible = false; else { const dir = new V3(-Math.sin(yawA), 0, -Math.cos(yawA)); drawChestBeam(a.olB, chestBeamFrom(a.head, dir, 4.6), dir, 60, performance.now() / 1000); } }
+function v132Look(){ return { ...v134Look(), ou: OL.ult > 0 ? 1 : 0, tro: OL.trophyShow > 0 ? OL.tSent : '' }; }
+function v132Avatar(a, L, yawA, vis){ try { v134Avatar(a, L, yawA, vis); } catch(e){} const on = !!(L && L.ou && L.mech) && vis; if(on && !a.olB){ a.olB = ultBeam.clone(); a.olB.material = ultBeam.material; scene.add(a.olB); } if(a.olB){ if(!on) a.olB.visible = false; else { const dir = new V3(-Math.sin(yawA), 0, -Math.cos(yawA)); drawChestBeam(a.olB, chestBeamFrom(a.head, dir, 4.6), dir, 60, performance.now() / 1000); } }
   const tro = L && L.tro && vis ? String(L.tro) : ''; if(tro !== (a.troK || '')){ if(a.troM) scene.remove(a.troM); a.troM = null; a.troK = tro; if(tro && trophyInfo(tro)){ a.troM = trophyMesh(tro); a.troM.scale.setScalar(2.2); scene.add(a.troM); } } if(a.troM){ a.troM.position.copy(a.head).add(new V3(0, .7 * (L.mech ? 4 : 1), 0)); a.troM.rotation.y += .03; } }
 // ---------- TROPHY ORES: every bundle you own puts its own ore in your stash ----------
 function trophyInfo(k){ if(k === 'overlord') return ['OVERLORD ORE', OL_GREEN, 0x0a2a10]; const B = SPECIAL_B[k]; if(B){ const S = mser(B.mini); return [B.name + ' ORE', S.acc, S.col]; } if(MON[k]) return [MON[k].name.toUpperCase() + ' ORE', new THREE.Color(MON_BG[k] || '#ffd23f').getHex(), 0x15181e]; return null; }
@@ -5116,7 +5122,7 @@ function trophyShowTick(dt){ if(OL.trophyShow <= 0) return; OL.trophyShow -= dt;
 // X menu > BUNDLES tiles for OVERLORD powers
 function olTiles(){ if(!prof.bundles.includes('overlord')) return []; const st = (k, cd) => { const l = olLeft(k, cd); return l > 0 ? 'recharging ' + mmss(l) : 'READY'; };
   return [{ t: 'OVERLORD: SNAP ' + st('olSnapAt', SNAP_CD), s: state.mode === 'vr' ? 'tap A as a mech' : 'press Z as a mech', bg: '#1d3a24', go: () => {} }, { t: 'OVERLORD: DECOY ' + st('olDecoyAt', DECOY_CD), s: state.mode === 'vr' ? 'hold A as a mech' : 'press C as a mech', bg: '#1d3a24', go: () => {} }, { t: 'OVERLORD: CHEST BEAM ' + st('olUltAt', ULT_CD), s: state.mode === 'vr' ? 'hands together + both triggers' : 'press P as a mech', bg: '#1d3a24', go: () => {} }]; }
-let tro132 = 0; function v132Tick(dt, t){ olInputTick(dt); decoyTick(dt); ultTick(dt, t); trophyShowTick(dt); for(const f of OL.fx.slice()){ f.t += dt; const k = f.t / f.d; f.m.scale.setScalar(.3 + k * f.s); f.m.material.opacity = Math.max(0, .8 * (1 - k)); if(k >= 1){ scene.remove(f.m); f.m.material.dispose(); OL.fx.splice(OL.fx.indexOf(f), 1); } } tro132 += dt; if(tro132 > 2){ tro132 = 0; trophyTick(); } }
+let tro132 = 0; function v132Tick(dt, t){ try { v134Tick(dt, t); } catch(e){ console.warn(e); } olInputTick(dt); decoyTick(dt); ultTick(dt, t); trophyShowTick(dt); for(const f of OL.fx.slice()){ f.t += dt; const k = f.t / f.d; f.m.scale.setScalar(.3 + k * f.s); f.m.material.opacity = Math.max(0, .8 * (1 - k)); if(k >= 1){ scene.remove(f.m); f.m.material.dispose(); OL.fx.splice(OL.fx.indexOf(f), 1); } } tro132 += dt; if(tro132 > 2){ tro132 = 0; trophyTick(); } }
 window.__v132 = { overlordOn, olSnap, olDecoy, olUlt, OL, trophyInfo, trophyTick, showTrophy, olTiles, olDecoyState, v132Net, get prof(){ return prof; } };
 
 // ---------- v133: performance (Quest frame rate) ----------
@@ -5163,6 +5169,166 @@ function perfFrameEnd(ms){ const now = performance.now(); const dt = Math.min(.1
   try{ perfFar(); perfCull(dt); }catch(e){}
   PERF.frame = PERF.frame * .9 + ms * .1; PERF.render = PERF.render * .9 + PERF._rt * .1; PERF._rt = 0; PERF._n++; if(now - PERF._t0 > 1000){ PERF.fps = Math.round(PERF._n * 1000 / (now - PERF._t0)); PERF._n = 0; PERF._t0 = now; } }
 window.__v133 = { renderer, scene, PERF, perfCullRebuild, get lightsOn(){ return _lights.filter(L => L.layers.mask !== 0 && L.visible).length; }, get lightsAll(){ return _lights.length; } };
+
+// ===================== v1.31: FIGHTER bundle (boxing mech, 7 RAINBOW STONES, RAINBOW SLAM ultimate) + BOXING GLOVE SHOP (everyone) =====================
+// Orion's idea. Fling stones with a trigger as the FIGHTER mech; hands together + both triggers = RAINBOW SLAM (watch it from a still camera spot).
+const fighterOn = () => MECH.on && (prof.armCos === 'fighter' || (MECH.fromMini && prof.mini && prof.mini.h === 515));
+const FG_COLS = [0xff3b3b, 0xff8a1a, 0xffe14a, 0x3dff6a, 0x2f9bff, 0x5a4bff, 0xc04bff];
+const FG_MAX = 7, FG_REGEN = 1.4, SLAM_CD = 10 * 60000, SLAM_T = 6.2;
+const FG = { n: FG_MAX, regen: 0, spin: 0, trig: [false, false], flying: [], fx: [], slam: null, sent: -1 };
+const fgStoneGeo = new THREE.IcosahedronGeometry(1, 0);
+const fgStoneMats = FG_COLS.map(c => new THREE.MeshBasicMaterial({ color: c }));
+function fgStoneMesh(i){ const m = new THREE.Mesh(fgStoneGeo, fgStoneMats[i % FG_COLS.length]); m.frustumCulled = false; return m; }
+function fighterArmMat(){ if(!window.__fgArmM) window.__fgArmM = new THREE.MeshPhongMaterial({ color: 0xc62828, shininess: 70, specular: 0xffd0d0 }); return window.__fgArmM; }
+function fighterExtras(){ if(!prof.plush.includes('mech:fighter')) prof.plush.push('mech:fighter'); prof.plushOn = 'mech:fighter';
+  if(!prof.gloves.includes('c_red')) prof.gloves.push('c_red'); if(!prof.glove) prof.glove = 'c_red'; FG.n = FG_MAX; saveProf(); refreshLooks(); try { sendLook(); } catch(e){}
+  sfx.win(); showMsg('You got the FIGHTER BUNDLE! FIGHTER mech with boxing glove fists + 7 RAINBOW STONES (pull a trigger as the mech to fling one) + RAINBOW SLAM (hands together + both triggers) + plushie + FIGHTER ORE + RED boxing gloves + 2,500 bananas!', 7); }
+// ---------- the 7 rainbow stones spinning around you ----------
+const fgOrbit = FG_COLS.map((c, i) => { const m = fgStoneMesh(i); m.visible = false; scene.add(m); return m; });
+function fgCenter(){ const s = rig.scale.x, hd = getHead(); return new V3(hd.x, hd.y - .45 * s, hd.z); }
+function fgOrbitPos(i, n, c, s, spin){ const a = spin + i * Math.PI * 2 / Math.max(1, n); return new V3(c.x + Math.cos(a) * .62 * s, c.y + Math.sin(spin * 2 + i) * .1 * s, c.z + Math.sin(a) * .62 * s); }
+function fgOrbitTick(dt){ const on = fighterOn() && !FG.slam; FG.spin += dt * 1.6;
+  if(on && FG.n < FG_MAX){ FG.regen += dt; if(FG.regen >= FG_REGEN){ FG.regen = 0; FG.n++; } } else FG.regen = 0;
+  const c = on ? fgCenter() : null, s = rig.scale.x;
+  fgOrbit.forEach((m, i) => { const vis = on && i < FG.n; m.visible = vis; if(!vis) return; m.position.copy(fgOrbitPos(i, FG.n, c, s, FG.spin)); m.scale.setScalar(.075 * s); m.rotation.x += dt * 2; m.rotation.y += dt * 3; }); }
+// ---------- fling a stone: trigger on either hand (computer: F) ----------
+function fgFling(from, dir){ if(!fighterOn() || FG.slam) return false; if(FG.n <= 0){ sfx.nope(); showMsg('Out of RAINBOW STONES - they grow back!', 1.2); return false; }
+  FG.n--; const col = FG.n % FG_COLS.length; fgShot(from, dir, col, true); tone(700, .18, 'square', .14, 1400); noise(.15, 5000, 1200, .12);
+  for(const a of avatars.values()) if(a.seen) relay(a.id, 'fgs', { f: from.toArray().map(v => +v.toFixed(2)), d: dir.toArray().map(v => +v.toFixed(3)), c: col }); return true; }
+function fgShot(from, dir, col, mine){ const m = fgStoneMesh(col); m.position.copy(from); m.scale.setScalar(.075 * (mine ? rig.scale.x : 3)); scene.add(m); FG.flying.push({ m, dir: dir.clone().normalize(), t: 0, mine, col }); }
+function fgFlyTick(dt){ for(const f of FG.flying.slice()){ f.t += dt; const step = 45 * dt; let hit = false;
+    for(let k = 0; k < 3 && !hit; k++){ f.m.position.addScaledVector(f.dir, step / 3); if(!f.mine) continue; const p = f.m.position;
+      if(beamHitMon(p, 3)) hit = true; else if(inArena(p) && mechPunchAt(p, 3)) hit = true; else if(bossMeleeHit(p.clone().addScaledVector(f.dir, -1), p, 6, 1.2)) hit = true;
+      else { for(const b of arena.bots){ if(b.hp > 0 && b.m.position.clone().add(new V3(0, 2.8, 0)).distanceTo(p) < 2.6){ b.hp -= 3; hit = true; chipBurst(p.clone(), 4); if(b.hp <= 0){ b.m.rotation.x = -1.4; b.m.position.y = .5; sfx.pop(); setTimeout(() => scene.remove(b.m), 1500); } break; } } } }
+    f.m.rotation.x += dt * 9; f.m.rotation.z += dt * 7;
+    if(hit || f.t > 1.6){ if(hit){ fgBurst(f.m.position.clone(), f.col, false); hands.forEach(h => buzz(h, .7, 60)); } scene.remove(f.m); FG.flying.splice(FG.flying.indexOf(f), 1); } } }
+function fgBurst(p, col, big){ const m = new THREE.Mesh(G.sph, new THREE.MeshBasicMaterial({ color: col == null ? 0xffffff : FG_COLS[col % FG_COLS.length], transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false })); m.position.copy(p); m.scale.setScalar(.3); scene.add(m); FG.fx.push({ m, t: 0, d: big ? 1 : .4, s: big ? 14 : 2.5, rb: col == null }); if(big){ noise(.8, 700, 60, .5); tone(45, 1, 'square', .3, 25); } else { noise(.2, 2500, 300, .25); } try { chipBurst(p.clone(), big ? 10 : 3); } catch(e){} }
+function fgFxTick(dt){ for(const f of FG.fx.slice()){ f.t += dt; const k = f.t / f.d; f.m.scale.setScalar(.3 + k * f.s); f.m.material.opacity = Math.max(0, .85 * (1 - k)); if(f.rb) f.m.material.color.setHSL((f.t * 2) % 1, .9, .6); if(k >= 1){ scene.remove(f.m); f.m.material.dispose(); FG.fx.splice(FG.fx.indexOf(f), 1); } } }
+function fgInputTick(){ if(!fighterOn() || state.mode !== 'vr' || FG.slam){ FG.trig = [false, false]; return; }
+  hands.forEach((h, i) => { const tr = !!(h.gamepad && h.gamepad.buttons[0] && h.gamepad.buttons[0].pressed); if(tr && !FG.trig[i] && !(MECH.torn && MECH.torn[h.side === 'left' ? 0 : 1])){ const other = hands.find(o => o !== h); const both = other && other.gamepad && other.gamepad.buttons[0] && other.gamepad.buttons[0].pressed;
+      if(!both){ const from = (claws[i] && claws[i].visible ? claws[i] : h.grip).getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(h.grip.getWorldQuaternion(new THREE.Quaternion())).normalize(); if(fgFling(from, dir)) buzz(h, .8, 80); } }
+    FG.trig[i] = tr; });
+  // ultimate: hands together + both triggers
+  const R = hands.find(h => h.side === 'right'), L = hands.find(h => h.side === 'left'); const tr = h => !!(h && h.gamepad && h.gamepad.buttons[0] && h.gamepad.buttons[0].pressed);
+  if(R && L && tr(R) && tr(L)){ const d = R.grip.getWorldPosition(new V3()).distanceTo(L.grip.getWorldPosition(new V3())); if(d < .35 * rig.scale.x) fgSlam(); } }
+// ---------- ULTIMATE: RAINBOW SLAM. All 7 stones become one giant rainbow stone, you fly up and slam it down. 10 minute recharge ----------
+const fgLeft = () => Math.max(0, (prof.fgSlamAt || 0) + SLAM_CD - Date.now());
+const fgFade = new THREE.Mesh(new THREE.SphereGeometry(.4, 16, 12), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false })); fgFade.renderOrder = 999; fgFade.visible = false; fgFade.frustumCulled = false; camera.add(fgFade);
+const bigStoneMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+function fgTarget(from){ const B = BOSS.cur, bb = bossBody(); if(B && bb && !B.dying && Math.hypot(from.x - bb.x, from.z - bb.z) < 150) return { p: new V3(bb.x, 0, bb.z), boss: true };
+  let best = null, bd = 80; for(const b of arena.bots){ if(b.hp > 0){ const d = b.m.position.distanceTo(from); if(d < bd){ bd = d; best = b.m.position.clone(); } } }
+  for(const a of avatars.values()){ if(!a.seen || !(a.look && a.look.mech) || NET.blocked.has(a.id)) continue; const duel = DUEL.on && DUEL.on.id === a.id; if(!duel && !inArena(a.head)) continue; const d = a.head.distanceTo(from); if(d < bd){ bd = d; best = a.head.clone(); } }
+  for(const c of chasers){ if(c.dead || !c.mesh.visible || !chaserActive(c)) continue; const d = c.mesh.position.distanceTo(from); if(d < bd){ bd = d; best = c.mesh.position.clone(); } }
+  if(best){ best.y = 0; return { p: best, boss: false }; }
+  const q = camera.getWorldQuaternion(new THREE.Quaternion()), e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); return { p: new V3(from.x - Math.sin(e.y) * 12, 0, from.z - Math.cos(e.y) * 12), boss: false }; }
+function fgSlam(){ if(!fighterOn() || FG.slam) return; const left = fgLeft(); if(left > 0){ sfx.nope(); showMsg('RAINBOW SLAM is recharging: ' + mmss(left), 1.6); return; }
+  const s = rig.scale.x, start = rig.position.clone(), hd = getHead(), T = fgTarget(hd);
+  // the still camera spot: back away from the target and a little up, so you can watch your mech
+  const away = new V3(hd.x - T.p.x, 0, hd.z - T.p.z); if(away.lengthSq() < 1) away.set(0, 0, 1); away.normalize();
+  const camSpot = start.clone().addScaledVector(away, 6 * s); camSpot.y = start.y + 1.2 * s;
+  const md = MECH.fromMini && prof.mini ? prof.mini : miniOf(515); const pup = makeMini2(md); pup.scale.setScalar(4.6 * s); const p0 = new V3(hd.x, start.y, hd.z); pup.position.copy(p0); pup.rotation.y = Math.atan2(-(T.p.x - p0.x), -(T.p.z - p0.z)); pup.visible = false; scene.add(pup);
+  const big = new THREE.Mesh(fgStoneGeo, bigStoneMat); big.visible = false; big.frustumCulled = false; scene.add(big);
+  const mini = FG_COLS.map((c, i) => { const m = fgStoneMesh(i); m.visible = false; scene.add(m); return m; });
+  FG.slam = { t: 0, start, camSpot, pup, p0, big, mini, T, s, hitDone: false, yaw0: (typeof yaw === 'number' ? yaw : 0) };
+  prof.fgSlamAt = Date.now(); saveProf(); fgFade.visible = true; showMsg('RAINBOW SLAM!!!', 2.4); tone(220, 1.2, 'sawtooth', .2, 880); try { sendLook(); } catch(e){} }
+function fgSlamTick(dt){ const S = FG.slam; if(!S) return; S.t += dt; const t = S.t, s = S.s;
+  // fade: black at the start, at the jump to the camera spot, and at the jump back
+  const fadeA = t < .35 ? t / .35 : t < .7 ? 1 - (t - .35) / .35 : t > SLAM_T - .7 && t < SLAM_T - .35 ? (t - (SLAM_T - .7)) / .35 : t >= SLAM_T - .35 ? 1 - (t - (SLAM_T - .35)) / .35 : 0; fgFade.material.opacity = Math.max(0, Math.min(1, fadeA));
+  const onSpot = t >= .35 && t < SLAM_T - .35; rig.position.copy(onSpot ? S.camSpot : S.start); vel.set(0, 0, 0); if(typeof velHist !== 'undefined') velHist.length = 0; state.invuln = Math.max(state.invuln || 0, 1);
+  if(onSpot && state.mode === 'desk' && typeof yaw === 'number'){ const hd = getHead(); const look = S.pup.position.clone().lerp(S.T.p, .5); yaw = Math.atan2(-(look.x - hd.x), -(look.z - hd.z)); }
+  S.pup.visible = onSpot; fgOrbit.forEach(m => m.visible = false);
+  const top = S.p0.clone().lerp(S.T.p, .5); top.y = S.p0.y + 9 * s; const above = S.T.p.clone(); above.y = S.p0.y + 7 * s;
+  // 0.7-1.9: the 7 stones swirl in and join into ONE big rainbow stone
+  if(t < 1.9){ S.pup.position.copy(S.p0); const k = Math.max(0, (t - .7) / 1.2), c = S.p0.clone(); c.y += 2.4 * s; S.mini.forEach((m, i) => { m.visible = onSpot && k < 1; const a = t * 6 + i * .9; const r = (1 - k) * 1.4 * s; m.position.set(c.x + Math.cos(a) * r, c.y + Math.sin(a * .7) * .3 * s * (1 - k), c.z + Math.sin(a) * r); m.scale.setScalar(.12 * s); });
+    S.big.visible = onSpot && k > .5; S.big.position.copy(c); S.big.scale.setScalar(.2 * s + k * .5 * s); }
+  // 1.9-3.4: fly up into the sky holding the stone over your head
+  else if(t < 3.4){ S.mini.forEach(m => m.visible = false); const k = (t - 1.9) / 1.5, e = 1 - Math.pow(1 - k, 2); S.pup.position.copy(S.p0).lerp(top, e); S.big.visible = true; S.big.position.copy(S.pup.position); S.big.position.y += 2.4 * s; S.big.scale.setScalar(.75 * s); }
+  // 3.4-3.9: dive and SLAM
+  else if(t < 3.9){ const k = (t - 3.4) / .5; S.pup.position.copy(top).lerp(above, k * k); S.big.position.copy(S.pup.position).lerp(S.T.p, k); S.big.position.y = Math.max(S.T.p.y + .6 * s, S.big.position.y); S.big.scale.setScalar(.75 * s + k * .4 * s); }
+  else { if(!S.hitDone){ S.hitDone = true; fgSlamHit(S); } S.big.visible = t < 4.6; S.big.position.copy(S.T.p); S.big.position.y += .5 * s; S.pup.position.copy(S.T.p).add(new V3(0, 0, 0)); }
+  S.big.rotation.y += dt * 4; S.big.rotation.x += dt * 2; bigStoneMat.color.setHSL((t * .6) % 1, .95, .6);
+  if(t >= SLAM_T) fgSlamEnd(); }
+function fgSlamHit(S){ const p = S.T.p.clone(); p.y = S.p0.y; let hits = 0; const B = BOSS.cur, bb = bossBody();
+  if(B && bb && !B.dying && Math.hypot(p.x - bb.x, p.z - bb.z) < 14){ damageBoss(Math.min(B.hp, Math.max(40, Math.ceil(B.hp * .4)))); hits++; }
+  for(const b of arena.bots){ if(b.hp > 0 && Math.hypot(b.m.position.x - p.x, b.m.position.z - p.z) < 10){ b.hp -= 12; hits++; if(b.hp <= 0){ b.m.rotation.x = -1.4; b.m.position.y = .5; sfx.pop(); setTimeout(() => scene.remove(b.m), 1500); } } }
+  for(let k = 0; k < 6; k++){ const q = p.clone().add(new V3(Math.cos(k) * 2.5, 1.2 + (k % 3), Math.sin(k) * 2.5)); if(beamHitMon(q, 8)) hits++; }
+  for(const a of avatars.values()) if(a.seen) relay(a.id, 'fgslam', { p: p.toArray().map(v => +v.toFixed(2)) });
+  fgBurst(p.clone().add(new V3(0, 1, 0)), null, true); state.flashT = .3; hands.forEach(h => buzz(h, 1, 400)); showMsg(hits ? 'RAINBOW SLAM HIT! (recharges in 10:00)' : 'RAINBOW SLAM! (recharges in 10:00)', 2.4); }
+function fgSlamEnd(){ const S = FG.slam; if(!S) return; scene.remove(S.pup); scene.remove(S.big); S.mini.forEach(m => scene.remove(m)); rig.position.copy(S.start); vel.set(0, 0, 0); if(state.mode === 'desk' && typeof yaw === 'number') yaw = S.yaw0; fgFade.material.opacity = 0; fgFade.visible = false; FG.slam = null; FG.n = FG_MAX; state.invuln = 1.5; try { sendLook(); } catch(e){} }
+addEventListener('keydown', e => { if(e.repeat || state.mode !== 'desk' || !fighterOn() || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+  if(e.code === 'KeyF'){ const from = (deskClaws[1] && deskClaws[1].visible ? deskClaws[1] : camera).getWorldPosition(new V3()); const dir = new V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())); fgFling(from, dir); }
+  else if(e.code === 'KeyP') fgSlam(); });
+// ===================== BOXING GLOVE SHOP: everyone can buy gloves with gems, rarer = stronger punches =====================
+if(!Array.isArray(prof.gloves)) prof.gloves = []; if(prof.glove === undefined) prof.glove = null;
+const GL_RAR = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'SECRET'];
+const GL_PRICE = { COMMON: 1000, UNCOMMON: 5000, RARE: 20000, EPIC: 60000, LEGENDARY: 150000, MYTHIC: 400000, SECRET: 1000000 };
+const GL_BG = { COMMON: '#5a6270', UNCOMMON: '#2e7d4f', RARE: '#1f6fd0', EPIC: '#8a2be2', LEGENDARY: '#c99a10', MYTHIC: '#c2185b', SECRET: '#15121c' };
+// punch power: [monster hit, boss hit]
+const GL_DMG = { COMMON: [1, 2], UNCOMMON: [1, 3], RARE: [2, 4], EPIC: [2, 6], LEGENDARY: [3, 8], MYTHIC: [4, 10], SECRET: [5, 14] };
+const GLOVES = [
+  ['c_red', 'RED CLASSIC', 'COMMON', { c: 0xd32f2f }], ['c_blue', 'BLUE CLASSIC', 'COMMON', { c: 0x1f5fd0 }], ['c_green', 'GREEN CLASSIC', 'COMMON', { c: 0x2e9d4f }], ['c_yellow', 'YELLOW CLASSIC', 'COMMON', { c: 0xffc83a }],
+  ['u_black', 'BLACK + GOLD', 'UNCOMMON', { c: 0x1a1a1e, cuff: 0xffc83a }], ['u_pink', 'BUBBLEGUM', 'UNCOMMON', { c: 0xff7ac0, cuff: 0xffffff }],
+  ['r_lava', 'LAVA', 'RARE', { c: 0xff5a1a, glow: 0xff3a00, cuff: 0x2a1a14 }], ['r_ice', 'ICE', 'RARE', { c: 0x9fe8ff, glow: 0x2a8ad0, cuff: 0xffffff }],
+  ['e_neon', 'NEON', 'EPIC', { c: 0x3dff6a, glow: 0x3dff6a, cuff: 0xff3ad0 }], ['e_storm', 'LIGHTNING', 'EPIC', { c: 0xffe14a, glow: 0xffd000, cuff: 0x2a3a6a }],
+  ['l_gold', 'GOLDEN', 'LEGENDARY', { c: 0xffc83a, gold: true, cuff: 0xffffff }], ['l_diamond', 'DIAMOND', 'LEGENDARY', { gem: true, cuff: 0xe8faff }],
+  ['m_galaxy', 'GALAXY', 'MYTHIC', { galaxy: true, cuff: 0x7fe8ff }], ['m_nebula', 'NEBULA', 'MYTHIC', { galaxy: true, cuff: 0xff7ac0, glow: 0xff3ad0 }],
+  ['s_cosmic', 'BLACK HOLE', 'SECRET', { c: 0x050508, glow: 0x7a3aff, cuff: 0x7a3aff, ring: true }], ['s_rainbow', 'RAINBOW GALAXY', 'SECRET', { rainbow: true, galaxyCuff: true, ring: true }]];
+const glInfo = id => { const g = GLOVES.find(x => x[0] === id); return g ? { id: g[0], name: g[1], rar: g[2], o: g[3] } : null; };
+const glRarIdx = id => { const I = glInfo(id); return I ? GL_RAR.indexOf(I.rar) : -1; };
+const glBest = () => prof.gloves.reduce((m, id) => Math.max(m, glRarIdx(id)), -1);
+const glMatCache = new Map();
+function glMat(o){ const k = JSON.stringify(o); if(glMatCache.has(k)) return glMatCache.get(k);
+  const m = o.rainbow ? rainbowMat : o.galaxy ? (o.glow ? toon(0x3a0a40, { map: galaxyMat.map, emissive: o.glow, emissiveIntensity: .35 }) : galaxyMat) : o.gem ? gemMat : o.gold ? new THREE.MeshPhongMaterial({ color: 0xffc83a, shininess: 140, specular: 0xffffff, emissive: 0x3a2800 }) : new THREE.MeshPhongMaterial({ color: o.c, shininess: 60, specular: 0x444444, emissive: o.glow || 0x000000, emissiveIntensity: o.glow ? .5 : 0 });
+  glMatCache.set(k, m); return m; }
+function makeGlove(id, side){ const I = glInfo(id); const g = new THREE.Group(); if(!I) return g; const o = I.o, m = glMat(o); const cuff = o.galaxyCuff ? galaxyMat : glMat({ c: o.cuff != null ? o.cuff : 0xffffff });
+  const fist = new THREE.Mesh(G.sph, m); fist.scale.set(.06, .055, .072); fist.position.set(0, 0, -.025); g.add(fist);
+  const thumb = new THREE.Mesh(G.sph, m); thumb.scale.set(.022, .02, .04); thumb.position.set(side * .052, -.005, -.01); thumb.rotation.y = side * .3; g.add(thumb);
+  const c = new THREE.Mesh(G.cyl, cuff); c.scale.set(.05, .045, .05); c.rotation.x = Math.PI / 2; c.position.z = .045; g.add(c);
+  if(o.ring){ const r = new THREE.Mesh(new THREE.TorusGeometry(.07, .006, 6, 18), basic(o.glow || 0xffffff)); r.rotation.x = Math.PI / 2; r.position.z = -.02; g.add(r); }
+  g.traverse(x => { x.frustumCulled = false; }); return g; }
+// your own gloves (VR hands)
+const myGloves = [null, null]; let myGlovesK = '';
+function myGlovesTick(){ const on = !!prof.glove && !MECH.on && state.mode === 'vr' && !(state.form); const k = on ? prof.glove : '';
+  if(k !== myGlovesK){ myGlovesK = k; myGloves.forEach((g, i) => { if(g && g.parent) g.parent.remove(g); myGloves[i] = null; }); if(on) hands.forEach((h, i) => { if(!h.side) return; const g = makeGlove(prof.glove, h.side === 'left' ? 1 : -1); h.grip.add(g); myGloves[i] = g; }); }
+  myGloves.forEach((g, i) => { if(!g) return; const h = hands[i]; const rip = state.ripped && state.ripped[h.side === 'left' ? 0 : 1]; g.visible = on && !rip && h.grip.visible !== false; }); }
+// punching with gloves on (VR): a fast punch hits monsters, bosses, PvP players, bots
+const glPrev = [null, null], glCool = [0, 0];
+function glovePunchTick(dt){ const now = performance.now();
+  hands.forEach((h, i) => { if(!h.side) return; const p = h.grip.localToWorld(new V3(0, 0, -.03)); const prev = glPrev[i]; glPrev[i] = p;
+    if(!prof.glove || MECH.on || state.mode !== 'vr' || state.form || !prev) return; const held = h.side === 'left' ? prof.holdL : prof.holdR; if(held) return; if(glCool[i] > now) return;
+    const sp = p.distanceTo(prev) / Math.max(dt, 1e-3); if(sp < 2.2) return; const D = GL_DMG[glInfo(prof.glove).rar];
+    let hit = false; try { hit = playerAttackAt(p, .3, D[0]); } catch(e){} try { if(bossMeleeHit(prev, p, D[1], .5)) hit = true; } catch(e){} try { if(!hit && typeof colRound !== 'undefined' && colRound && colPunchAt(p, h)) hit = true; } catch(e){}
+    if(hit){ glCool[i] = now + 450; sfx.hit(); buzz(h, 1, 90); bananaBurst(p.clone(), false); } }); }
+// buying: needs at least one glove of the rarity below it (start with commons, then keep upgrading)
+let glConfirm = { k: null, t: 0 };
+function buyGlove(id){ const I = glInfo(id); if(!I) return; if(prof.gloves.includes(id)){ prof.glove = id; saveProf(); myGlovesK = '?'; try { sendLook(); } catch(e){} showMsg('Wearing ' + I.name + ' boxing gloves! Punch fast to hit.', 2); return; }
+  const ri = GL_RAR.indexOf(I.rar); if(ri > 0 && glBest() < ri - 1){ sfx.nope(); showMsg('Get a ' + GL_RAR[ri - 1] + ' glove first, then you can upgrade to ' + I.rar + '!', 2.6); return; }
+  const cost = GL_PRICE[I.rar]; if(gems < cost){ sfx.nope(); showMsg(I.name + ' gloves cost ' + fmt(cost) + ' GEMS. You have ' + fmt(gems) + '.', 2.6); return; }
+  if(glConfirm.k !== id || performance.now() > glConfirm.t){ glConfirm = { k: id, t: performance.now() + 3500 }; sfx.click(); showMsg('Buy ' + I.rar + ' ' + I.name + ' gloves for ' + fmt(cost) + ' GEMS? Tap again!', 3); return; }
+  glConfirm = { k: null, t: 0 }; addGems(-cost); prof.gloves.push(id); prof.glove = id; saveProf(); hudKey = ''; myGlovesK = '?'; try { sendLook(); } catch(e){} sfx.win(); showMsg('You got ' + I.rar + ' ' + I.name + ' boxing gloves! You are wearing them - punch monsters!', 3); }
+function gloveTiles(){ const out = [{ t: 'BOXING GLOVE SHOP', s: 'you have ' + fmt(gems) + ' gems · tap twice to buy', bg: '#c62828', go: () => {} }];
+  const cur = glInfo(prof.glove); out.push({ t: 'GLOVES: ' + (cur ? cur.name : 'OFF'), s: cur ? 'tap to take them off' : 'buy a COMMON pair to start', bg: cur ? GL_BG[cur.rar] : '#2a2f39', go: () => { if(prof.glove){ prof.glove = null; saveProf(); myGlovesK = '?'; try { sendLook(); } catch(e){} showMsg('Gloves off.', 1.2); } } });
+  for(const [id, name, rar] of GLOVES){ const own = prof.gloves.includes(id), on = prof.glove === id, ri = GL_RAR.indexOf(rar), can = ri === 0 || glBest() >= ri - 1;
+    out.push({ t: name, s: rar + ' · ' + (on ? 'WEARING' : own ? 'tap to wear' : can ? fmt(GL_PRICE[rar]) + ' gems' : 'own a ' + GL_RAR[ri - 1] + ' first'), bg: own ? GL_BG[rar] : can ? GL_BG[rar] : '#2a2f39', go: () => buyGlove(id) }); }
+  return out; }
+// FIGHTER tiles in X menu > BUNDLES
+function fgTiles(){ if(!prof.bundles.includes('fighter')) return []; const l = fgLeft();
+  return [{ t: 'FIGHTER: STONES ' + (fighterOn() ? FG.n : FG_MAX) + '/' + FG_MAX, s: state.mode === 'vr' ? 'pull a trigger as the mech to fling' : 'press F as the mech to fling', bg: '#c62828', go: () => {} },
+    { t: 'FIGHTER: RAINBOW SLAM ' + (l > 0 ? 'recharging ' + mmss(l) : 'READY'), s: state.mode === 'vr' ? 'hands together + both triggers' : 'press P as the mech', bg: '#c62828', go: () => {} }]; }
+// ---------- network: other players see your stones, gloves and the slam ----------
+function v134Net(m){ if(m.k === 'fgs'){ if(NET.blocked.has(m.by)) return true; const f = Array.isArray(m.f) ? new V3().fromArray(m.f.map(Number)) : null, d = Array.isArray(m.d) ? new V3().fromArray(m.d.map(Number)) : null; if(f && d && isFinite(f.x) && isFinite(d.x) && d.lengthSq() > .01 && f.distanceTo(getHead()) < 150) fgShot(f, d, (Number(m.c) || 0) % FG_COLS.length, false); return true; }
+  if(m.k === 'fgslam'){ if(NET.blocked.has(m.by)) return true; const p = Array.isArray(m.p) ? new V3().fromArray(m.p.map(Number)) : null; if(!p || !isFinite(p.x)) return true; const hd = getHead(); if(p.distanceTo(hd) < 200) fgBurst(p.clone().add(new V3(0, 1, 0)), null, true);
+    if(MECH.on && Math.hypot(hd.x - p.x, hd.z - p.z) < 10 && ((DUEL.on && DUEL.on.id === m.by) || inArena(hd))){ MECH.hp = Math.max(1, MECH.hp - 8); state.flashT = .4; sfx.ouch(); hands.forEach(h => buzz(h, 1, 250)); showMsg(nameOf(m.by) + ' RAINBOW SLAMMED you!', 2.4); try { sendLook(); } catch(e){} } return true; }
+  return false; }
+function v134Look(){ return { fs: fighterOn() && !FG.slam ? FG.n : 0, gl: prof.glove && !MECH.on ? prof.glove : '' }; }
+function v134Avatar(a, L, yawA, vis){ // rainbow stones around another FIGHTER
+  const n = L && L.mech && vis ? Math.max(0, Math.min(FG_MAX, Number(L.fs) || 0)) : 0; if(n && !a.fgS){ a.fgS = FG_COLS.map((c, i) => { const m = fgStoneMesh(i); scene.add(m); return m; }); }
+  if(a.fgS){ const c = a.head.clone(); c.y -= 1.35; a.fgS.forEach((m, i) => { m.visible = i < n; if(i < n){ m.position.copy(fgOrbitPos(i, n, c, 3, performance.now() / 1000 * 1.6)); m.scale.setScalar(.22); } }); }
+  // their boxing gloves
+  const gk = L && !L.mech && vis && L.gl && glInfo(String(L.gl)) ? String(L.gl) : ''; if(gk !== (a.glK || '')){ (a.glM || []).forEach(g => scene.remove(g)); a.glM = null; a.glK = gk; if(gk){ a.glM = [makeGlove(gk, 1), makeGlove(gk, -1)]; a.glM.forEach(g => scene.add(g)); } }
+  if(a.glM){ const q = new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), yawA || 0); const rip = a.rip || []; [a.lh, a.rh].forEach((p, i) => { const g = a.glM[i]; if(!p || rip[i]){ g.visible = false; return; } g.visible = true; g.position.copy(p); g.quaternion.copy(q); }); } }
+function v134Tick(dt, t){ fgInputTick(); fgOrbitTick(dt); fgFlyTick(dt); fgFxTick(dt); fgSlamTick(dt); myGlovesTick(); glovePunchTick(dt); if(FG.slam && !fighterOn()) fgSlamEnd(); const n = fighterOn() && !FG.slam ? FG.n : 0; if(n !== FG.sent){ FG.sent = n; try { sendLook(); } catch(e){} } }
+window.__v134 = { bossBody: () => bossBody(), fighterOn, fgFling, fgSlam, FG, fgTiles, gloveTiles, buyGlove, glInfo, GLOVES, GL_PRICE, makeGlove, v134Net, v134Look, glovePunchTick, get prof(){ return prof; } };
 
 // ---------- toxic waste traps ----------
 const traps = [];
