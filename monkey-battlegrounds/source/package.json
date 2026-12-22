@@ -1,1 +1,1 @@
-{"private":true,"type":"commonjs","dependencies":{"three":"0.170.0","three-mesh-bvh":"^0.8.0","esbuild":"*"}}
+{"private":true,"type":"commonjs","dependencies":{"three":"0.170.0","three-mesh-bvh":"^0.8.0","peerjs":"1.5.4","esbuild":"*"}}
