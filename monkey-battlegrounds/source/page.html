@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monkey Battlegrounds</title><meta name="claude:search" content="A cartoon mixed reality monkey game. The player drives a mini monkey around their own scanned room on a Quest headset, or a pretend living room on a computer, climbing furniture, blasting fighters in waves on a grass battleground, collecting bananas, buying powers and hats, and stretching toy characters apart like cheese.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#24361c;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}canvas{display:block}
+#start{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:20px;background:#24361c;text-align:center;padding:24px;box-sizing:border-box;z-index:5}
+h1{font-size:clamp(42px,8vw,92px);line-height:.95;margin:0;color:#ffe14d;font-weight:900;text-shadow:0 6px 0 #7a5a00}p{max-width:600px;margin:0;line-height:1.5;font-size:19px;color:#dfead6}
+button{font:800 23px system-ui;padding:18px 32px;border-radius:16px;border:0;background:#ffe14d;color:#2a2200;cursor:pointer}button.b{background:#456636;color:#fff}button:disabled{background:#3d4d35;color:#aebaa6;cursor:default}
+.keys{display:grid;grid-template-columns:auto auto;gap:6px 18px;text-align:left;font-size:17px;color:#dfead6}.keys b{color:#ffe14d}#note{color:#ffb39a;font-size:16px}
+#hud{position:fixed;left:14px;top:14px;background:#1c2418e6;padding:10px 16px;border-radius:12px;font-weight:700;font-size:19px;display:none}.playing #start{display:none}.playing #hud{display:block}
+</style></head><body>
+<div id="start"><h1>MONKEY<br>BATTLEGROUNDS</h1><p>Your real room is the map. Drive a mini monkey over your couch, blast fighters, and pull them apart like cheese.</p>
+<button id="vr" disabled>Checking headset...</button><button id="desk" class="b">Try it on a computer</button><p id="note"></p>
+<p style="font-size:16px"><b>Clear the floor first and watch your step.</b> Climbing furniture is your monkey's job, not yours!</p>
+<div class="keys"><b>Left stick</b><span>Move. Push into furniture to climb it</span><b>A</b><span>Jump, and again to double jump</span><b>Right trigger</b><span>Blast where you point, press buttons</span><b>B</b><span>Use your power</span><b>Grip</b><span>Grab things, monkeys and people</span><b>X</b><span>Menu: fighters, waves, grass battleground</span><b>Y</b><span>Call your monkey back</span></div>
+<p style="font-size:16px"><b>On a computer:</b> WASD move, Space jump, click blast, M menu, E power, F grab or let go, right-click an arm and drag to pull, Q and arrow keys turn the view, R call your monkey.</p></div>
+<div id="hud"></div><script type="module">/*GAME*/</script></body></html>
