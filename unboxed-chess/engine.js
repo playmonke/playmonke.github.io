@@ -113,14 +113,16 @@
   const dist = (a, b) => Math.max(Math.abs(R(a) - R(b)), Math.abs(C(a) - C(b)));
   const VAL = { p: 100, n: 310, b: 320, r: 500, q: 900, k: 20000, x: 0 };
   let nid = 1;
+  // Dice that live inside the game, so two players online always roll the same thing.
+  const rnd = S => { S.rng = (Math.imul(S.rng, 1664525) + 1013904223) >>> 0; return S.rng / 4294967296; };
 
-  function newGame(load0, load1) {
+  function newGame(load0, load1, seed = Math.random() * 4294967296) {
     const b = Array(64).fill(null), back = 'rnbqkbnr';
     for (let c = 0; c < 8; c++) {
       b[c] = { id: nid++, t: back[c], c: 0 }; b[8 + c] = { id: nid++, t: 'p', c: 0 };
       b[48 + c] = { id: nid++, t: 'p', c: 1 }; b[56 + c] = { id: nid++, t: back[c], c: 1 };
     }
-    const S = { b, turn: 0, dead: [[], []], cd: [{}, {}], traps: [], ep: -1, load: [load0, load1], n: 0 };
+    const S = { b, turn: 0, dead: [[], []], cd: [{}, {}], traps: [], ep: -1, load: [load0, load1], n: 0, rng: seed >>> 0 };
     // Every ability starts on cooldown, so nobody loses on the first turn.
     [0, 1].forEach(c => each(S.load[c], (key, a) => { S.cd[c][key] = RAR[a.rar].cd; }));
     return S;
@@ -237,13 +239,13 @@
       t: (S, c, s, p) => list(i => dist(s, i) <= p.range && area(i, p.shape).some(j => hit(S, c, j))),
       run: (S, c, s, t, p) => area(t, p.shape).forEach(i => { const q = S.b[i]; if (hit(S, c, i) || (p.all && q && q.c === c && !q.s && q.t !== 'k' && R(i) !== home(c))) kill(S, i); })
     },
-    rain: { t: (S, c, s) => list(i => hit(S, c, i)).length ? [s] : [], run: (S, c, s, t, p) => { for (let n = 0; n < p.n; n++) { const l = list(i => hit(S, c, i)); if (l.length) kill(S, l[Math.random() * l.length | 0]); } } },
+    rain: { t: (S, c, s) => list(i => hit(S, c, i)).length ? [s] : [], run: (S, c, s, t, p) => { for (let n = 0; n < p.n; n++) { const l = list(i => hit(S, c, i)); if (l.length) kill(S, l[rnd(S) * l.length | 0]); } } },
     sac: { t: (S, c, s, p) => list(i => hit(S, c, i)), run: (S, c, s, t) => { kill(S, s); kill(S, t); } },
     freeze: {
       t: (S, c, s, p) => list(i => dist(s, i) <= p.range && (p.rad ? area(i, 'square').some(j => foe(S, c, j)) : foe(S, c, i))),
       run: (S, c, s, t, p) => (p.rad ? area(t, 'square') : [t]).forEach(i => { if (foe(S, c, i)) S.b[i] = { ...S.b[i], f: Math.max(S.b[i].f || 0, p.turns) }; })
     },
-    slip: { t: (S, c, s, p) => list(i => foe(S, c, i) && dist(s, i) <= p.range && slipTo(S, i).length), run: (S, c, s, t) => { const o = slipTo(S, t); shove(S, t, o[Math.random() * o.length | 0], 1); } },
+    slip: { t: (S, c, s, p) => list(i => foe(S, c, i) && dist(s, i) <= p.range && slipTo(S, i).length), run: (S, c, s, t) => { const o = slipTo(S, t); shove(S, t, o[rnd(S) * o.length | 0], 1); } },
     push: { t: (S, c, s, p) => list(i => foe(S, c, i) && dist(s, i) <= p.range && room(S, i, away(s, i))), run: (S, c, s, t, p) => shove(S, t, away(s, t), p.dist) },
     burst: { t: (S, c, s) => list(i => i !== s && dist(s, i) === 1 && foe(S, c, i) && room(S, i, away(s, i))).length ? [s] : [], run: (S, c, s, t, p) => list(i => dist(s, i) === 1 && foe(S, c, i)).forEach(i => shove(S, i, away(s, i), p.dist)) },
     wave: {
@@ -335,6 +337,7 @@
   }
   // level 0 easy, 1 medium, 2 hard
   function think(S, level) {
+    S = clone(S); S.rng = Math.random() * 4294967296 >>> 0; // no peeking at the dice
     const d = [0, 1, 2][level], noise = [160, 30, 4][level]; let best = null, bv = -1e9;
     const few = S.b.filter(p => p && p.c === 1 - S.turn).length < 5;
     const consider = (T, act) => {
@@ -358,9 +361,21 @@
     }
     return L;
   }
+  // Checks something another player sent before it is allowed into the game.
+  function check(S, a) {
+    if (!a || a.n !== S.n) return null; const i = x => Number.isInteger(x) && x >= 0 && x < 64;
+    if (a.k === 'm' && i(a.f) && i(a.t)) { const m = legal(S, a.f).find(m => m.t === a.t); return m ? { move: m } : null; }
+    if (a.k === 'a' && i(a.s) && i(a.t) && (a.i === 0 || a.i === 1)) { const o = options(S).find(o => o.s === a.s && o.slot === a.i && o.t === a.t); return o ? { ability: o } : null; }
+    return null;
+  }
+  function cleanLoad(L) {
+    const used = {}, o = {};
+    for (const t of 'pnbrqk') o[t] = [0, 1].map(i => { const id = L && Array.isArray(L[t]) ? L[t][i] : null; if (typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(AB, id) || used[id] || (AB[id].p.piece && AB[id].p.piece !== t)) return null; used[id] = 1; return id; });
+    return o;
+  }
   function nuke(S, c) { for (let i = 0; i < 64; i++) if (S.b[i] && S.b[i].c === 1 - c) kill(S, i); }
 
-  const api = { RAR, BOXES, AB, KIND, VAL, odds, openBox, newGame, clone, legal, allLegal, applyMove, targets, useAbility, options, result, inCheck, king, think, botLoad, nuke, dist, each };
+  const api = { RAR, BOXES, AB, KIND, VAL, odds, openBox, newGame, clone, legal, allLegal, applyMove, targets, useAbility, options, result, inCheck, king, think, botLoad, nuke, check, cleanLoad, dist, each };
   // Loaded as a worker, this file thinks for the computer player so VR never stutters.
   if (typeof importScripts === 'function') onmessage = e => postMessage({ n: e.data.n, act: think(e.data.S, e.data.level) });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.UC = api;

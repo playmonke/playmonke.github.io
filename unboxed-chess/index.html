@@ -26,6 +26,7 @@ canvas{display:block;touch-action:none}
 <div id="load"><h1>Unboxed Chess</h1><div id="msg">Setting up the chess room...</div></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script>addEventListener('error',e=>{if(e.target!==window&&e.target.tagName!=='SCRIPT')return;const m=document.getElementById('msg');if(m)m.textContent='Something went wrong: '+(e.message||'a file did not load')+'. Try reloading.'},true)</script>
+<script>window.UC_ONLINE = false; // online play waits for a grown-up to approve it</script>
 <script src="engine.js"></script>
 <script type="module" src="main.js"></script>
 </body></html>
