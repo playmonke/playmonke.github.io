@@ -1,16 +1,18 @@
 /* Weenies: every sound is made right here, no recordings */
 let ac,out,on=true,air;
 try{on=localStorage.getItem('weenies-sound')!='off'}catch(e){}
-function audio(){if(ac){if(ac.state=='suspended')ac.resume();return}const A=self.AudioContext||self.webkitAudioContext;if(!A)return;ac=new A();const c=ac.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=5;out=ac.createGain();out.gain.value=on?.8:0;out.connect(c).connect(ac.destination);air=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=air.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sizzle()}
+function audio(){if(ac){if(ac.state=='suspended')ac.resume();return}const A=self.AudioContext||self.webkitAudioContext;if(!A)return;ac=new A();const c=ac.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=5;out=ac.createGain();out.gain.value=on?.8:0;out.connect(c).connect(ac.destination);air=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=air.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sizzle();warm()}
 function setSound(v){on=v;audio();if(out)out.gain.setTargetAtTime(v?.8:0,ac.currentTime,.03);try{localStorage.setItem('weenies-sound',v?'on':'off')}catch(e){}}
 const env=(v,a,h,r)=>{const g=ac.createGain(),t=ac.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+h);g.gain.exponentialRampToValueAtTime(.0001,t+a+h+r);return g};
-const PITCH={brat:1,noodle:1.16,dweeb:.88};
-/* the big one: tiny, squeaky, wobbly, like a bug in a panic */
-function scream(kind,vol,slow=1){if(!ac||!on)return;const t=ac.currentTime,z=PITCH[kind]*(.95+Math.random()*.1)/Math.sqrt(slow),D=.95*slow,g=env(vol,.03*slow,.62*slow,.3*slow),bp=ac.createBiquadFilter(),b2=ac.createBiquadFilter();bp.type='peaking';bp.frequency.value=2300;bp.gain.value=9;bp.Q.value=1.2;b2.type='lowpass';b2.frequency.value=5200;
- const v=ac.createOscillator(),va=ac.createGain();v.frequency.setValueAtTime(13/slow,t);v.frequency.linearRampToValueAtTime(21/slow,t+D);va.gain.setValueAtTime(40*z,t);va.gain.linearRampToValueAtTime(190*z,t+D*.6);v.connect(va);v.start(t);v.stop(t+D+.05);
- for(const[ty,a,m]of[['sawtooth',.45,1],['square',.16,1.003],['triangle',.4,2]]){const o=ac.createOscillator(),q=ac.createGain();o.type=ty;const F=(x,u)=>[x*z*m,t+u*D];o.frequency.setValueAtTime(...F(720,0));o.frequency.exponentialRampToValueAtTime(...F(1520,.10));o.frequency.linearRampToValueAtTime(...F(1380,.62));o.frequency.exponentialRampToValueAtTime(...F(560,1));va.connect(o.frequency);q.gain.value=a;o.connect(q).connect(bp);o.start(t);o.stop(t+D+.05)}bp.connect(b2).connect(g).connect(out)}
-/* little worried noises that speed up */
-function eek(kind,p,vol){if(!ac||!on||vol<.004)return;const t=ac.currentTime,z=PITCH[kind]*(.92+Math.random()*.16),d=.07+(1-p)*.07,g=env(vol,.012,d*.5,d);for(const[ty,a]of[['triangle',.8],['sawtooth',.13]]){const o=ac.createOscillator(),q=ac.createGain();o.type=ty;const f=(620+p*560)*z;o.frequency.setValueAtTime(f*.82,t);o.frequency.exponentialRampToValueAtTime(f*1.22,t+d*.6);o.frequency.exponentialRampToValueAtTime(f*.86,t+d*1.7);q.gain.value=a;o.connect(q).connect(g);o.start(t);o.stop(t+d*2+.05)}g.connect(out)}
+const PITCH={brat:1,noodle:1.1,dweeb:.92};
+/* screams are made once by voice.js, then played back */
+const VB={},VS=32000;function take(key,o){if(VB[key])return VB[key];const y=voice(o,VS),b=ac.createBuffer(1,y.length,VS);b.copyToChannel(y,0);return VB[key]=b}
+const scrBuf=(kind,slow,n)=>{const k='chip',o=SCREAMS[k](PITCH[kind]*(slow?.90:1));if(slow){o.d*=1.65;o.re*=1.6;if(o.hic)o.hic*=.65}return take([k,kind,slow,n].join(),o)};
+const yipBuf=(kind,n)=>take('y'+kind+n,YIPS[n](PITCH[kind]));
+function warm(){if(!ac)return;const L=[];for(const k of['brat','noodle','dweeb']){for(let n=0;n<3;n++)L.push(()=>yipBuf(k,n));for(const s of[0,1])for(let n=0;n<2;n++)L.push(()=>scrBuf(k,s,n))}const go=()=>{const f=L.shift();if(f){f();setTimeout(go,25)}};go()}
+function play(b,v,rate){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(out);s.start()}
+function scream(kind,vol,slow=1){if(!ac||!on)return;play(scrBuf(kind,slow>1.3?1:0,Math.random()*2|0),vol*2.1,.96+Math.random()*.09)}
+function eek(kind,p,vol){if(!ac||!on||vol<.004)return;play(yipBuf(kind,Math.random()*3|0),vol*1.5,.88+p*.26+Math.random()*.08)}
 function noise(v,f,q,a,h,r,ty='bandpass',f2){if(!ac||!on||v<.003)return;const n=ac.createBufferSource(),l=ac.createBiquadFilter(),g=env(v,a,h,r),t=ac.currentTime;n.buffer=air;n.loop=true;l.type=ty;l.Q.value=q;l.frequency.setValueAtTime(f,t);if(f2)l.frequency.exponentialRampToValueAtTime(f2,t+a+h+r);n.connect(l).connect(g).connect(out);n.start(t,Math.random());n.stop(t+a+h+r+.05)}
 function tone(f,f2,v,d,ty='sine'){if(!ac||!on||v<.003)return;const t=ac.currentTime,o=ac.createOscillator(),g=env(v,.012,d*.35,d*.65);o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.06)}
 const pant=(v,i)=>noise(v,i?1500:900,1.1,.05,.03,.11);

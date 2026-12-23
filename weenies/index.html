@@ -19,7 +19,7 @@ button:hover{background:#ffd257}button:focus-visible{outline:4px solid #6d7434;o
 #mp{margin:8px 0 16px;white-space:pre-line}
 #mb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #mb button{grid-column:span 2}#mb .c,#mb .q{grid-column:span 1}#mb .q{background:#ead6a8}#mb .q:hover{background:#dfc68c}
-#mb .p{background:#a8321f;color:#fff1d0;font:400 25px/1.1 Chango,Impact,sans-serif;min-height:62px}#mb .p:hover{background:#c33d27}
+#mb .on{background:#ffd257;outline:3px solid #a8321f}#mb .p{background:#a8321f;color:#fff1d0;font:400 25px/1.1 Chango,Impact,sans-serif;min-height:62px}#mb .p:hover{background:#c33d27}
 .main h1{font-size:64px}
 .small h1{font-size:26px}.small #mb .p{font-size:18px;min-height:52px}.small #mb button{font-size:15px;grid-column:span 2;min-height:44px}
 .keys #mb{grid-template-columns:repeat(6,1fr)}.keys #mb button{grid-column:span 1;padding:4px;font-size:20px}.keys #mb .k2{grid-column:span 3;font-size:17px}.keys #mp{font-size:26px}
@@ -42,9 +42,9 @@ button:hover{background:#ffd257}button:focus-visible{outline:4px solid #6d7434;o
 <body>
 <canvas id="c" tabindex="-1" aria-label="Weenies game"></canvas>
 <div id="cut"></div>
-<div id="hud" hidden><b><span id="ca">0</span> running</b><span id="tm">75</span><b><span id="co">0</span> safe, <span id="ce">0</span> eaten</b></div>
+<div id="hud" hidden><b><span id="ca">0</span> running</b><span id="tm">90</span><b><span id="co">0</span> safe, <span id="ce">0</span> eaten</b></div>
 <div id="hint"></div>
-<p id="credit">Move with arrow keys or WASD. Space jumps, dashes and pounces. Q and E turn the view.</p>
+<p id="credit">Move with arrow keys or WASD. Space jumps, and the dog pounces. Q and E turn the view.</p>
 <button id="act" hidden><span id="actl">JUMP</span></button>
 <div id="stick" hidden><i></i></div>
 <div id="toast" role="status"></div>
@@ -58,6 +58,7 @@ button:hover{background:#ffd257}button:focus-visible{outline:4px solid #6d7434;o
 <script src="models.js"></script>
 <script src="yard.js"></script>
 <script src="look.js"></script>
+<script src="voice.js"></script>
 <script src="sound.js"></script>
 <script src="game.js"></script>
 <script src="headset.js"></script>
