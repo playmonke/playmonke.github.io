@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weenies</title>
+<meta name="claude:search" content="Weenies is a silly 3D hide-and-chase game. Panicky little hot dogs hop off a backyard grill and try to escape over or through the fence while a big fuzzy dog chases and eats them. Play against the computer or with friends, on a computer, phone or VR headset.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Nunito:wght@700;800&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#e8b765;font:700 17px/1.35 Nunito,system-ui,sans-serif;color:#43210f;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+h1{margin:0;font:400 44px/1.02 Chango,Impact,sans-serif;color:#a8321f}
+button{font:800 17px/1.15 Nunito,system-ui,sans-serif;color:#3b160b;background:#f3bd52;border:0;border-radius:16px;min-height:48px;padding:10px 14px;cursor:pointer}
+button:hover{background:#ffd257}button:focus-visible{outline:4px solid #6d7434;outline-offset:2px}
+#menu{position:fixed;inset:0;margin:auto;width:min(480px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 24px);overflow:auto;background:#fff1d0;border-radius:28px;padding:26px 24px 22px}
+#menu.main{margin:auto 5vw auto auto}
+#menu.small{inset:14px 14px auto auto;margin:0;width:min(270px,calc(100vw - 28px));padding:16px}
+#mp{margin:8px 0 16px;white-space:pre-line}
+#mb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mb button{grid-column:span 2}#mb .c,#mb .q{grid-column:span 1}#mb .q{background:#ead6a8}#mb .q:hover{background:#dfc68c}
+#mb .p{background:#a8321f;color:#fff1d0;font:400 25px/1.1 Chango,Impact,sans-serif;min-height:62px}#mb .p:hover{background:#c33d27}
+.main h1{font-size:64px}
+.small h1{font-size:26px}.small #mb .p{font-size:18px;min-height:52px}.small #mb button{font-size:15px;grid-column:span 2;min-height:44px}
+.keys #mb{grid-template-columns:repeat(6,1fr)}.keys #mb button{grid-column:span 1;padding:4px;font-size:20px}.keys #mb .k2{grid-column:span 3;font-size:17px}.keys #mp{font-size:26px}
+#hud{position:fixed;top:12px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:12px;pointer-events:none}
+#hud b{background:#fff1d0;border-radius:99px;padding:7px 16px;font-size:16px}#tm{font:400 40px/1 Chango,Impact,sans-serif;color:#fff1d0;background:#a8321f;border-radius:22px;min-width:92px;text-align:center;padding:10px 14px}
+#toast{position:fixed;left:50%;top:92px;transform:translate(-50%,-12px);opacity:0;background:#ffd257;color:#3b160b;border-radius:99px;padding:10px 24px;font-size:22px;font-weight:800;text-align:center;max-width:92vw;transition:.18s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+#hint{position:fixed;left:0;right:0;bottom:22px;text-align:center;color:#fff6e0;font-size:19px;font-weight:800;text-shadow:0 0 5px #3b160b,0 2px 3px #3b160b;pointer-events:none;padding:0 20px}
+#act{position:fixed;right:22px;bottom:58px;width:104px;height:104px;border-radius:50%;background:#a8321f;color:#fff1d0;font-size:19px;touch-action:none}
+#stick{position:fixed;width:116px;height:116px;margin:-58px;border-radius:50%;background:#fff1d055;pointer-events:none}#stick i{position:absolute;inset:30px;border-radius:50%;background:#fff1d0}
+#cut{position:fixed;inset:0;pointer-events:none}#cut::before,#cut::after{content:"";position:absolute;left:0;right:0;height:0;background:#2a140a;transition:height .3s}#cut::before{top:0}#cut::after{bottom:0}#cut.on::before,#cut.on::after{height:9vh}
+#fade{position:fixed;inset:0;background:#2a140a;opacity:0;pointer-events:none}
+#vr{position:fixed;left:18px;bottom:18px;background:#6d7434;color:#fff6e0;font-size:18px;padding:12px 22px}#vr:hover{background:#7f883d}
+#credit{position:fixed;left:18px;bottom:84px;max-width:300px;color:#fff6e0;text-shadow:0 0 5px #3b160b,0 1px 2px #3b160b;font-size:15px;pointer-events:none}
+#load{position:fixed;inset:0;background:#e8b765;display:grid;place-content:center;text-align:center;gap:14px}#load h1{font-size:64px}#load div{width:min(320px,80vw);height:16px;border-radius:9px;background:#fff1d0;overflow:hidden;margin:auto}#bar{display:block;height:100%;width:3%;background:#a8321f;border-radius:9px;transition:width .15s}
+@media(max-width:820px){#menu.main{margin:auto auto 12px;max-height:60dvh}.main h1{font-size:46px}#credit{display:none}}
+@media(max-width:520px){#hud b{padding:6px 10px;font-size:14px}#hud{gap:7px}#tm{font-size:32px;min-width:76px}#toast{font-size:18px}.small{max-height:44dvh!important}}
+@media(prefers-reduced-motion:reduce){#toast,#cut::before,#cut::after{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1" aria-label="Weenies game"></canvas>
+<div id="cut"></div>
+<div id="hud" hidden><b><span id="ca">0</span> running</b><span id="tm">75</span><b><span id="co">0</span> safe, <span id="ce">0</span> eaten</b></div>
+<div id="hint"></div>
+<p id="credit">Move with arrow keys or WASD. Space jumps, dashes and pounces. Q and E turn the view.</p>
+<button id="act" hidden><span id="actl">JUMP</span></button>
+<div id="stick" hidden><i></i></div>
+<div id="toast" role="status"></div>
+<section id="menu" hidden><h1 id="mh"></h1><p id="mp"></p><div id="mb"></div></section>
+<button id="vr" hidden>Play in your headset</button>
+<div id="fade"></div>
+<div id="load"><h1>Weenies</h1><div><span id="bar"></span></div><span id="lt">Heating up the grill…</span></div>
+<script src="three.min.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="dogs.js"></script>
+<script src="models.js"></script>
+<script src="yard.js"></script>
+<script src="look.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+<script src="headset.js"></script>
+</body>
+</html>
