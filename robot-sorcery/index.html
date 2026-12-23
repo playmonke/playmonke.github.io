@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Robot Sorcery</title>
+<meta name="claude:search" content="Robot Sorcery is a playable 3D first-person robot fighting sandbox. The player is a blocky metal robot with a lab on a sunset plaza, who builds other robots, rips the panel off their backs to program their powers, then fights them. There are 62 powers, from slashes and lightning to a goo suit and a scrap shrine, plus a power shop, bounce pads and an arena. On its own site, up to six friends can join with a room code or a public lobby. Works with keyboard and mouse, touch or a VR headset.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"Russo One";src:url(russo.woff2)}@font-face{font-family:Nunito;font-weight:800;src:url(nunito.woff2)}
+:root{color-scheme:dark;--bg:#3a2a6b;--ink:#fff;--hot:#ff7a2f;--deep:#2c2450;--teal:#7df9e9;--gold:#ffd257}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:800 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}h1,.big{font-family:"Russo One",Impact,sans-serif;font-weight:400;line-height:1;margin:0}
+button{font:400 18px/1.1 "Russo One",Impact,sans-serif;color:#fff;background:var(--hot);border:0;border-radius:10px;padding:14px 20px;min-height:44px;cursor:pointer;box-shadow:inset 0 -4px #0003}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#game,#hud{position:fixed;inset:0}#hud{pointer-events:none;text-shadow:0 2px 0 #2c2450aa}
+#bars{position:absolute;left:16px;top:14px;width:min(240px,44vw)}.bar{height:20px;border-radius:7px;background:#2c2450cc;overflow:hidden;margin-bottom:6px;position:relative}.bar i{display:block;height:100%;width:100%;background:#7be08a}.bar b{position:absolute;inset:0;font-size:13px;line-height:20px;padding-left:8px}
+#en i{background:var(--gold)}#coins{font-size:20px}
+#slots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px}#slots div{background:#2c2450cc;border-radius:10px;padding:7px 12px;font-size:14px;text-align:center;white-space:nowrap}#slots b{color:var(--gold)}#slots .off{opacity:.45}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #2c2450}
+#toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);width:92vw;text-align:center;font-size:clamp(20px,3.6vw,36px)}
+#prompt{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);background:var(--deep);border-radius:10px;padding:9px 16px;max-width:88vw;text-align:center}
+#score{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:26px;background:var(--deep);border-radius:10px;padding:8px 16px;white-space:nowrap}
+#fade{position:absolute;inset:0;background:#2c2450;opacity:0}#ouch{position:absolute;inset:0;background:#ff4f5e;opacity:0;transition:opacity .3s}
+#touch button{position:absolute;pointer-events:auto;border-radius:50%;padding:0;width:66px;height:66px;font-size:14px;touch-action:none;opacity:.92}
+#stick{position:absolute;left:24px;bottom:84px;width:116px;height:116px;border-radius:50%;background:#ffffff33}#knob{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#ffffffcc}
+#menu{position:fixed;inset:0;overflow:auto;touch-action:auto;padding:clamp(18px,4vw,52px);display:flex;flex-direction:column;justify-content:space-between;gap:22px;background:linear-gradient(90deg,#3a2a6bf2,#3a2a6bb8 42%,#3a2a6b00 76%)}
+#menu h1{font-size:clamp(46px,min(10vw,15vh),100px);line-height:.9}#menu p{max-width:36ch;margin:14px 0 0;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#play{font-size:26px;padding:18px 36px}#vr{font-size:22px;background:#1f9385}.dim{background:#ffffff2b}
+#keys{background:#3a2a6bd9;border-radius:12px;padding:10px 14px;align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:#e3daff}#keys b{color:var(--gold)}
+</style>
+<div id="game"></div>
+<div id="hud" hidden><div id="ouch"></div>
+ <div id="bars"><div class="bar" id="hp"><i></i><b></b></div><div class="bar" id="en"><i></i><b></b></div><div id="coins" class="big"></div></div>
+ <div id="score" class="big" hidden></div><div id="cross"></div><div id="toast" class="big"></div><div id="prompt" hidden></div><div id="slots"></div>
+ <div id="touch" hidden><div id="stick"><div id="knob"></div></div></div><div id="fade"></div></div>
+<main id="menu"><div><h1>Robot<br>Sorcery</h1><p>Build robots in your lab, rip open their backs, program their powers, then fight them. Buy powers, visit labs and battle in the arena.</p>
+ <div class="row"><button id="play">Play</button><button id="vr" hidden>Play in VR</button><button id="snd" class="dim">Sound on</button></div><p id="err" role="status"></p></div>
+ <div id="keys"></div></main>
+<script src="peerjs.min.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module">try{await Promise.race([document.fonts.load('40px "Russo One"'),new Promise(r=>setTimeout(r,3000))])}catch{}
+import('./main.js').catch(e=>{console.error(e);document.getElementById('err').textContent="The game couldn't start here. Try reloading the page."});</script>
+</body></html>
