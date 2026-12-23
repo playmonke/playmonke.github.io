@@ -6,10 +6,11 @@ function setSound(v){on=v;audio();if(out)out.gain.setTargetAtTime(v?.8:0,ac.curr
 const env=(v,a,h,r)=>{const g=ac.createGain(),t=ac.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+h);g.gain.exponentialRampToValueAtTime(.0001,t+a+h+r);return g};
 const PITCH={brat:1,noodle:1.1,dweeb:.92};
 /* screams are made once by voice.js, then played back */
-const VB={},VS=32000;function take(key,o){if(VB[key])return VB[key];const y=voice(o,VS),b=ac.createBuffer(1,y.length,VS);b.copyToChannel(y,0);return VB[key]=b}
+const VB={},VS=32000;const RAW={};function take(key,o){if(VB[key])return VB[key];const y=RAW[key]||(RAW[key]=voice(o,VS));if(!ac)return;const b=ac.createBuffer(1,y.length,VS);b.copyToChannel(y,0);return VB[key]=b}
 const scrBuf=(kind,slow,n)=>{const k='chip',o=SCREAMS[k](PITCH[kind]*(slow?.90:1));if(slow){o.d*=1.65;o.re*=1.6;if(o.hic)o.hic*=.65}return take([k,kind,slow,n].join(),o)};
 const yipBuf=(kind,n)=>take('y'+kind+n,YIPS[n](PITCH[kind]));
-function warm(){if(!ac)return;const L=[];for(const k of['brat','noodle','dweeb']){for(let n=0;n<3;n++)L.push(()=>yipBuf(k,n));for(const s of[0,1])for(let n=0;n<2;n++)L.push(()=>scrBuf(k,s,n))}const go=()=>{const f=L.shift();if(f){f();setTimeout(go,25)}};go()}
+function warmList(){const L=[];for(const k of['brat','noodle','dweeb']){for(let n=0;n<3;n++)L.push(()=>yipBuf(k,n));for(const s of[0,1])for(let n=0;n<2;n++)L.push(()=>scrBuf(k,s,n))}return L}
+function warm(){const L=warmList(),go=()=>{const f=L.shift();if(f){f();setTimeout(go,10)}};go()}
 function play(b,v,rate){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(out);s.start()}
 function scream(kind,vol,slow=1){if(!ac||!on)return;play(scrBuf(kind,slow>1.3?1:0,Math.random()*2|0),vol*2.1,.96+Math.random()*.09)}
 function eek(kind,p,vol){if(!ac||!on||vol<.004)return;play(yipBuf(kind,Math.random()*3|0),vol*1.5,.88+p*.26+Math.random()*.08)}
