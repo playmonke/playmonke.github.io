@@ -141,7 +141,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
 renderer.xr.setFoveation(1);
-try{ renderer.xr.setFramebufferScaleFactor(1); }catch(e){}
+try{ renderer.xr.setFramebufferScaleFactor(.85); }catch(e){}
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const FOG_FOREST = new THREE.Color(0x9cc8a0), FOG_ROY = new THREE.Color(0xa8d4f0), FOG_DARK = new THREE.Color(0x000000), FOG_OBBY = new THREE.Color(0xbfe6ff), FOG_XMAS = new THREE.Color(0x0e1f45), FOG_PLAY = new THREE.Color(0xf1ddff), FOG_SAFE = new THREE.Color(0x14171c), FOG_BR = new THREE.Color(0x4a4124), FOG_POOL = new THREE.Color(0x9fd8e6), FOG_NM = new THREE.Color(0x1a0508), FOG_DREAM = new THREE.Color(0xf3dcff);
@@ -3436,7 +3436,7 @@ function mmItems(){ const out = [];
     for(const [k, L] of Object.entries(LEVEL_MON).sort((a, b) => a[1] - b[1])){ const own = prof.owned.includes(k); out.push({ t: MON[k].name.toUpperCase(), s: own ? 'UNLOCKED' : 'LEVEL ' + L, bg: own ? '#2e7d4f' : '#2a2f39', go: () => { if(own){ prof.equipped = k; showMsg(MON[k].name + ' equipped for Be the Monster!', 1.8); } else { sfx.nope(); showMsg('Reach LEVEL ' + L + ' to unlock the ' + MON[k].name + '!', 2); } } }); }
     out.push({ t: 'TELEPORT MENU', s: tpOK() ? 'UNLOCKED' : 'LEVEL 100', bg: tpOK() ? '#2e7d4f' : '#2a2f39', go: () => { mmTab = 'tp'; mmPage = 0; } }); }
   else if(mmTab === 'tp'){ bossTpTiles().forEach(x => out.push(x)); if(!tpOK()) out.push({ t: 'LOCKED', s: 'the teleport menu unlocks at LEVEL 100', bg: '#5a1a1a', go: () => { sfx.nope(); } }); else for(const [n, c, f] of TP_SPOTS()) out.push({ t: n, s: 'tap to teleport', bg: c, go: () => teleportTo(n, f) }); }
-  else if(mmTab === 'me'){ for(const it of meItems()) out.push(it); }
+  else if(mmTab === 'me'){ for(const it of meItems()) out.push(it); if(typeof fpsTile === 'function') out.push(fpsTile()); }
   else if(mmTab === 'plush'){ for(const it of plushTiles()) out.push(it); }
   else if(mmTab === 'wrist'){ for(const it of wristItems()) out.push(it); }
   else if(mmTab === 'windex'){ for(const it of wristIndexItems()) out.push(it); }
@@ -5157,6 +5157,7 @@ function perfCull(dt){
     if(off && !L.userData._pfMask){ L.userData._pfMask = L.layers.mask; L.layers.mask = 0; } else if(!off && L.userData._pfMask){ L.layers.mask = L.userData._pfMask; L.userData._pfMask = 0; } }
   const n = _cullList.length; if(!n) return; const step = Math.min(n, 900);
   for(let k = 0; k < step; k++){ const o = _cullList[_cullI]; _cullI = (_cullI + 1) % n;
+    if(o.userData._bat || o.userData._dynOff || o.userData._isBatch) continue;
     if(!PERF.on){ if(o.userData._pfMask){ o.layers.mask = o.userData._pfMask; o.userData._pfMask = 0; } continue; }
     const bs = o.geometry.boundingSphere; const e = o.matrixWorld.elements; _sp.copy(bs.center).applyMatrix4(o.matrixWorld);
     const sc = Math.sqrt(Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]));
@@ -5169,7 +5170,7 @@ function perfCull(dt){
 renderer.xr.addEventListener('sessionstart', () => { try{ const s = renderer.xr.getSession(); if(s && s.updateTargetFrameRate && s.supportedFrameRates && [...s.supportedFrameRates].includes(72)) s.updateTargetFrameRate(72).catch(() => {}); }catch(e){} });
 let _pfLast = performance.now();
 function perfFrameEnd(ms){ const now = performance.now(); const dt = Math.min(.1, (now - _pfLast) / 1000); _pfLast = now;
-  try{ perfFar(); perfCull(dt); }catch(e){}
+  try{ if(typeof v135Tick === 'function') v135Tick(dt); perfFar(); perfCull(dt); }catch(e){}
   PERF.frame = PERF.frame * .9 + ms * .1; PERF.render = PERF.render * .9 + PERF._rt * .1; PERF._rt = 0; PERF._n++; if(now - PERF._t0 > 1000){ PERF.fps = Math.round(PERF._n * 1000 / (now - PERF._t0)); PERF._n = 0; PERF._t0 = now; } }
 window.__v133 = { renderer, scene, PERF, perfCullRebuild, get lightsOn(){ return _lights.filter(L => L.layers.mask !== 0 && L.visible).length; }, get lightsAll(){ return _lights.length; } };
 
@@ -5334,6 +5335,93 @@ function v134Tick(dt, t){ { // flying a bundle mech (OVERLORD / FIGHTER)? use th
     const bk = MECH.on && MECH.fromMini && prof.mini ? BUNDLE_MINI[prof.mini.h] : null; if(bk && prof.armCos !== bk && (prof.armsOwned || []).includes(bk)){ prof.armCos = bk; saveProf(); try { refreshLooks(); sendLook(); } catch(e){} } }
   fgInputTick(); fgOrbitTick(dt); fgFlyTick(dt); fgFxTick(dt); fgSlamTick(dt); myGlovesTick(); glovePunchTick(dt); if(FG.slam && !fighterOn()) fgSlamEnd(); const n = fighterOn() && !FG.slam ? FG.n : 0; if(n !== FG.sent){ FG.sent = n; try { sendLook(); } catch(e){} } }
 window.__v134 = { bossBody: () => bossBody(), fighterOn, fgFling, fgSlam, FG, fgTiles, gloveTiles, buyGlove, glInfo, GLOVES, GL_PRICE, makeGlove, v134Net, v134Look, glovePunchTick, get prof(){ return prof; } };
+
+// ===================== v135: SPEED PASS 2 (Meta VRC.Quest.Performance.1) =====================
+// 1) static batcher: things that never move are merged into a few big meshes (hundreds of draws -> a handful)
+// 2) far-away moving things (wandering monsters etc.) are not drawn past a distance
+// 3) automatic quality: if the headset drops under ~66 fps, the view distance shortens and extras turn off
+// 4) FPS meter (ME tab, or ?fps=1) so real headset numbers can be read off the wrist
+const Q = { level: 0, fps: 72, low: 0, high: 0, batches: [], batched: 0, dynCulled: 0, enabled: true, lastFogBase: null, lastFogSet: null };
+const LAYER_HIDE = 31, HIDE_MASK = 1 << LAYER_HIDE;
+// raycasts still hit merged-away originals (they live on layer 31, which the camera never draws)
+{ const RP = THREE.Raycaster.prototype; const oi = RP.intersectObject, ois = RP.intersectObjects; RP.intersectObject = function(){ this.layers.enable(LAYER_HIDE); return oi.apply(this, arguments); }; RP.intersectObjects = function(){ this.layers.enable(LAYER_HIDE); return ois.apply(this, arguments); }; }
+const _isRig = o => { for(let p = o; p; p = p.parent){ if(p === rig || p === camera) return true; } return false; };
+const _inScene = o => { let p = o; while(p.parent) p = p.parent; return p === scene; };
+const _visChain = o => { for(let p = o; p; p = p.parent){ if(!p.visible) return false; } return true; };
+// ---------- 1) STATIC BATCHER ----------
+const BT = { list: [], idx: 0, listT: 0, buildT: 0, monIdx: 0, sig: new WeakMap(), dyn: new WeakSet(), start: performance.now() };
+const BAT_TYPES = { MeshLambertMaterial: 1, MeshToonMaterial: 1, MeshBasicMaterial: 1, MeshPhongMaterial: 1 };
+const BAD_MAPS = ['alphaMap', 'normalMap', 'bumpMap', 'emissiveMap', 'specularMap', 'envMap', 'lightMap', 'aoMap', 'displacementMap'];
+function batchable(o){ if(!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData._isBatch || o.userData.noBatch) return false; const m = o.material; if(!m || Array.isArray(m) || !BAT_TYPES[m.type] || m.transparent || m.opacity < 1 || m.wireframe || m.alphaTest > 0 || !m.depthWrite || !m.depthTest || m.polygonOffset || m.userData.noBatch) return false;
+  for(const k of BAD_MAPS) if(m[k]) return false; const g = o.geometry; if(!g || !g.attributes.position || g.morphAttributes.position) return false; const n = g.index ? g.index.count : g.attributes.position.count; if(n > 6000 || n < 3) return false; if(o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return false; if(o.renderOrder) return false; return true; }
+function matKey(m){ const c = x => x ? x.getHex() : ''; return [m.type, m.side, m.flatShading ? 1 : 0, m.fog ? 1 : 0, m.toneMapped ? 1 : 0, m.map ? m.map.uuid : '', m.gradientMap ? m.gradientMap.uuid : '', c(m.emissive), m.emissiveIntensity || 0, c(m.specular), m.shininess || 0, m.vertexColors ? 1 : 0].join('|'); }
+function sigOf(o){ const m = o.material; return { geo: o.geometry, gv: o.geometry.attributes.position.version, e: Float32Array.from(o.matrixWorld.elements), l: Float32Array.from(o.matrix.elements), par: o.parent, mat: m, col: m.color ? m.color.getHex() : 0, op: m.opacity, own: o.visible, vis: _visChain(o), wOk: 0, wCh: 0, lOk: 0, lCh: 0 }; }
+const _eq = (a, b) => { for(let i = 0; i < 16; i++) if(Math.abs(a[i] - b[i]) > 1e-5) return false; return true; };
+const matSame = (o, s) => o.geometry === s.geo && o.geometry.attributes.position.version === s.gv && o.material === s.mat && !(s.mat.color && s.mat.color.getHex() !== s.col) && s.mat.opacity === s.op && !s.mat.transparent;
+const localSame = (o, s) => matSame(o, s) && o.parent === s.par && o.visible === s.own && _eq(o.matrix.elements, s.l);
+const worldSame = (o, s) => localSame(o, s) && _visChain(o) === s.vis && _eq(o.matrixWorld.elements, s.e);
+function batchRebuildList(){ BT.list.length = 0; scene.traverse(o => { if(!o.isMesh || o.userData._isBatch) return; if(BT.dyn.has(o)) return; BT.list.push(o); }); BT.idx = 0; }
+// watch candidates a few hundred per frame. "world" = never moves at all; "local" = rides along with a moving parent but never moves relative to it
+function batchObserve(){ const L = BT.list; if(!L.length) return; const N = Math.min(L.length, 700); for(let k = 0; k < N; k++){ if(BT.idx >= L.length) BT.idx = 0; const o = L[BT.idx++]; if(!o || o.userData._bat || BT.dyn.has(o)) continue;
+    if(!batchable(o) || _isRig(o)){ BT.dyn.add(o); continue; } const s = BT.sig.get(o); if(!s){ BT.sig.set(o, sigOf(o)); continue; }
+    const ls = localSame(o, s), ws = ls && worldSame(o, s);
+    if(ls) s.lOk++; else { s.lCh++; s.lOk = 0; } if(ws) s.wOk++; else { s.wCh++; s.wOk = 0; }
+    if(s.lCh >= 2){ BT.dyn.add(o); BT.sig.delete(o); continue; } if(!ws){ s.e = Float32Array.from(o.matrixWorld.elements); s.vis = _visChain(o); } if(!ls){ s.l = Float32Array.from(o.matrix.elements); s.par = o.parent; s.own = o.visible; s.mat = o.material; s.col = o.material.color ? o.material.color.getHex() : 0; s.op = o.material.opacity; s.geo = o.geometry; s.gv = o.geometry.attributes.position.version; } } }
+function bakeInto(o, out, hasUV, M){ const g = o.geometry; const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv, col = g.attributes.color, idx = g.index; const m = o.material; const mc = m.color || new THREE.Color(1, 1, 1);
+  const nm = new THREE.Matrix3().getNormalMatrix(M); const v = new THREE.Vector3(), n = new THREE.Vector3(); const cnt = idx ? idx.count : pos.count; const flip = M.determinant() < 0;
+  for(let t = 0; t < cnt; t++){ const tt = flip ? (t - (t % 3)) + (2 - (t % 3)) : t; const i = idx ? idx.getX(tt) : tt; v.fromBufferAttribute(pos, i).applyMatrix4(M); out.p.push(v.x, v.y, v.z);
+    if(nor){ n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(); out.n.push(n.x, n.y, n.z); } else out.n.push(0, 1, 0);
+    if(hasUV){ if(uv) out.u.push(uv.getX(i), uv.getY(i)); else out.u.push(0, 0); }
+    if(col && m.vertexColors) out.c.push(col.getX(i) * mc.r, col.getY(i) * mc.g, col.getZ(i) * mc.b); else out.c.push(mc.r, mc.g, mc.b); } }
+const BAT_MATS = new Map();
+function batchMaterial(m){ const k = matKey(m); let bm = BAT_MATS.get(k); if(!bm){ bm = m.clone(); bm.vertexColors = true; if(bm.color) bm.color.set(0xffffff); bm.userData = { noBatch: true }; BAT_MATS.set(k, bm); } return bm; }
+function makeBatch(G, local, parent){ const m0 = G[0].material, hasUV = !!m0.map; const out = { p: [], n: [], u: [], c: [] }; for(const o of G) bakeInto(o, out, hasUV, local ? o.matrix : o.matrixWorld);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(out.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(out.n, 3)); if(hasUV) geo.setAttribute('uv', new THREE.Float32BufferAttribute(out.u, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(out.c, 3)); geo.computeBoundingSphere(); geo.computeBoundingBox();
+  const mesh = new THREE.Mesh(geo, batchMaterial(m0)); mesh.matrixAutoUpdate = false; mesh.userData._isBatch = true; mesh.userData._local = local; mesh.raycast = () => {}; (local ? parent : scene).add(mesh); if(local) mesh.updateMatrixWorld(true);
+  const B = { mesh, local, parent, items: G.map(o => ({ o, mask: o.userData._pfMask || o.layers.mask || 1 })) }; for(const it of B.items){ const o = it.o; if(o.userData._dynOff){ o.userData._dynOff = false; Q.dynCulled--; } o.userData._bat = B; o.userData._pfMask = 0; o.layers.mask = HIDE_MASK; }
+  Q.batches.push(B); Q.batched += G.length; return B; }
+function batchBuild(){ const wg = new Map(), lg = new Map(); const p = new THREE.Vector3();
+  for(const o of BT.list){ if(o.userData._bat || BT.dyn.has(o)) continue; const s = BT.sig.get(o); if(!s) continue;
+    if(s.wCh === 0 && s.wOk >= 2 && s.vis && _inScene(o)){ p.setFromMatrixPosition(o.matrixWorld); const key = Math.floor(p.x / 20) + ',' + Math.floor(p.z / 20) + ',' + Math.floor(p.y / 20) + '#' + matKey(o.material); let G = wg.get(key); if(!G){ G = []; wg.set(key, G); } G.push(o); }
+    else if(s.wCh >= 1 && s.lOk >= 2 && o.parent && o.parent !== scene && _inScene(o)){ const key = o.parent.uuid + '#' + matKey(o.material); let G = lg.get(key); if(!G){ G = []; G.parent = o.parent; lg.set(key, G); } G.push(o); } }
+  let made = 0; const tri = G => G.reduce((a, o) => a + (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count), 0);
+  for(const [, G] of wg){ if(G.length < 3 || tri(G) > 180000) continue; makeBatch(G, false); if(++made >= 80) return made; }
+  for(const [, G] of lg){ if(G.length < 2 || tri(G) > 60000) continue; makeBatch(G, true, G.parent); if(++made >= 160) return made; } return made; }
+function unbatch(B, culprit){ for(const it of B.items){ const o = it.o; if(o.userData._bat !== B) continue; o.userData._bat = null; o.layers.mask = it.mask === HIDE_MASK ? 1 : it.mask; const s = BT.sig.get(o); if(s){ s.wOk = 0; s.lOk = 0; } }
+  Q.batched -= B.items.length; if(B.mesh.parent) B.mesh.parent.remove(B.mesh); B.mesh.geometry.dispose(); const i = Q.batches.indexOf(B); if(i >= 0) Q.batches.splice(i, 1);
+  if(culprit){ const s = BT.sig.get(culprit); if(s){ if(B.local || !localSame(culprit, s)){ s.lCh++; if(s.lCh >= 2) BT.dyn.add(culprit); } else s.wCh++; } } }
+// keep watching merged-away originals: if the game moves, recolors, hides or removes one, its batch splits back apart instantly
+function batchMonitor(){ const all = []; for(const B of Q.batches) for(const it of B.items) all.push([B, it.o]); if(!all.length) return; const N = Math.min(all.length, 900);
+  for(let k = 0; k < N; k++){ if(BT.monIdx >= all.length) BT.monIdx = 0; const [B, o] = all[BT.monIdx++]; if(o.userData._bat !== B) continue; const s = BT.sig.get(o);
+    const ok = s && o.layers.mask === HIDE_MASK && (B.local ? (localSame(o, s) && B.mesh.parent === o.parent) : (_inScene(o) && worldSame(o, s)));
+    if(!ok){ unbatch(B, o); return; } } }
+// ---------- 2) far-away moving things aren't drawn ----------
+const DYN = { list: [], idx: 0 }; const DYN_FAR = [48, 36, 28, 22];
+function dynCullTick(){ if(!DYN.list.length || DYN.t0 === undefined || performance.now() - DYN.t0 > 4000){ DYN.t0 = performance.now(); DYN.list.length = 0; for(const o of BT.list){ const sg = BT.sig.get(o); if((BT.dyn.has(o) || (sg && sg.wCh > 0)) && o.isMesh && !_isRig(o) && !o.userData._isBatch) DYN.list.push(o); } for(const B of Q.batches) if(B.local) DYN.list.push(B.mesh); DYN.idx = 0; }
+  const hp = camera.getWorldPosition(new THREE.Vector3()); const far = Math.min(DYN_FAR[Q.level], camera.far); const N = Math.min(DYN.list.length, 500); const wp = new THREE.Vector3();
+  for(let k = 0; k < N; k++){ if(DYN.idx >= DYN.list.length) DYN.idx = 0; const o = DYN.list[DYN.idx++]; if(o.userData._bat) continue; wp.setFromMatrixPosition(o.matrixWorld); const r = o.geometry && o.geometry.boundingSphere ? o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() : 1; const off = wp.distanceTo(hp) - r > far && r < 12;
+    if(off && !o.userData._dynOff){ o.userData._dynOff = true; if(!o.userData._pfMask) o.userData._pfMask = o.layers.mask || 1; o.layers.mask = 0; Q.dynCulled++; }
+    else if(!off && o.userData._dynOff){ o.userData._dynOff = false; if(o.userData._pfMask){ o.layers.mask = o.userData._pfMask; o.userData._pfMask = 0; } Q.dynCulled--; } } }
+// ---------- 3) automatic quality ----------
+const Q_FAR = [1, .8, .64, .52];
+function qualityApply(){ const f = scene.fog; if(f){ if(Q.lastFogSet === null || Math.abs(f.far - Q.lastFogSet) > .01){ Q.lastFogBase = f.far; Q.lastNearBase = f.near; } const want = Q.lastFogBase * Q_FAR[Q.level]; f.far = want; f.near = Math.min(Q.lastNearBase, want * .55); Q.lastFogSet = f.far; }
+  window.__v133q = Q.level; }
+function qualityTick(fps, dt){ if(state.mode !== 'vr' && !window.__qtest) return; if(fps < 66){ Q.low += dt; Q.high = 0; } else if(fps > 71){ Q.high += dt; Q.low = 0; } else { Q.low = Math.max(0, Q.low - dt); }
+  if(Q.low > 2.5 && Q.level < 3){ Q.level++; Q.low = 0; } if(Q.high > 20 && Q.level > 0){ Q.level--; Q.high = 0; } }
+// ---------- 4) FPS meter ----------
+const FPSM = (() => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const g = cv.getContext('2d'); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.16, .04), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false })); m.renderOrder = 9999; m.position.set(-.13, -.12, -.5); m.visible = false; m.frustumCulled = false; m.userData.noBatch = true; camera.add(m);
+  const div = document.createElement('div'); div.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:50;background:rgba(0,0,0,.6);color:#7dff9a;font:bold 14px monospace;padding:3px 7px;border-radius:5px;display:none'; document.body.appendChild(div);
+  let last = ''; return { set(txt, col){ if(txt === last) return; last = txt; g.clearRect(0, 0, 256, 64); g.fillStyle = 'rgba(0,0,0,.62)'; g.fillRect(0, 0, 256, 64); g.fillStyle = col; g.font = 'bold 34px monospace'; g.textBaseline = 'middle'; g.fillText(txt, 12, 33); tex.needsUpdate = true; div.textContent = txt; div.style.color = col; }, show(on){ m.visible = on && state.mode === 'vr'; div.style.display = on && state.mode !== 'vr' ? 'block' : 'none'; } }; })();
+const fpsOn = () => !!prof.showFps || /[?&]fps=1/.test(location.search);
+function fpsTile(){ return { t: 'FPS METER', s: fpsOn() ? 'ON - tap to turn off' : 'OFF - tap to turn on', bg: fpsOn() ? '#2e7d4f' : '#2a2f39', go: () => { prof.showFps = !prof.showFps; saveProf(); } }; }
+// ---------- the tick ----------
+const QT = { n: 0, t0: performance.now(), fps: 72 };
+function v135Tick(dt){ const now = performance.now(); QT.n++; if(now - QT.t0 >= 500){ QT.fps = QT.n * 1000 / (now - QT.t0); QT.n = 0; QT.t0 = now; Q.fps = QT.fps; }
+  try{ qualityTick(QT.fps, dt); qualityApply();
+    if(Q.enabled && now - BT.start > 6000){ if(now - BT.listT > 9000){ BT.listT = now; batchRebuildList(); } batchObserve(); batchMonitor(); if(now - BT.buildT > 2500){ BT.buildT = now; batchBuild(); } dynCullTick(); }
+    FPSM.show(fpsOn()); if(fpsOn()){ const f = Math.round(QT.fps); FPSM.set('FPS ' + f + '  Q' + Q.level, f >= 70 ? '#7dff9a' : f >= 60 ? '#ffd23f' : '#ff5a5a'); } }catch(e){ if(!v135Tick.err){ v135Tick.err = 1; console.warn('v135', e); } } }
+window.__v135 = { Q, BT, batchBuild, batchRebuildList, unbatch, get draws(){ return renderer.info.render.calls; } };
 
 // ---------- toxic waste traps ----------
 const traps = [];
