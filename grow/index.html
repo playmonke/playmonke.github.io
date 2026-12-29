@@ -401,7 +401,7 @@ function frogGuy(w,pi){fine=true;const g=new T.Group();w.s.add(g);const mats=[],
    fear=self0.scare?1.35:lerp(fear,self0.want||0,1-Math.exp(-7*dt));fren=lerp(fren,.32+late+sp*.22,1-Math.exp(-.7*dt));self0.sq=Math.max(0,self0.sq-dt*4);const pop=Math.sin(self0.sq*PI),wild=clamp(fren+fear*.5,0,1.2),k=1-Math.exp(-18*dt),live=calm?0:1;
    if((dart-=dt)<0){dart=.09+Math.random()*(.45-wild*.28);let x,z;if(fear>.3&&Math.random()<.75){x=jx;z=jz}else if(food&&Math.random()>wild*.35){x=food.position.x-P.x;z=food.position.z-P.z}else{x=Math.random()*2-1;z=Math.random()*2-1}const l=Math.hypot(x,z)||1;dx=x/l;dz=z/l}
    w.holes.value[slot].set(P.x,P.z,R*(1+pop*.08),0);/* panting: in, out, in, out. faster the more worked up he is; he holds his breath in a tug of war, then lets it all go */
-   if(st)held=Math.min(1,held+dt*3);else{const o=pp;pp+=dt*(1.5+wild*1.5+fear*.9);if(held>.3){pp=Math.ceil(pp)+.5;held=0;if(self0===w.me)pant(false,1.3,fear,R)}else if(Math.floor(o*2)!=Math.floor(pp*2)&&self0===w.me)pant(Math.floor(pp*2)%2==0,wild,fear,R)}
+   if(st)held=Math.min(1,held+dt*3);else{const o=pp;const rt=2.7+wild*.9+fear*.8;pp+=dt*rt;if(held>.3){pp=Math.ceil(pp)+.5;held=0;if(self0===w.me)pant(false,1.3,fear,R)}else if(Math.floor(o*2)!=Math.floor(pp*2)&&self0===w.me)pant(Math.floor(pp*2)%2==0,wild,fear,R,rt)}
    const puff=st?0:Math.sin(pp*PI*2)*live,chomp=puff*(.022+wild*.045),shake=live*(st*.05+fear*.025),b=pop*.13;
    pit.scale.set(R*(1+b),Math.max(1.1,R*1.15),R*(1+b));body.scale.set(R*(1+b+chomp),R*(1-b*.5+puff*.07*wild),R*(1+b+chomp*.7));body.position.set(Math.sin(t*57)*shake*R,0,Math.cos(t*63)*shake*R);ring.scale.setScalar(R);
    const blink=t%3.7<.12||(t+1.1)%5.3<.1;
@@ -423,10 +423,13 @@ function frogGuy(w,pi){fine=true;const g=new T.Group();w.s.add(g);const mats=[],
  self0.paint(pi);return self0}
 
 /* one breath: airy noise shaped like a mouth, with a tiny voice in it. bigger guys sound deeper */
-function pant(inhale,wild,fear,R){if(!on||!air||!(mode=='play'||mode=='solo')||clock<outTill)return;const t=ac.currentTime,big=wild>1.2,sz=1/(1+(R-.55)*.28),d=(inhale?.1:.13)/(1+wild*.25)*(big?2.4:1),v=(big?.105:.03+Math.min(1,wild)*.038+fear*.016)*(inhale?.6:1),j=1+Math.random()*.08;
- const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*(inhale?.6:.22));g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(ac.destination);
- const n=ac.createBufferSource();n.buffer=air;for(const[f,q,a]of inhale?[[1150,2.2,1],[2500,3,.35]]:[[720,2.4,1.25],[1500,3,.4]]){const b=ac.createBiquadFilter(),h=ac.createGain();b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f*sz*j,t);b.frequency.linearRampToValueAtTime(f*sz*j*(inhale?1.2:.78),t+d);h.gain.value=a*2;n.connect(b).connect(h).connect(g)}n.start(t,Math.random());n.stop(t+d+.02);
- const o=ac.createOscillator(),a=ac.createGain();o.type='triangle';const f=(inhale?330:255)*sz*j*(1+fear*.45);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(inhale?1.15:.72),t+d);a.gain.value=(inhale?.12:.3)+fear*.3;o.connect(a).connect(g);o.start(t);o.stop(t+d+.02)}
+/* one breath, made only of air: no note in it anywhere. out is a quick open "hah", in is a softer, thinner sip */
+function pant(inhale,wild,fear,R,rate=3.4){if(!on||!air||!(mode=='play'||mode=='solo')||clock<outTill)return;const big=wild>1.2;breath(ac,ac.destination,ac.currentTime,inhale,(big?.13:.048+Math.min(1,wild)*.033+fear*.02),(big?.42:(inhale?.4:.56)/rate),1/(1+(R-.55)*.22))}
+function breath(ac,to,t,inhale,v,d,sz){const j=.94+Math.random()*.12,g=ac.createGain(),n=ac.createBufferSource(),N=24,env=new Float32Array(N);
+ /* out bursts from the throat and fades. in swells up and stops short */
+ for(let i=0;i<N;i++){const x=i/(N-1);env[i]=v*(inhale?.42*Math.sin(Math.PI*x**1.5):Math.min(1,x/.14)*(1-x)**1.5)}env[0]=env[N-1]=0;g.gain.setValueAtTime(0,t);g.gain.setValueCurveAtTime(env,t,d);g.connect(to);n.buffer=air;
+ const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=inhale?900:320;hp.connect(g);
+ for(const[f,q,a,e]of inhale?[[1700,.9,1,1.25],[3300,1.1,.7,1.15]]:[[780,.9,1.5,.8],[1500,1,1.15,.82],[2900,.8,.75,.7]]){const b=ac.createBiquadFilter(),h=ac.createGain();b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f*sz*j,t);b.frequency.linearRampToValueAtTime(f*sz*j*e,t+d);h.gain.value=a;n.connect(b).connect(h).connect(hp)}n.start(t,Math.random()*.4);n.stop(t+d+.02)}
 
 /* the scream: a squeaky, wobbly yell that shoots up, shakes, and drops away down the other guy's throat */
 function scream(R,vol){if(!on||!air)return;const t=ac.currentTime,z=1/(1+(R-.55)*.3),j=.94+Math.random()*.14,D=.82,g=ac.createGain(),out=ac.createGain(),p=(q,at)=>[q*z*j,t+at];g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.05);g.gain.setValueAtTime(vol,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+D);
