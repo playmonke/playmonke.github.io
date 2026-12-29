@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Grow</title>
+<title>grow</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Shrikhand&display=swap">
 <style>
 :root{color-scheme:light;--bg:#9fd8e6;--ink:#1f2b3a;--hot:#e8505b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
+body,button,input,input::placeholder{text-transform:lowercase}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.4 Fredoka,"Trebuchet MS",sans-serif;overflow:hidden;transition:background .5s}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
@@ -351,7 +352,7 @@ function vac(mode){
  w.s.add(w.items);
  const N=big?1800:1300,cr=new T.InstancedMesh(new T.IcosahedronGeometry(.05,0),new T.MeshLambertMaterial(),N);cr.frustumCulled=false;cr.receiveShadow=true;const cp=Array.from({length:N},(_,i)=>{cr.setColorAt(i,new T.Color(pick(['#8b7b6b','#d9c7a8','#6f6258','#c79b62'])));return{x:rr(.2-HX,HX-.2),z:rr(.2-HZ,HZ-.2),y:.04,s:rr(.6,1.7),st:0}});w.s.add(cr);
  const me=vacuum(w,myCol),g=me.g,inn=me.inn,noz=me.noz;w.me=me;let cnt=0,fx=0;
- return Object.assign(w,{p:g,name:big?'Whole house':retro?'Big bedroom':'The house',d:big?'Six rooms to clean. Walls duck out of your way, and the station wagon is the last bite.':retro?'Tapes and cartridges first, then the boombox, the TV and the arcade machine.':'Clean the whole house. Start with crumbs, then chairs, then the sofa, then the walls.',home:HOME,retro,box,big,walls,room,DH,DV,WX,WZ,ROOMS,wipe(i){const u=dirt.n/20;w.fade=(w.fade||[]);w.fade.push([i?((i%2)?WX:-10):-10,0,i,0,u])},dirt,hot:'#ef5a38',look:0,hum:1,
+ return Object.assign(w,{p:g,name:big?'Home':retro?'Big bedroom':'The house',d:big?'Six rooms to clean. Walls duck out of your way, and the station wagon is the last bite.':retro?'Tapes and cartridges first, then the boombox, the TV and the arcade machine.':'Clean the whole house. Start with crumbs, then chairs, then the sofa, then the walls.',home:HOME,retro,box,big,walls,room,DH,DV,WX,WZ,ROOMS,wipe(i){const u=dirt.n/20;w.fade=(w.fade||[]);w.fade.push([i?((i%2)?WX:-10):-10,0,i,0,u])},dirt,hot:'#ef5a38',look:0,hum:1,
   eatTest(m,dist,R){if(walls.some(q=>!q.userData.st)&&!m.userData.wall&&room(m.position.x,m.position.z)!=room(noz.x,noz.z))return false;return Math.hypot(m.position.x-noz.x,m.position.z-noz.z)<R*1.05+m.userData.s*.6},
   start(m,R){const h=m.userData.s/R;m.userData.rate=3.6;if(m.userData.s>.42&&h>.48){/* a big bite: clamp on, strain, then gulp */
    const d=Math.min(.85,.22+(h-.48)*1.35)*(m.userData.wall?.45:1);w.hold=Math.max(w.hold||0,clock+d);w.strain=h;m.userData.rate=1/(d+.1);if(on&&hum)hum.eat(m.userData.s*1.3);buzz(.25+h*.6,d*1000)}
@@ -490,7 +491,7 @@ function makeSwamp(){const HX=20,HZ=15,pads=[],bumps=[],P=[],G='#8b9142',G2='#6c
  let run=0,runT=0,tick0=0;const PENT=[0,2,4,7,9,12,14,16,19,21,24];
  const sip=()=>{/* quick little pips that climb while you keep going */const t=clock;if(t-runT>.55)run=0;runT=t;run++;if(t<tick0)return;tick0=t+.055;const n=PENT[Math.min(PENT.length-1,run/9|0)];if(on)note1(392*2**(n/12)*(.99+Math.random()*.02),.017,.05,520*2**(n/12));buzz(.1+Math.min(.16,run*.002),18)};
  const me=frogGuy(w,myCol),g=me.g;w.me=me;let cool=0;
- return Object.assign(w,{p:g,name:'Frog swamp',home:V(0,0,0),retro:1,big:1,guys:1,frogs:1,walls:[],ROOMS:['The swamp'],room:()=>0,box:()=>[-HX,-HZ,HX*2,HZ*2],wipe(){},suck(P,R,dt,mine){let moved=false;const far=R*1.75+.3;for(let i=0;i<SN;i++){const c=sp0[i];if(c.st==2)continue;const dx=P.x-c.x,dz=P.z-c.z;if(!c.st&&(Math.abs(dx)>far||Math.abs(dz)>far))continue;const q=Math.hypot(dx,dz);if(q>far*1.25){if(c.st)c.st=0;continue}if(!c.st&&q>far)continue;c.st=1;const k=Math.min(1,dt*(R*5+3.4)/(q+.05));c.x+=dx*k+dz*k*.45;c.z+=dz*k-dx*k*.45;c.a+=dt*9;const e=q/far;c.y=e>.45?.05+Math.sin((1-e)*5)*.22*R:Math.max(-R,c.y-dt*(3+R*3));if(e<.3&&c.y<-.12||q<R*.18){c.st=2;dummy.scale.setScalar(0);if(mine)sip()}else dummy.scale.setScalar(c.s*(e<.5?.55+e*.9:1));dummy.position.set(c.x,c.y,c.z);dummy.rotation.set(0,c.a,0);dummy.updateMatrix();w.specks.setMatrixAt(i,dummy.matrix);moved=true}dummy.rotation.set(0,0,0);if(moved)w.specks.instanceMatrix.needsUpdate=true},wiper:{quad(){},flush(){},dispose(){}},hot:'#b75435',hum:0,
+ return Object.assign(w,{p:g,name:'Swamp',home:V(0,0,0),retro:1,big:1,guys:1,frogs:1,walls:[],ROOMS:['The swamp'],room:()=>0,box:()=>[-HX,-HZ,HX*2,HZ*2],wipe(){},suck(P,R,dt,mine){let moved=false;const far=R*1.75+.3;for(let i=0;i<SN;i++){const c=sp0[i];if(c.st==2)continue;const dx=P.x-c.x,dz=P.z-c.z;if(!c.st&&(Math.abs(dx)>far||Math.abs(dz)>far))continue;const q=Math.hypot(dx,dz);if(q>far*1.25){if(c.st)c.st=0;continue}if(!c.st&&q>far)continue;c.st=1;const k=Math.min(1,dt*(R*5+3.4)/(q+.05));c.x+=dx*k+dz*k*.45;c.z+=dz*k-dx*k*.45;c.a+=dt*9;const e=q/far;c.y=e>.45?.05+Math.sin((1-e)*5)*.22*R:Math.max(-R,c.y-dt*(3+R*3));if(e<.3&&c.y<-.12||q<R*.18){c.st=2;dummy.scale.setScalar(0);if(mine)sip()}else dummy.scale.setScalar(c.s*(e<.5?.55+e*.9:1));dummy.position.set(c.x,c.y,c.z);dummy.rotation.set(0,c.a,0);dummy.updateMatrix();w.specks.setMatrixAt(i,dummy.matrix);moved=true}dummy.rotation.set(0,0,0);if(moved)w.specks.instanceMatrix.needsUpdate=true},wiper:{quad(){},flush(){},dispose(){}},hot:'#b75435',hum:0,
   reach:R=>R*1.75+.45,
   eatTest(m,dist,R){if(cool>0||dist>w.reach(R)+m.userData.s*.4)return false;cool=.19-me.mood().fren*.04;return true},
   start(m,R){const u=m.userData,h=u.s/R;u.st=1;u.lk=1;u.t=0;u.o=m.position.clone();u.d=.2;me.lick=m;if(on)note1(270+Math.random()*50,.022,.07,430);
@@ -755,7 +756,7 @@ function makeYard(){const HX=20,HZ=15,time={value:0},pat=(x,z)=>x<-11&&z<-9.6,
  for(let i=0;i<27;i++){const x=-19.2+i*1.48,y=2.15-Math.sin((i%6)/6*PI)*.35;S.push([cone(.2,.36,3),[RP.r,RP.y,RP.t,RP.c,RP.o][i%5],x,y,-HZ-.1,{rx:PI}])}decor(w,S);
  const P=[],B=[],flat=[];const blade=(x,z,h,q,wd,lx,lz)=>{P.push(x-Math.cos(q)*wd,0,z-Math.sin(q)*wd,x+Math.cos(q)*wd,0,z+Math.sin(q)*wd,x+lx,h,z+lz);B.push(0,0,1)};for(let i=0;i<6;i++){const a=i*1.047+.3,r=.05+(i%3)*.05;blade(Math.cos(a)*r*1.6,Math.sin(a)*r*1.6,.34+(i*7%5)*.055,a+H,.058,Math.cos(a)*(.07+(i%2)*.06),Math.sin(a)*(.07+(i%2)*.06))}
  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(P,3));gg.setAttribute('normal',new T.Float32BufferAttribute(P.map((_,i)=>i%3==1?1:0),3));gg.setAttribute('tip',new T.Float32BufferAttribute(B,1));standing(w,HX,HZ,7600,gg,['#8b9a3c','#9aa848','#a9b356','#7f8f38'],'.1',time,'.045',[[.9,1.35],[.75,1.3]]);
- return fieldMap(w,{name:'The backyard',yum:'The whole lawn is mown!',guy:mowerGuy,hot:'#c4412b',home:V(0,0,4),top:2.75,ex:1,motor:1,things,tick:t=>{time.value=t}})}
+ return fieldMap(w,{name:'Backyard',yum:'The whole lawn is mown!',guy:mowerGuy,hot:'#c4412b',home:V(0,0,4),top:2.75,ex:1,motor:1,things,tick:t=>{time.value=t}})}
 function makeSnow(){const HX=20,HZ=15,pond=(x,z)=>((x+13)/4.4)**2+((z-9.4)/3.2)**2<1,time={value:0},
  things=[['cabn',-14.2,-11.4,.25],['cabn',14.4,-11.2,-.3],['cabn',1,-12.8,0],['iglo',16.4,10,-.7],['slgh',7.6,-11.6,.5],['xtree',-6.6,-12],['xtree',17.8,-1.4,1],['man9',-17.4,4.4,.6],['man9',-8.2,12.6,-.3],['man9',10.4,13.4,.2],['man9',-18.6,-5.6,.5],['bench',-18.4,1.2,.9],['logs',-9.8,-13.4,.1],['logs',10.2,-13.9,-.2],['sldg',4.6,-14,.7],['sldg',18.4,4.4,2],['lamq',-10.8,-8.4],['lamq',10.6,-8.4],['lamq',-2.6,-9.9],['lamq',4.4,-9.9],['mail',-17.6,-8.4],['mail',18,-8.2],['giftL',-5.2,-10.4,.3],['gift',-7.6,-10.2],['gift',-6.7,-9.9,.4],['gift',-8.4,-11],['giftL',19,-3,.2],['gift',19.2,.2]],
  under=things.map(([k,x,z])=>[x,z,K[k].s*(k=='lamq'?.6:.95)]);
@@ -774,7 +775,7 @@ function makeSnow(){const HX=20,HZ=15,pond=(x,z)=>((x+13)/4.4)**2+((z-9.4)/3.2)*
  for(let i=0;i<=5;i++)S.push([cyl(.08,.1,3.4,8),RP.w,-19+i*7.6,1.7,-HZ-.5]);for(let i=0;i<5;i++)for(let j=1;j<9;j++){const k=j/9;S.push([sph(.12,7),[RP.r,RP.y,RP.t,RP.o][j%4],-19+(i+k)*7.6,3.3-Math.sin(k*PI)*.85,-HZ-.42])}decor(w,S);
  const lump=new T.SphereGeometry(.36,16,4,0,6.2832,0,1.5).scale(1,.5,1);{/* lit almost like flat ground, so each drift melts into the next */const n=lump.attributes.normal;for(let i=0;i<n.count;i++){const v=V(n.getX(i)*.5,n.getY(i)*.5+.75,n.getZ(i)*.5).normalize();n.setXYZ(i,v.x,v.y,v.z)}}lump.setAttribute('tip',new T.Float32BufferAttribute(new Float32Array(lump.attributes.position.count).fill(1),1));standing(w,HX,HZ,1000,lump,['#f3e7de','#f6ebe2','#f1e3db'],'0.',time,'0.',[[1.2,3.2],[.4,.9]]);
  const FN=300,fm=new T.MeshBasicMaterial({color:'#fff3e0'});fm.onBeforeCompile=q=>{q.uniforms.tm=time;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform float tm;').replace('#include <project_vertex>','float id=float(gl_InstanceID);vec4 mvPosition=instanceMatrix*vec4(transformed,1.);float y0=instanceMatrix[3][1];mvPosition.y+=mod(y0-tm*(.7+fract(id*.37)*.6),9.)-y0;mvPosition.x+=sin(tm*.8+id)*.5;mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;')};const fk=new T.InstancedMesh(new T.OctahedronGeometry(.055,0),fm,FN);for(let i=0;i<FN;i++){dummy.position.set(rr(-HX,HX),rr(0,9),rr(-HZ-2,HZ));dummy.scale.setScalar(1);dummy.updateMatrix();fk.setMatrixAt(i,dummy.matrix)}fk.frustumCulled=false;w.s.add(fk);
- return fieldMap(w,{name:'Snow day',yum:'All the snow is rolled up!',guy:snowGuy,hot:'#c4412b',home:V(0,0,4),top:2.75,ex:1,things,tick:t=>{time.value=t}})}
+ return fieldMap(w,{name:'Snowman',yum:'All the snow is rolled up!',guy:snowGuy,hot:'#c4412b',home:V(0,0,4),top:2.75,ex:1,things,tick:t=>{time.value=t}})}
 /* ---------- game loop ---------- */
 const makers=[0,0,makeVac,makeRetro,makeRetroHouse,makeSwamp,0,0,makeYard,makeSnow];let sv=0,round=0,cur=0,w=null,R=.55,area=.3,shown=.55,total=1,eaten=0,clock=0,done=0,tgt=V(0,0,3),vel=V(),dir=V(0,0,.5),steer=-9,focus=V();
 function swallow(m){const u=m.userData;if(u.no)return;if(clock-lastEat<1.1)combo++;else combo=0;lastEat=clock;w.grow?w.grow(u.s):area+=u.s*u.s*(cur==2?.075:.165);eaten++;blip(w.guys?0:2,u.s);burst(V(w.p.position.x,w.p.position.y+.4,w.p.position.z),u.col,Math.min(12,2+Math.round(u.s*6)),R)}
@@ -919,7 +920,7 @@ function match(dt){soloStep();if(mode=='menu'||mode=='lobby'||mode=='join'||mode
 let netT=0;
 function setCol(i,quiet){myCol=(i+PALS.length)%PALS.length;w?.me?.paint(myCol);if(quiet)return;picked=true;try{localStorage.setItem('vac-col',myCol)}catch(e){}if(mode=='lobby'){if(host){const o=P2.h.c;P2.h.c=-1;let c=myCol;while(freeCol(c)!=c)c=(c+1)%PALS.length;P2.h.c=c;w.me.paint(myCol=c);lobby()}else send({t:'col',c:myCol})}ui()}
 const pts=id=>Math.round((score[id]||0)*10);
-const MAPS={4:'whole house',5:'frog swamp',8:'the backyard',9:'snow day'},ORDER=[4,5,8,9];
+const MAPS={4:'home',8:'backyard',9:'snowman',5:'swamp'},ORDER=[4,8,9,5];
 function setMap(d){mapPick=ORDER[(ORDER.indexOf(mapPick)+(d==-1?ORDER.length-1:1))%ORDER.length];if(!picked&&mode=='menu')myCol=mapPick==5?3:mapPick==7?7:0;if(mode=='lobby')lobby();load(mapPick);ui()}
 /* ---- one menu, shown on the page and in the headset ---- */
 function menu(){const c={label:'Color: '+PALS[myCol][0],side:d=>setCol(myCol+d),swatch:1},m={label:'Map: '+MAPS[mapPick],fn:setMap,side:setMap};
@@ -971,6 +972,7 @@ const head=V(),hq=new T.Quaternion(),yawOf=()=>{ren.xr.getCamera().getWorldQuate
 let placed=false,clipOn=false;const stage={pos:V(),yaw:0,tilt:0,k:.15,q:new T.Quaternion()},fr4=new T.Group();root.add(fr4);fr4.visible=false;
 {const m=new T.MeshLambertMaterial({color:'#7a4a2a'}),m2=new T.MeshLambertMaterial({color:'#ecb63c'});for(let i=0;i<8;i++){const b=new T.Mesh(new T.BoxGeometry(1,1,1),i<4?m:m2);fr4.add(b)}const bk=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:'#5a3721'}));fr4.add(bk)}
 const veil=new T.Mesh(new T.SphereGeometry(.25,16,10),new T.MeshBasicMaterial({color:'#f1cf92',side:T.BackSide,transparent:true,opacity:0,depthTest:false,depthWrite:false}));veil.renderOrder=999;veil.visible=false;veil.frustumCulled=false;root.add(veil);
+{const f=CanvasRenderingContext2D.prototype,o=f.fillText,q=f.measureText;f.fillText=function(t,...a){return o.call(this,String(t).toLowerCase(),...a)};f.measureText=function(t){return q.call(this,String(t).toLowerCase())}}
 const MAR=.22,cuts=[0,1,2,3].map(()=>new T.Plane());ren.localClippingEnabled=true;
 /* only draw what is inside the frame. your own guy is never cut off */
 function clipAll(){const mine=new Set();const yes=clipOn?cuts:null;w.me.g.traverse(o=>o.material&&o.material!=toyMat&&mine.add(o.material));w.s.traverse(o=>{const m=o.material;if(m&&!mine.has(m)&&m!=w.me.mat&&m.clippingPlanes!==yes){m.clippingPlanes=yes;m.needsUpdate=true}});clipN=roster().length}
