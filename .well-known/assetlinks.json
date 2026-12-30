@@ -1,8 +1,26 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.playmonkestudios.playmonke",
-    "sha256_cert_fingerprints": ["D5:1F:45:94:7C:C2:7C:C6:F3:A0:63:AA:AA:F5:DD:08:C0:2F:87:CD:8D:FE:FD:9F:03:C2:09:17:47:0A:11:FC"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.playmonkestudios.playmonke",
+      "sha256_cert_fingerprints": [
+        "D5:1F:45:94:7C:C2:7C:C6:F3:A0:63:AA:AA:F5:DD:08:C0:2F:87:CD:8D:FE:FD:9F:03:C2:09:17:47:0A:11:FC"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.playmonkestudios.bigger",
+      "sha256_cert_fingerprints": [
+        "43:1E:21:28:AD:25:79:48:85:C3:2D:C9:9F:D1:49:DF:35:18:20:4A:60:44:3F:FF:61:F3:C4:E3:DD:B5:79:DC"
+      ]
+    }
   }
-}]
+]
