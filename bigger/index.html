@@ -866,7 +866,7 @@ function rollerGuy(w,pi){fine=true;const g=new T.Group(),body=new T.Group(),drum
  /* fluffy nap: thin layers of fuzz, all drawn in one go */
  const pc=[[.5,-.93],[.63,-.9],[.7,-.8],[.715,-.4],[.715,.4],[.7,.8],[.63,.9],[.5,.93]].map(p=>new T.Vector2(...p)),fur=fuzzMat();mats.push(fur);const fm=fuzz(new T.LatheGeometry(pc,44).rotateZ(H),fur,FURN,[.03,.135,.135]);
  fm.castShadow=true;fm.frustumCulled=false;drum.add(fm);
- const caps=[];for(const s of[-1,1])caps.push([cyl(.3,.3,.06,22),'#f6e6c6',s*.95,0,0,{rz:H}],[cyl(.12,.12,.1,14),'#a9b0ae',s*.98,0,0,{rz:H}],[sph(.045,8),'#c9a978',s*.985,.2,0,{sx:.4}]);const cm=new T.Mesh(build(caps),toyMat);drum.add(cm);
+ const caps=[];for(const s of[-1,1])caps.push([cyl(.3,.3,.06,22),'#f6e6c6',s*.95,0,0,{rz:H}],[cyl(.12,.12,.1,14),'#a9b0ae',s*.98,0,0,{rz:H}],[sph(.045,8),'#c9a978',s*.985,.2,0,{sx:.4}]);const cm=new T.Mesh(build(caps),toyMat);drum.add(cm);const core=mt(PALS[pi][1]),cq=add(drum,cyl(.6,.6,1.84,40),core,0,0,0,[1,1,1],[0,0,H]);cq.castShadow=false;
  /* little paint drips that look like feet */
  const wet=mt(PALS[pi][1]),D=[];wet.shininess=80;for(const[x,z]of[[-.62,.2],[-.22,.32],[.26,.3],[.64,.16]])D.push([cyl(.05,.05,.14,8),'#fff',x,.13,z],[sph(.075,12),'#fff',x,.065,z,{sy:.85}]);const feet=add(body,build(D),wet,0,0,0);
  /* the frame and the handle, on a springy hinge */
@@ -874,7 +874,7 @@ function rollerGuy(w,pi){fine=true;const g=new T.Group(),body=new T.Group(),drum
  const tf=teeny(face,add,mats,{q:.088,ex:.5,ey:.09,my:-.03,w:.95,turn:.12,z:(x,y)=>Math.sqrt(Math.max(.05,.8*.8-y*y))+.012,big:{r:.27,x:.33,y:.3,z:(x,y)=>.8}}),ring=floorRing(g);fine=false;face.rotation.x=-.36;
  let px=null,pz=0,roll=0,fear=0,ta=0,hv=0,ha=0,hs=0,hw=0,ov=0,oa=0,spin=0,joy=0,sqL=0,gap=0,wr=0,idle=0,hopT=0;
  const self0={g,slot,scare:0,die:null,inn:new T.Group(),ring,noz:g.position,ang:0,wang:0,sq:0,pi,R:.55,team:0,mouthY:.6,
-  paint(i){self0.pi=i;fur.color.set(PALS[i][1]);wet.color.set(PALS[i][1])},show(v){g.visible=v},
+  paint(i){self0.pi=i;fur.color.set(PALS[i][1]);core.color.set(PALS[i][1]).multiplyScalar(.72);wet.color.set(PALS[i][1])},show(v){g.visible=v},
   /* a roller rolls both ways, so he keeps his face toward you whenever he can */
   turn(d,dt){if(Math.hypot(d.x,d.z)<.15)return;const h=Math.atan2(d.x,d.z);self0.wang=h;self0.ang+=Math.atan2(Math.sin(h-self0.ang),Math.cos(h-self0.ang))*(1-Math.exp(-8*dt))},
   aim(R){self0.R=R},bite(){joy=.5},gulp(){self0.sq=1.3;joy=1},
