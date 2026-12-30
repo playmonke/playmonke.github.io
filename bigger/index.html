@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>bigger</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Shrikhand&display=swap">
+<meta name="description" content="Eat it all, clear it all or paint it all, and get bigger. A VR game for Meta Quest."><meta name="theme-color" content="#f6d9a0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:light;--bg:#9fd8e6;--ink:#1f2b3a;--hot:#e8505b}
 *{box-sizing:border-box;min-width:0}
@@ -1320,4 +1320,6 @@ function frame(t){if(self.__c.hold)return;const raw=(t-last)/1000||.016,n=clamp(
 self.__c={cam,V,root,ren,pads,get w(){return w},get lvl(){return lvl},get zone(){return zone},foc,stage,get roomView(){return roomView},load,step,draw,frame,hold:false,get s(){return{R,eaten,total,round,on,mode,me,code,score,timeLeft,myCol,P2:JSON.parse(JSON.stringify(P2)),sel}},get P2(){return P2},ui,menu,joinRoom,playPublic,online,lib:{PALS,K},get pals(){return pals},get stat(){return stat},get pub(){return pub},get me1(){return my1},get still(){return outTill>clock}};
 ren.setAnimationLoop(frame);
 }
+
+Promise.all(['500 20px Fredoka','600 20px Fredoka','20px Shrikhand'].map(q=>document.fonts.load(q))).then(()=>self.__c.ui()).catch(()=>{});if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
