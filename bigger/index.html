@@ -1073,7 +1073,7 @@ const rid=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return[...a].
 const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},got=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 try{for(const k of Object.keys(localStorage))if(k.startsWith('grow-')){const q='bigger-'+k.slice(5);if(localStorage.getItem(q)==null)localStorage.setItem(q,localStorage.getItem(k))}}catch(e){}
 /* everyone starts with four colors. every round you finish is a star, a win is two, and stars open the rest */
-const GATE=[0,0,0,0,2,5,9,14,20,27],STARTS=4,WAY=[4,5,6,7,8,9];let stars=Math.max(0,got('bigger-stars')|0),prize=null;const locked=i=>GATE[i]>stars,stepCol=d=>{let i=myCol;for(let k=0;k<PALS.length;k++){i=(i+(d==-1?-1:1)+PALS.length)%PALS.length;if(!locked(i))break}return i},starsFor=i=>{const n=GATE[i]-stars;return n+(n==1?' more star for ':' more stars for ')+PALS[i][0]};
+const GATE=[0,0,0,0,5,15,30,50,75,100],STARTS=4,WAY=[4,5,6,7,8,9];let stars=Math.max(0,got('bigger-stars')|0),prize=null;const locked=i=>GATE[i]>stars,stepCol=d=>{let i=myCol;for(let k=0;k<PALS.length;k++){i=(i+(d==-1?-1:1)+PALS.length)%PALS.length;if(!locked(i))break}return i},starsFor=i=>{const n=GATE[i]-stars;return n+(n==1?' more star for ':' more stars for ')+PALS[i][0]};
 function earn(n){const was=stars;stars+=n;keep('bigger-stars',stars);const won=WAY.filter(i=>GATE[i]>was&&GATE[i]<=stars),nx=WAY.find(locked);prize=won.length?{c:won.at(-1),t:'New color: '+PALS[won.at(-1)][0]+'!',yay:1}:nx!=null?{c:nx,t:'+'+n+(n==1?' star!  ':' stars!  ')+starsFor(nx)}:null}
 if(locked(myCol))myCol=0;
 let my1=got('bigger-me');if(!my1?.f||!two2(my1.n)){my1={f:rid(14),n:[rnd1(NA.length),rnd1(NB.length)]};keep('bigger-me',my1)}
